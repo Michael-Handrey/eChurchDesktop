@@ -1,5 +1,8 @@
 import 'package:flutter/widgets.dart';
 
+/// O que a tela de Membros abre: a lista, os cadastros duplicados ou a revisão de cônjuges.
+enum MembersView { list, duplicates, spouseReview }
+
 /// Menu lateral e navegação do shell. Os dados da tela inicial ficam no `HomeViewModel`.
 class DashboardViewModel extends ChangeNotifier {
   /// Item da sidebar que abre a tela de usuários (só administrador).
@@ -7,6 +10,7 @@ class DashboardViewModel extends ChangeNotifier {
   static const membersNavItem = 'membros';
   static const ministriesNavItem = 'ministerios';
   static const childrenNavItem = 'criancas';
+  static const notificationsNavItem = 'notificacoes';
   static const prayerRequestsNavItem = 'oracao';
 
   String _selectedNavItem = 'inicio';
@@ -30,6 +34,23 @@ class DashboardViewModel extends ChangeNotifier {
     if (itemKey == prayerRequestsNavItem || itemKey == membersNavItem || itemKey == childrenNavItem) _isSecretariaExpanded = true;
     _selectedNavItem = itemKey;
     notifyListeners();
+  }
+
+  MembersView? _pendingMembersView;
+
+  /// Abre Membros direto numa das revisões (ex.: pela notificação de cônjuges a revisar).
+  void openMembers(MembersView view) {
+    _pendingMembersView = view;
+    _isSecretariaExpanded = true;
+    _selectedNavItem = membersNavItem;
+    notifyListeners();
+  }
+
+  /// O que a tela de Membros deve abrir ao ser criada (uma vez só; depois, a lista).
+  MembersView takeMembersView() {
+    final view = _pendingMembersView ?? MembersView.list;
+    _pendingMembersView = null;
+    return view;
   }
 
   void toggleSecretaria() {

@@ -1,5 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:echurch_desktop/data/repositories/child/child_repository.dart';
+import 'package:echurch_desktop/data/repositories/notification/notification_repository.dart';
+import 'package:echurch_desktop/data/services/api/notification_api.dart';
 import 'package:echurch_desktop/data/services/api/child_api.dart';
 import 'package:echurch_desktop/data/repositories/dashboard/dashboard_repository.dart';
 import 'package:echurch_desktop/data/services/api/dashboard_api.dart';
@@ -98,6 +100,9 @@ class const ApplicationBindings({super.key, required final Widget child}) extend
 
         Provider(create: (context) => DashboardApi(context.read())),
         Provider<DashboardRepository>(create: (context) => DashboardRepositoryRemote(api: context.read())),
+
+        Provider(create: (context) => NotificationApi(context.read())),
+        Provider<NotificationRepository>(create: (context) => NotificationRepositoryRemote(api: context.read())),
 
         Provider(create: (context) => ChildApi(context.read())),
         Provider<ChildRepository>(create: (context) => ChildRepositoryRemote(api: context.read())),

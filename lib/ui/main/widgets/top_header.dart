@@ -1,6 +1,8 @@
 import 'package:echurch_desktop/core/auth/auth_session_notifier.dart';
 import 'package:echurch_desktop/core/church/church_context_notifier.dart';
 import 'package:echurch_desktop/ui/core/theme/theme.dart';
+import 'package:echurch_desktop/ui/dashboard/dashboard_viewmodel.dart';
+import 'package:echurch_desktop/ui/notifications/notifications_viewmodel.dart';
 import 'package:echurch_desktop/ui/main/widgets/member_quick_search.dart';
 import 'package:echurch_desktop/ui/main/widgets/user_menu.dart';
 import 'package:material_ui/material_ui.dart';
@@ -48,35 +50,28 @@ class TopHeaderWidget extends StatelessWidget {
   }
 }
 
+/// Sino das notificações (Secretaria e Administrador): o número de avisos e, ao clicar, a tela "Notificações".
 class NotificationBadgeWidget extends StatelessWidget {
   const NotificationBadgeWidget({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final notifications = context.watch<NotificationsViewModel>();
+    if (!notifications.enabled) return const SizedBox.shrink();
+    final count = notifications.count;
     return IconButton(
-      onPressed: () {},
-      tooltip: 'Notificações',
-      icon: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          const Icon(
-            Icons.notifications_none_outlined,
-            color: AppColors.textOnPrimary,
-            size: 22,
-          ),
-          Positioned(
-            right: 0,
-            top: -1,
-            child: Container(
-              width: 8,
-              height: 8,
-              decoration: const BoxDecoration(
-                color: AppColors.error,
-                shape: BoxShape.circle,
-              ),
-            ),
-          ),
-        ],
+      key: const ValueKey('notifications-bell'),
+      onPressed: () => context.read<DashboardViewModel>().selectNavItem(DashboardViewModel.notificationsNavItem),
+      tooltip: count == 0
+          ? 'Notificações'
+          : count == 1
+          ? '1 notificação'
+          : '$count notificações',
+      icon: Badge(
+        isLabelVisible: count > 0,
+        label: Text(count > 99 ? '99+' : '$count'),
+        backgroundColor: AppColors.error,
+        child: const Icon(Icons.notifications_none_outlined, color: AppColors.textOnPrimary, size: 22),
       ),
     );
   }

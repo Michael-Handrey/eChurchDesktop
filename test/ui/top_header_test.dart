@@ -1,6 +1,11 @@
 import 'package:echurch_desktop/core/auth/auth_session_notifier.dart';
 import 'package:echurch_desktop/core/church/church_context_notifier.dart';
+import 'package:echurch_desktop/core/result.dart';
 import 'package:echurch_desktop/data/repositories/member/member_repository.dart';
+import 'package:echurch_desktop/data/repositories/notification/notification_repository.dart';
+import 'package:echurch_desktop/domain/models/notification/app_notification.dart';
+import 'package:echurch_desktop/ui/dashboard/dashboard_viewmodel.dart';
+import 'package:echurch_desktop/ui/notifications/notifications_viewmodel.dart';
 import 'package:echurch_desktop/domain/models/auth/auth_session.dart';
 import 'package:echurch_desktop/ui/main/widgets/top_header.dart';
 import 'package:echurch_desktop/ui/main/widgets/user_menu.dart';
@@ -17,15 +22,32 @@ class _UnusedMemberRepository implements MemberRepository {
   dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
 }
 
+class _FakeNotifications implements NotificationRepository {
+  var items = const [
+    AppNotification(key: 'CHILD_ADULT:1', kind: NotificationKind.childAdult, title: 'Lucas fez 18 anos', dismissable: true),
+    AppNotification(key: 'DUPLICATES', kind: NotificationKind.duplicates, title: '2 cadastros duplicados para juntar'),
+  ];
+
+  @override
+  Future<Result<List<AppNotification>>> list() async => Result.ok(items);
+
+  @override
+  Future<Result<void>> dismiss(String key) async => Result.done;
+}
+
 const _admin = AuthSessionUser(login: 'michael', name: 'Michael Handrey dos Santos Augusto', firstAccess: false, churchId: 1, roles: [AuthSessionUser.adminRole]);
 
 void main() {
+  late DashboardViewModel navigation;
+  final notifications = _FakeNotifications();
+
   Future<void> pumpHeader(WidgetTester tester, double width, {AuthSessionUser user = _admin}) async {
     tester.view.physicalSize = Size(width, 400);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final session = sessionSignedInAs(user);
     final churchContext = ChurchContextNotifier(churchRepository: FakeChurchRepository(), sessionNotifier: session);
+    navigation = DashboardViewModel();
     await tester.runAsync(pumpEventQueue);
     await tester.pumpWidget(
       MultiProvider(
@@ -34,6 +56,10 @@ void main() {
           ChangeNotifierProvider.value(value: churchContext),
           ChangeNotifierProvider(
             create: (_) => MemberQuickSearchViewModel(repository: _UnusedMemberRepository(), session: session),
+          ),
+          ChangeNotifierProvider.value(value: navigation),
+          ChangeNotifierProvider(
+            create: (_) => NotificationsViewModel(repository: notifications, session: session, navigation: navigation, refreshEvery: Duration.zero)..init(),
           ),
         ],
         child: const MaterialApp(
@@ -68,5 +94,23 @@ void main() {
     expect(find.byKey(const ValueKey('busca-rapida')), findsNothing);
     expect(find.text('Líder de ministério'), findsOneWidget, reason: 'perfil sob o nome');
     expect(tester.getTopRight(find.byType(UserMenuWidget)).dx, closeTo(1600 - 28, 1));
+  });
+
+  testWidgets('sino: o número de notificações e, ao clicar, a tela de notificações', (tester) async {
+    await pumpHeader(tester, 1600);
+    await tester.runAsync(pumpEventQueue);
+    await tester.pumpAndSettle();
+    expect(find.descendant(of: find.byKey(const ValueKey('notifications-bell')), matching: find.text('2')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('notifications-bell')));
+    expect(navigation.selectedNavItem, DashboardViewModel.notificationsNavItem);
+  });
+
+  testWidgets('quem não é Secretaria nem Administrador não tem o sino', (tester) async {
+    await pumpHeader(
+      tester,
+      1600,
+      user: const AuthSessionUser(login: 'joao', name: 'João', firstAccess: false, churchId: 1, roles: [AuthSessionUser.userRole]),
+    );
+    expect(find.byKey(const ValueKey('notifications-bell')), findsNothing);
   });
 }

@@ -110,14 +110,14 @@ Decidido em 2026-11-24 (detalhes em [docs/PESSOAS_E_FAMILIA.md](docs/PESSOAS_E_F
 
 - **Etapa 1 (feita, 2026-11-26):** faixa de idade nos ministérios; ministério novo **Projeto Aviva** (Ministério de Adolescentes); líder e vice-líder só com 18 anos ou mais.
 - **Etapa 2 (feita, 2026-11-26):** Secretaria > **Crianças** (só Secretaria e Administrador): lista com abas Ativas/Inativas/Todas, filtro de ministério (ou sem ministério) e busca pela criança ou pelo responsável; formulário com nome, nascimento, igreja, ministério (só os da idade; o que a criança já tem fica, mesmo fora da faixa), responsáveis membros com o parentesco (sugere mãe/pai pelo sexo e **incluir o cônjuge vinculado**) e observações; desativar e reativar. O card "Crianças" da tela inicial abre a tela e conta as ativas do cadastro (antes: membros de até 10 anos).
-- **Etapa 3:** **notificações** (ver abaixo).
+- **Etapa 3 (feita, 2026-11-26):** **notificações** (ver abaixo).
 - **Etapa 4:** "Tornar membro"; ficha do membro com menos de 18 mostra os responsáveis.
 - **Etapa 5:** card "Crianças" e aniversariantes com o cadastro novo; busca rápida; relatório por ministério com a idade na data do evento (ex.: Dia das Crianças).
 - **Depois:** saúde (alergias, medicamentos), autorização de imagem e de retirada (conversar com a secretaria).
 
 ## Notificações
 
-O sino da barra superior abre a tela **Notificações**. Decidido em 2026-11-24:
+O sino da barra superior (com o número) abre a tela **Notificações**: cada aviso com data e igreja, "Abrir" (o cadastro da criança, ou Membros para duplicados e cônjuges) e "Dispensar". **Feito em 2026-11-26.** Decidido em 2026-11-24:
 - **Calculadas** pela API a partir dos dados (`GET /api/v1/notifications`), num formato padrão (tipo, título, mensagem, data, igreja, para onde leva). Cada regra é uma classe; somem quando a situação é resolvida. O app busca ao entrar, ao voltar à tela inicial e a cada 15 minutos; o sino mostra o número.
 - **Quem vê:** Secretaria e Administrador, nas igrejas do alcance.
 - **Dispensar:** a secretaria pode dispensar (fica registrado quem e quando).
