@@ -495,7 +495,7 @@ class const _Church(final MemberFormViewModel viewModel, final MemberFormControl
               label: 'Igreja',
               required: true,
               value: draft.churchId,
-              items: [for (final church in viewModel.churches) (church.id, church.name)],
+              items: [for (final church in viewModel.churchChoices) (church.id, church.label)],
               onChanged: (value) => viewModel.update((d) => d.copyWith(churchId: value), field: 'churchId'),
             ),
             _dropdown<int>(

@@ -347,10 +347,10 @@ class _MinistryFormDialogState extends State<MinistryFormDialog> {
                   isExpanded: true,
                   decoration: formDecoration('Igreja', required: true),
                   items: [
-                    for (final church in widget.viewModel.churches)
+                    for (final church in widget.viewModel.churchChoicesFor(widget.ministry?.churchId))
                       DropdownMenuItem(
                         value: church.id,
-                        child: Text(church.name, overflow: .ellipsis),
+                        child: Text(church.label, overflow: .ellipsis),
                       ),
                   ],
                   onChanged: running ? null : (value) => setState(() => _churchId = value),

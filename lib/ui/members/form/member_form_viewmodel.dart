@@ -76,6 +76,9 @@ class MemberFormViewModel({
   MemberFormOptions get options => _options;
   List<NamedOption> get districts => _districts;
   List<ChurchSummary> get churches => _churchContext.churches;
+
+  /// Igrejas para escolher: as ativas e a do membro, se estiver desativada.
+  List<ChurchSummary> get churchChoices => _churchContext.choicesFor(_initial.churchId);
   int get textRevision => _textRevision;
   String? get cepMessage => _cepMessage;
   String? get suggestedDistrict => _suggestedDistrict;

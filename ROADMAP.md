@@ -101,12 +101,14 @@ As telas de **Membros** e **Pedidos de Oração** já seguem a igreja escolhida.
 
 ---
 
-## Igrejas (ideia, 2026-11-29)
+## Igrejas (feito em 2026-11-29)
 
-Hoje as igrejas (Sede e filiais) só são listadas (`GET /api/v1/churches`); cadastrar ou alterar é direto no banco.
+**Secretaria > Igrejas**, só para o **Administrador** (a API confere; FEAT-24 no TASKS). Decidido em 2026-11-29: só o Administrador edita (a Secretaria só vê as igrejas que alcança, como antes); a diretoria entra já; a igreja pode ser desativada.
 
-- **Cadastro e edição de igrejas**, só para o **Administrador**: nome, sede ou filial (filial aponta para a sede), endereço e contato. Igreja não é excluída (tem membros, crianças, ministérios e pedidos ligados); no máximo desativada.
-- **A decidir:** quais dados entram (CNPJ, pastor responsável, data de fundação); o que uma igreja desativada esconde (seletor da barra superior, cadastros novos); se a Secretaria da sede também pode editar as filiais.
+- **Lista:** a sede primeiro, depois as filiais, ativas e desativadas (marcadas), com CNPJ, endereço, contato, presidente e quantos membros ativos e usuários cada uma tem.
+- **Cadastro e edição** (página no lugar da lista, Cancelar/Salvar no topo): nome, razão social, CNPJ (dígitos conferidos, sem repetir entre as igrejas), abertura, alvará (início e fim), endereço (o CEP preenche rua, cidade e bairro; bairro novo cadastrado ali mesmo), contato e **diretoria** (presidente, vice, 1º/2º tesoureiro, 1º/2º secretário; membros ativos, uma pessoa por cargo, todos opcionais). A igreja nova é sempre **filial da sede** (a sede é única). O nome na tela vem da cidade do endereço ("Filial - Maringá").
+- **Desativar** (nada é apagado; dá para reativar): a igreja some do seletor da barra superior e das escolhas de cadastro novo, e **não recebe cadastros novos** (membros, crianças, ministérios, pedidos de oração, usuários; a API recusa). Quem já é dela continua e é editado normalmente (a escolha mostra "(desativada)"). **A sede não se desativa**, nem igreja com **usuários ativos** (trocar a igreja deles antes, em Usuários > Editar).
+- Script `scripts/sql/2026-11-29-igreja-ativa.sql` (coluna `church.active`), também no `dump_en.sql`.
 
 ---
 

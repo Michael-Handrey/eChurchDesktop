@@ -23,6 +23,8 @@ import 'package:echurch_desktop/data/repositories/auth/auth_repository.dart';
 import 'package:echurch_desktop/data/repositories/auth/auth_repository_remote.dart';
 import 'package:echurch_desktop/data/repositories/auth_session/auth_session_repository.dart';
 import 'package:echurch_desktop/data/repositories/auth_session/auth_session_repository_local.dart';
+import 'package:echurch_desktop/data/repositories/church/church_admin_repository.dart';
+import 'package:echurch_desktop/data/repositories/church/church_admin_repository_remote.dart';
 import 'package:echurch_desktop/data/repositories/church/church_repository.dart';
 import 'package:echurch_desktop/data/repositories/church/church_repository_remote.dart';
 import 'package:echurch_desktop/data/repositories/group_admin/group_admin_repository.dart';
@@ -92,6 +94,7 @@ class const ApplicationBindings({super.key, required final Widget child}) extend
 
         Provider(create: (context) => ChurchApi(context.read())),
         Provider<ChurchRepository>(create: (context) => ChurchRepositoryRemote(churchApi: context.read())),
+        Provider<ChurchAdminRepository>(create: (context) => ChurchAdminRepositoryRemote(churchApi: context.read())),
 
         Provider(create: (context) => MemberApi(context.read())),
         Provider(create: (context) => LookupApi(context.read())),

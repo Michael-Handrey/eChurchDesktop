@@ -233,14 +233,14 @@ class _ChildFormDialogState extends State<ChildFormDialog> {
                             ),
                             Expanded(
                               child: DropdownButtonFormField<int>(
-                                initialValue: widget.viewModel.churches.any((church) => church.id == _churchId) ? _churchId : null,
+                                initialValue: widget.viewModel.churchChoicesFor(_churchId).any((church) => church.id == _churchId) ? _churchId : null,
                                 isExpanded: true,
                                 decoration: formDecoration('Igreja', required: true),
                                 items: [
-                                  for (final church in widget.viewModel.churches)
+                                  for (final church in widget.viewModel.churchChoicesFor(_churchId))
                                     DropdownMenuItem(
                                       value: church.id,
-                                      child: Text(church.name, overflow: .ellipsis),
+                                      child: Text(church.label, overflow: .ellipsis),
                                     ),
                                 ],
                                 onChanged: running || !_isNew ? null : (value) => setState(() => _churchId = value),

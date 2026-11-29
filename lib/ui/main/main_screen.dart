@@ -1,5 +1,7 @@
 import 'package:echurch_desktop/core/auth/auth_session_notifier.dart';
 import 'package:echurch_desktop/ui/children/children_screen.dart';
+import 'package:echurch_desktop/ui/churches/churches_bindings.dart';
+import 'package:echurch_desktop/ui/churches/churches_screen.dart';
 import 'package:echurch_desktop/ui/notifications/notifications_screen.dart';
 import 'package:echurch_desktop/ui/dashboard/dashboard_screen.dart';
 import 'package:echurch_desktop/core/view_model_initializable.dart';
@@ -51,6 +53,9 @@ class MainScreen extends StatelessWidget {
       return UsersBindings(
         screenBuilder: (context) => UsersScreen(viewModel: context.read(), groupsViewModel: context.read()),
       );
+    }
+    if (selected == DashboardViewModel.churchesNavItem && isAdmin) {
+      return ChurchesBindings(screenBuilder: (context) => ChurchesScreen(viewModel: context.read()));
     }
     if (selected == DashboardViewModel.membersNavItem && canSeeMembers) {
       return MembersBindings(

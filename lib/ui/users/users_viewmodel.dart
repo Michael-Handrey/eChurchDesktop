@@ -113,8 +113,17 @@ class UsersViewModel({
     ];
   }
 
-  /// Igrejas para escolher no diálogo de acesso (sede primeiro).
-  List<ChurchSummary> get churches => _churches;
+  /// Igrejas ativas para escolher (sede primeiro).
+  List<ChurchSummary> get churches => [
+    for (final church in _churches)
+      if (church.active) church,
+  ];
+
+  /// Igrejas para o diálogo de edição: as ativas e [currentId], se estiver desativada.
+  List<ChurchSummary> churchChoicesFor(int? currentId) => [
+    for (final church in _churches)
+      if (church.active || church.id == currentId) church,
+  ];
 
   /// Grupos disponíveis para dar a um usuário, com as permissões de cada um.
   List<GroupOptionView> get groupOptions => [
@@ -194,7 +203,7 @@ class UsersViewModel({
   bool isCurrentUser(ManagedUser user) => user.login.toLowerCase() == _sessionNotifier.user?.login.toLowerCase();
 
   /// Igreja sugerida no cadastro: a sede (ou a primeira da lista).
-  int? get defaultChurchId => (_churches.where((church) => church.headquarters).firstOrNull ?? _churches.firstOrNull)?.id;
+  int? get defaultChurchId => (churches.where((church) => church.headquarters).firstOrNull ?? churches.firstOrNull)?.id;
 
   Future<Result<CreatedUser>> _createUser(NewUser user) async {
     final result = await _userAdminRepository.create(user);

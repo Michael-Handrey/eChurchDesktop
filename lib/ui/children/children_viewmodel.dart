@@ -68,6 +68,9 @@ class ChildrenViewModel({
   int? get churchId => _churchContext.selected?.id;
   List<ChurchSummary> get churches => _churchContext.churches;
 
+  /// Igrejas para escolher: as ativas e [currentId], se estiver desativada (criança que já é dela).
+  List<ChurchSummary> churchChoicesFor(int? currentId) => _churchContext.choicesFor(currentId);
+
   /// Ministérios ativos da igreja com faixa de idade (Soldadinhos de Cristo, Projeto Aviva...).
   List<Ministry> get childMinistries => _childMinistries;
 

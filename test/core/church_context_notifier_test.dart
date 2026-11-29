@@ -82,4 +82,18 @@ void main() {
     expect(notifier.selected?.id, 1);
     expect(find.text('Sede - Rolândia'), findsOneWidget);
   });
+
+  test('igreja desativada sai do seletor, mas aparece na escolha de quem já é dela', () async {
+    const reachable = [
+      ChurchSummary(id: 1, name: 'Sede - Rolândia', headquarters: true),
+      ChurchSummary(id: 2, name: 'Filial - Londrina', active: false),
+      ChurchSummary(id: 3, name: 'Filial - Maringá'),
+    ];
+    final notifier = await contextFor(_adminOfBranch, reachable);
+
+    expect(notifier.churches.map((church) => church.id), [1, 3]);
+    expect(notifier.selected?.id, 1, reason: 'a igreja do usuário está desativada: começa na primeira ativa');
+    expect(notifier.choicesFor(2).map((church) => church.label), ['Sede - Rolândia', 'Filial - Londrina (desativada)', 'Filial - Maringá']);
+    expect(notifier.choicesFor(null).map((church) => church.id), [1, 3]);
+  });
 }

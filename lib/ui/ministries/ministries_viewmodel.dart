@@ -59,6 +59,9 @@ class MinistriesViewModel({
   int? get churchId => _churchContext.selected?.id;
   List<ChurchSummary> get churches => _churchContext.churches;
 
+  /// Igrejas para escolher: as ativas e [currentId], se estiver desativada (ministério que já é dela).
+  List<ChurchSummary> churchChoicesFor(int? currentId) => _churchContext.choicesFor(currentId);
+
   /// Os da aba escolhida (a API traz ativos, ou todos; os inativos saem de "todos").
   List<Ministry> get ministries => switch (_tab) {
     MinistryTab.active || MinistryTab.all => _ministries,

@@ -19,23 +19,42 @@ class ChurchContextNotifier({
 }) extends ChangeNotifier {
   final _log = AppLogger('ChurchContextNotifier');
 
-  List<ChurchSummary> _churches = const [];
+  /// Todas as do alcance, com as desativadas.
+  List<ChurchSummary> _all = const [];
   int? _selectedId;
   String? _loadedFor;
+  int? _userChurchId;
 
   this {
     _sessionNotifier.addListener(_onSessionChanged);
     _onSessionChanged();
   }
 
-  List<ChurchSummary> get churches => _churches;
+  /// As ativas: o seletor e as escolhas de cadastro novo.
+  List<ChurchSummary> get churches => [
+    for (final church in _all)
+      if (church.active) church,
+  ];
 
-  ChurchSummary? get selected => _churches.where((church) => church.id == _selectedId).firstOrNull;
+  /// Escolhas para um registro que já é da igreja [currentId]: as ativas e, se ela estiver desativada, ela
+  /// também (marcada), para não perder o valor ao editar.
+  List<ChurchSummary> choicesFor(int? currentId) => [
+    for (final church in _all)
+      if (church.active || church.id == currentId) church,
+  ];
 
-  bool get canSwitch => _churches.length > 1;
+  /// Busca a lista de novo (depois do cadastro de Igrejas: nomes e igrejas desativadas mudam).
+  Future<void> reload() async {
+    if (_loadedFor == null) return;
+    await _load(_selectedId ?? _userChurchId);
+  }
+
+  ChurchSummary? get selected => churches.where((church) => church.id == _selectedId).firstOrNull;
+
+  bool get canSwitch => churches.length > 1;
 
   void select(int churchId) {
-    if (!canSwitch || churchId == _selectedId || !_churches.any((church) => church.id == churchId)) return;
+    if (!canSwitch || churchId == _selectedId || !churches.any((church) => church.id == churchId)) return;
     _selectedId = churchId;
     _log.info('Igreja em uso: ${selected?.name}');
     notifyListeners();
@@ -46,9 +65,9 @@ class ChurchContextNotifier({
 
     // Sem sessão (ou na troca de senha provisória, quando a API ainda recusa o resto): limpa.
     if (user == null || user.firstAccess) {
-      if (_loadedFor == null && _churches.isEmpty) return;
+      if (_loadedFor == null && _all.isEmpty) return;
       _loadedFor = null;
-      _churches = const [];
+      _all = const [];
       _selectedId = null;
       notifyListeners();
       return;
@@ -56,14 +75,16 @@ class ChurchContextNotifier({
 
     if (_loadedFor == user.login) return;
     _loadedFor = user.login;
+    _userChurchId = user.churchId;
     unawaited(_load(user.churchId));
   }
 
   Future<void> _load(int? userChurchId) async {
     switch (await _churchRepository.list()) {
       case Ok<List<ChurchSummary>>(:final value):
-        _churches = value;
-        _selectedId = value.any((church) => church.id == userChurchId) ? userChurchId : value.firstOrNull?.id;
+        _all = value;
+        final active = churches;
+        _selectedId = active.any((church) => church.id == userChurchId) ? userChurchId : active.firstOrNull?.id;
       case Error<List<ChurchSummary>>(:final error):
         // Sem a lista, o seletor fica vazio; tenta de novo no próximo login.
         _loadedFor = null;

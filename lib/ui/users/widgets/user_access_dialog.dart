@@ -97,7 +97,7 @@ class _UserAccessDialogState extends State<UserAccessDialog> {
   Widget build(BuildContext context) {
     final running = widget.viewModel.updateAccess.running;
     final options = widget.viewModel.groupOptions;
-    final churches = widget.viewModel.churches;
+    final churches = widget.viewModel.churchChoicesFor(_user.churchId);
     final self = widget.viewModel.isCurrentUser(_user);
 
     return AlertDialog(
@@ -158,7 +158,7 @@ class _UserAccessDialogState extends State<UserAccessDialog> {
                   prefixIcon: Icon(Icons.church_outlined, size: 20),
                   hintText: 'Escolha a igreja',
                 ),
-                items: [for (final church in churches) DropdownMenuItem(value: church.id, child: Text(church.name))],
+                items: [for (final church in churches) DropdownMenuItem(value: church.id, child: Text(church.label))],
                 onChanged: running
                     ? null
                     : (value) => setState(() {

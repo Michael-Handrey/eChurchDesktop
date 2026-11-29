@@ -152,6 +152,14 @@ class SidebarNavListWidget extends StatelessWidget {
                   isSelected: viewModel.selectedNavItem == 'eventos',
                   onTap: () => viewModel.selectNavItem('eventos'),
                 ),
+                // Igrejas: só Administrador (a API também recusa para os demais).
+                if (isAdmin)
+                  SidebarSubmenuItemWidget(
+                    icon: Icons.church_outlined,
+                    label: 'Igrejas',
+                    isSelected: viewModel.selectedNavItem == DashboardViewModel.churchesNavItem,
+                    onTap: () => viewModel.selectNavItem(DashboardViewModel.churchesNavItem),
+                  ),
               ],
             ),
           ),

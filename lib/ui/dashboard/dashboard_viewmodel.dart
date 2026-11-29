@@ -11,6 +11,7 @@ typedef MembersStart = ({MembersView view, MemberDraft? draft});
 class DashboardViewModel extends ChangeNotifier {
   /// Item da sidebar que abre a tela de usuários (só administrador).
   static const usersNavItem = 'usuarios';
+  static const churchesNavItem = 'igrejas';
   static const membersNavItem = 'membros';
   static const ministriesNavItem = 'ministerios';
   static const childrenNavItem = 'criancas';
