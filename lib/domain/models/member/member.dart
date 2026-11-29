@@ -81,6 +81,9 @@ class const MemberDetails({
   /// Funções ministeriais e liderança (do cadastro de Ministérios: "Líder de Varões de Guerra").
   final List<String> ministerialRoleNames = const [],
   final List<String> leaderships = const [],
+
+  /// Menor de 18 que veio do cadastro de Crianças: "Carla Souza (Mãe)".
+  final List<String> guardians = const [],
   final String? churchName,
   final DateTime? birthDate,
   final int? birthDay,
@@ -113,6 +116,7 @@ class const MemberDetails({
     ministryNames,
     ministerialRoleNames,
     leaderships,
+    guardians,
     churchName,
     birthDate,
     birthDay,

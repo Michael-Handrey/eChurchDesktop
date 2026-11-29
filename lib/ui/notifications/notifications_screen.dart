@@ -1,4 +1,5 @@
 import 'package:echurch_desktop/core/result.dart';
+import 'package:echurch_desktop/domain/models/member/member_form.dart';
 import 'package:echurch_desktop/domain/models/notification/app_notification.dart';
 import 'package:echurch_desktop/ui/children/children_screen.dart';
 import 'package:echurch_desktop/ui/children/widgets/child_form_dialog.dart';
@@ -30,7 +31,11 @@ class const NotificationsScreen({super.key, required final NotificationsViewMode
           context: context,
           barrierDismissible: false,
           builder: (_) => ChildrenBindings(
-            screenBuilder: (dialogContext) => ChildFormDialog(viewModel: dialogContext.read(), childId: notification.targetId),
+            screenBuilder: (dialogContext) => ChildFormDialog(
+              viewModel: dialogContext.read(),
+              childId: notification.targetId,
+              onMakeMember: (details) => context.read<DashboardViewModel>().openNewMember(details.toMemberDraft()),
+            ),
           ),
         );
         if (saved ?? false) await viewModel.load.execute();

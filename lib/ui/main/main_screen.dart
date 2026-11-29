@@ -54,7 +54,7 @@ class MainScreen extends StatelessWidget {
     }
     if (selected == DashboardViewModel.membersNavItem && canSeeMembers) {
       return MembersBindings(
-        initialView: context.read<DashboardViewModel>().takeMembersView,
+        start: context.read<DashboardViewModel>().takeMembersStart,
         screenBuilder: (context) => MembersScreen(viewModel: context.read()),
       );
     }

@@ -17,6 +17,7 @@ ChildRowApiModel _$ChildRowApiModelFromJson(Map<String, dynamic> json) => ChildR
   ministryName: json['ministryName'] as String?,
   guardians: json['guardians'] as String?,
   active: json['active'] as bool?,
+  migratedToId: (json['migratedToId'] as num?)?.toInt(),
 );
 
 ChildPageApiModel _$ChildPageApiModelFromJson(Map<String, dynamic> json) => ChildPageApiModel(
@@ -46,6 +47,8 @@ ChildApiModel _$ChildApiModelFromJson(Map<String, dynamic> json) => ChildApiMode
   notes: json['notes'] as String?,
   active: json['active'] as bool?,
   guardians: (json['guardians'] as List<dynamic>?)?.map((e) => GuardianApiModel.fromJson(e as Map<String, dynamic>)).toList() ?? const [],
+  migratedToId: (json['migratedToId'] as num?)?.toInt(),
+  migratedToName: json['migratedToName'] as String?,
 );
 
 Map<String, dynamic> _$GuardianInputToJson(GuardianInput instance) => <String, dynamic>{

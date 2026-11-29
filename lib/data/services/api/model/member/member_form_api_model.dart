@@ -168,6 +168,9 @@ class const MemberInput({
   final String? acceptedJesusDate,
   final String? baptismDate,
   final String? individualType,
+
+  /// "Tornar membro": o cadastro de criança de onde veio.
+  final int? fromChildId,
 }) extends Equatable {
   factory MemberInput.fromJson(Map<String, dynamic> json) => _$MemberInputFromJson(json);
 
@@ -201,6 +204,7 @@ class const MemberInput({
     acceptedJesusDate,
     baptismDate,
     individualType,
+    fromChildId,
   ];
 }
 

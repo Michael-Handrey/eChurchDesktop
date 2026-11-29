@@ -2,11 +2,13 @@ import 'package:echurch_desktop/core/result.dart';
 import 'package:echurch_desktop/core/view_model_initializable.dart';
 import 'package:echurch_desktop/domain/models/child/child.dart';
 import 'package:echurch_desktop/domain/models/member/member.dart';
+import 'package:echurch_desktop/domain/models/member/member_form.dart';
 import 'package:echurch_desktop/ui/children/children_viewmodel.dart';
 import 'package:echurch_desktop/ui/children/widgets/child_form_dialog.dart';
 import 'package:echurch_desktop/ui/core/share/confirm_dialog.dart';
 import 'package:echurch_desktop/ui/core/share/error_messages.dart';
 import 'package:echurch_desktop/ui/core/theme/theme.dart';
+import 'package:echurch_desktop/ui/dashboard/dashboard_viewmodel.dart';
 import 'package:echurch_desktop/ui/members/members_viewmodel.dart';
 import 'package:echurch_desktop/ui/members/widgets/member_status_chip.dart';
 import 'package:material_ui/material_ui.dart';
@@ -28,7 +30,13 @@ void _show(BuildContext context, String message) {
 /// (nome da criança ou do responsável); cadastrar, editar, desativar e reativar (Secretaria e Administrador).
 class const ChildrenScreen({super.key, required final ChildrenViewModel viewModel}) extends StatelessWidget {
   Future<void> _edit(BuildContext context, [ChildRow? child]) async {
-    final saved = await ChildFormDialog.show(context, viewModel: viewModel, childId: child?.id);
+    final saved = await ChildFormDialog.show(
+      context,
+      viewModel: viewModel,
+      childId: child?.id,
+      // "Tornar membro": abre Membros no cadastro novo, já preenchido (ao salvar, a criança fica como migrada).
+      onMakeMember: (details) => context.read<DashboardViewModel>().openNewMember(details.toMemberDraft()),
+    );
     if ((saved ?? false) && context.mounted) _show(context, child == null ? 'Criança cadastrada.' : 'Cadastro atualizado.');
   }
 
@@ -239,7 +247,14 @@ class const _Content({required final ChildrenViewModel viewModel, required final
                       spacing: 8,
                       children: [
                         Flexible(child: text(child.name, bold: true, muted: !child.active)),
-                        if (!child.active) const MemberStatusChip(status: MemberStatus.inactive),
+                        if (child.migrated)
+                          const Chip(
+                            label: Text('Virou membro'),
+                            avatar: Icon(Icons.how_to_reg_outlined, size: 16),
+                            visualDensity: VisualDensity.compact,
+                          )
+                        else if (!child.active)
+                          const MemberStatusChip(status: MemberStatus.inactive),
                       ],
                     ),
                     onTap: () => onEdit(child),
@@ -260,12 +275,13 @@ class const _Content({required final ChildrenViewModel viewModel, required final
                       spacing: 8,
                       children: [
                         OutlinedButton.icon(onPressed: () => onEdit(child), icon: const Icon(Icons.edit_outlined, size: 18), label: const Text('Editar')),
-                        OutlinedButton.icon(
-                          style: OutlinedButton.styleFrom(foregroundColor: child.active ? AppColors.error : null),
-                          onPressed: () => onToggleActive(child),
-                          icon: Icon(child.active ? Icons.block : Icons.restore, size: 18),
-                          label: Text(child.active ? 'Desativar' : 'Reativar'),
-                        ),
+                        if (!child.migrated)
+                          OutlinedButton.icon(
+                            style: OutlinedButton.styleFrom(foregroundColor: child.active ? AppColors.error : null),
+                            onPressed: () => onToggleActive(child),
+                            icon: Icon(child.active ? Icons.block : Icons.restore, size: 18),
+                            label: Text(child.active ? 'Desativar' : 'Reativar'),
+                          ),
                       ],
                     ),
                   ),

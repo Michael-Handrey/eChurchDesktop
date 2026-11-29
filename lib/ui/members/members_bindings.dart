@@ -4,8 +4,8 @@ import 'package:echurch_desktop/ui/members/members_viewmodel.dart';
 import 'package:flutter/widgets.dart';
 import 'package:provider/provider.dart';
 
-/// [initialView]: o que abrir ao criar a tela (lista, cadastros duplicados ou revisão de cônjuges).
-class const MembersBindings({super.key, required final WidgetBuilder screenBuilder, final MembersView Function()? initialView}) extends StatelessWidget {
+/// [start]: o que abrir ao criar a tela (lista, cadastros duplicados, revisão de cônjuges ou cadastro novo já preenchido).
+class const MembersBindings({super.key, required final WidgetBuilder screenBuilder, final MembersStart Function()? start}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MultiProvider(
@@ -13,11 +13,14 @@ class const MembersBindings({super.key, required final WidgetBuilder screenBuild
         ChangeNotifierProvider(
           create: (context) {
             final viewModel = MembersViewModel(repository: context.read(), churchContext: context.read(), session: context.read()).initialized();
-            switch (initialView?.call() ?? MembersView.list) {
+            final opening = start?.call() ?? (view: MembersView.list, draft: null);
+            switch (opening.view) {
               case MembersView.duplicates:
                 viewModel.openDuplicates();
               case MembersView.spouseReview:
                 viewModel.openSpouseReview();
+              case MembersView.newMember:
+                viewModel.openNew(prefill: opening.draft);
               case MembersView.list:
             }
             return viewModel;

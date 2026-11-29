@@ -1,3 +1,4 @@
+import 'package:echurch_desktop/domain/models/child/child.dart';
 import 'package:equatable/equatable.dart';
 
 /// Sexo (Gender do backend).
@@ -177,6 +178,9 @@ class const MemberDraft({
   final String status = 'ACTIVE',
   final String individualType = 'MEMBER',
   final DateTime? deathDate,
+
+  /// "Tornar membro": o cadastro de criança de onde veio (a API marca como migrado ao salvar).
+  final int? fromChildId,
 }) extends Equatable {
   bool get isNew => id == null;
 
@@ -269,6 +273,7 @@ class const MemberDraft({
     status: status,
     individualType: individualType,
     deathDate: deathDate,
+    fromChildId: fromChildId,
   );
 
   /// Idade completa hoje (nula sem nascimento).
@@ -322,5 +327,20 @@ class const MemberDraft({
     status,
     individualType,
     deathDate,
+    fromChildId,
   ];
+}
+
+/// "Tornar membro": o formulário de membro já preenchido com o cadastro da criança (nome, nascimento, igreja,
+/// ministério; pai e mãe pelos responsáveis com esse parentesco).
+extension ChildToMemberDraft on ChildDetails {
+  MemberDraft toMemberDraft() => MemberDraft(
+    name: name,
+    birthDate: birthDate,
+    churchId: churchId,
+    ministryIds: {?ministryId},
+    fatherName: guardians.where((guardian) => guardian.kinship == Kinship.father).firstOrNull?.name ?? '',
+    motherName: guardians.where((guardian) => guardian.kinship == Kinship.mother).firstOrNull?.name ?? '',
+    fromChildId: id,
+  );
 }

@@ -12,7 +12,7 @@ import 'package:material_ui/material_ui.dart';
 /// responsáveis (membros, com o parentesco) e observações. Ao escolher um responsável com cônjuge
 /// vinculado, sugere incluir o cônjuge também. Fecha devolvendo `true` quando salvou.
 class ChildFormDialog extends StatefulWidget {
-  const ChildFormDialog({super.key, required this.viewModel, this.childId, this.today});
+  const ChildFormDialog({super.key, required this.viewModel, this.childId, this.today, this.onMakeMember});
 
   final ChildrenViewModel viewModel;
 
@@ -22,10 +22,13 @@ class ChildFormDialog extends StatefulWidget {
   /// Data de hoje (os testes fixam).
   final DateTime? today;
 
-  static Future<bool?> show(BuildContext context, {required ChildrenViewModel viewModel, int? childId}) => showDialog<bool>(
+  /// "Tornar membro" (a partir de 12 anos): fecha o diálogo e abre o cadastro de membro já preenchido.
+  final ValueChanged<ChildDetails>? onMakeMember;
+
+  static Future<bool?> show(BuildContext context, {required ChildrenViewModel viewModel, int? childId, ValueChanged<ChildDetails>? onMakeMember}) => showDialog<bool>(
     context: context,
     barrierDismissible: false,
-    builder: (_) => ChildFormDialog(viewModel: viewModel, childId: childId),
+    builder: (_) => ChildFormDialog(viewModel: viewModel, childId: childId, onMakeMember: onMakeMember),
   );
 
   @override
@@ -47,6 +50,9 @@ class _ChildFormDialogState extends State<ChildFormDialog> {
   /// Responsável escolhido cujo cônjuge vinculado ainda não está na lista.
   GuardianOption? _spouseSuggestion;
   var _loading = false;
+
+  /// O cadastro carregado (edição).
+  ChildDetails? _loaded;
   String? _error;
 
   DateTime get _today => widget.today ?? DateTime.now();
@@ -70,6 +76,7 @@ class _ChildFormDialogState extends State<ChildFormDialog> {
       _loading = false;
       switch (result) {
         case Ok<ChildDetails>(:final value):
+          _loaded = value;
           _name.text = value.name;
           _birthDate = value.birthDate;
           _birth.text = DateFormField.format(value.birthDate);
@@ -116,7 +123,10 @@ class _ChildFormDialogState extends State<ChildFormDialog> {
     return null;
   }
 
-  bool get _valid => _name.text.trim().isNotEmpty && _birthDate != null && _birthError == null && _churchId != null && _guardians.isNotEmpty;
+  /// Virou membro: só para ver (edita-se no cadastro de membros).
+  bool get _migrated => _loaded?.migrated ?? false;
+
+  bool get _valid => !_migrated && _name.text.trim().isNotEmpty && _birthDate != null && _birthError == null && _churchId != null && _guardians.isNotEmpty;
 
   void _onBirthChanged(DateTime? date) => setState(() {
     _birthDate = date;
@@ -333,12 +343,30 @@ class _ChildFormDialogState extends State<ChildFormDialog> {
                           decoration: formDecoration('Observações'),
                         ),
                         if (_error case final message?) AppErrorBanner(message: message),
+                        if (_loaded case ChildDetails(migrated: true, :final migratedToName))
+                          Container(
+                            key: const ValueKey('child-migrated'),
+                            padding: const .all(12),
+                            decoration: BoxDecoration(color: AppColors.primarySubtle, borderRadius: BorderRadius.circular(8)),
+                            child: Text('Virou membro (${migratedToName ?? 'cadastro de membros'}). Este cadastro fica só como histórico: edite no cadastro de membros.'),
+                          ),
                       ],
                     ),
                   ),
           ),
           actions: [
-            TextButton(onPressed: running ? null : () => Navigator.of(context).pop(false), child: const Text('Cancelar')),
+            if (_loaded case final loaded? when loaded.canBecomeMember && widget.onMakeMember != null)
+              OutlinedButton.icon(
+                onPressed: running
+                    ? null
+                    : () {
+                        Navigator.of(context).pop(false);
+                        widget.onMakeMember!(loaded);
+                      },
+                icon: const Icon(Icons.how_to_reg_outlined, size: 18),
+                label: const Text('Tornar membro'),
+              ),
+            TextButton(onPressed: running ? null : () => Navigator.of(context).pop(false), child: Text(_migrated ? 'Fechar' : 'Cancelar')),
             FilledButton(
               onPressed: running || _loading || !_valid ? null : _save,
               child: running ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)) : Text(_isNew ? 'Cadastrar' : 'Salvar'),

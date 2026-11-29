@@ -111,14 +111,14 @@ void main() {
     await tester.pumpAndSettle();
     expect(navigation.selectedNavItem, DashboardViewModel.membersNavItem);
     expect(navigation.isSecretariaExpanded, isTrue);
-    expect(navigation.takeMembersView(), MembersView.duplicates, reason: 'abre direto os cadastros duplicados');
-    expect(navigation.takeMembersView(), MembersView.list, reason: 'uma vez só');
+    expect(navigation.takeMembersStart().view, MembersView.duplicates, reason: 'abre direto os cadastros duplicados');
+    expect(navigation.takeMembersStart().view, MembersView.list, reason: 'uma vez só');
   });
 
   test('cônjuges a revisar abrem direto a revisão', () {
     final navigation = DashboardViewModel()..openMembers(MembersView.spouseReview);
     expect(navigation.selectedNavItem, DashboardViewModel.membersNavItem);
-    expect(navigation.takeMembersView(), MembersView.spouseReview);
+    expect(navigation.takeMembersStart().view, MembersView.spouseReview);
   });
 
   testWidgets('sem notificações: aviso', (tester) async {

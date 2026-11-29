@@ -187,6 +187,7 @@ MemberInput _$MemberInputFromJson(Map<String, dynamic> json) => MemberInput(
   acceptedJesusDate: json['acceptedJesusDate'] as String?,
   baptismDate: json['baptismDate'] as String?,
   individualType: json['individualType'] as String?,
+  fromChildId: (json['fromChildId'] as num?)?.toInt(),
 );
 
 Map<String, dynamic> _$MemberInputToJson(MemberInput instance) => <String, dynamic>{
@@ -216,6 +217,7 @@ Map<String, dynamic> _$MemberInputToJson(MemberInput instance) => <String, dynam
   'acceptedJesusDate': ?instance.acceptedJesusDate,
   'baptismDate': ?instance.baptismDate,
   'individualType': ?instance.individualType,
+  'fromChildId': ?instance.fromChildId,
 };
 
 NationalityApiModel _$NationalityApiModelFromJson(Map<String, dynamic> json) => NationalityApiModel(

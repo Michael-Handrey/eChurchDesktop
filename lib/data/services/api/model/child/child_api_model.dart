@@ -16,11 +16,12 @@ class const ChildRowApiModel({
   final String? ministryName,
   final String? guardians,
   final bool? active,
+  final int? migratedToId,
 }) extends Equatable {
   factory ChildRowApiModel.fromJson(Map<String, dynamic> json) => _$ChildRowApiModelFromJson(json);
 
   @override
-  List<Object?> get props => [id, name, birthDate, age, churchId, churchName, ministryId, ministryName, guardians, active];
+  List<Object?> get props => [id, name, birthDate, age, churchId, churchName, ministryId, ministryName, guardians, active, migratedToId];
 }
 
 @JsonSerializable(createToJson: false)
@@ -53,11 +54,13 @@ class const ChildApiModel({
   final String? notes,
   final bool? active,
   final List<GuardianApiModel> guardians = const [],
+  final int? migratedToId,
+  final String? migratedToName,
 }) extends Equatable {
   factory ChildApiModel.fromJson(Map<String, dynamic> json) => _$ChildApiModelFromJson(json);
 
   @override
-  List<Object?> get props => [id, name, birthDate, age, churchId, churchName, ministryId, ministryName, notes, active, guardians];
+  List<Object?> get props => [id, name, birthDate, age, churchId, churchName, ministryId, ministryName, notes, active, guardians, migratedToId, migratedToName];
 }
 
 @JsonSerializable(createFactory: false)

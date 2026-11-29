@@ -3,12 +3,15 @@ import 'package:echurch_desktop/core/exceptions/app_exception.dart';
 import 'package:echurch_desktop/core/result.dart';
 import 'package:echurch_desktop/data/repositories/child/child_repository.dart';
 import 'package:echurch_desktop/data/repositories/ministry/ministry_repository.dart';
+import 'package:echurch_desktop/data/services/api/mappers/member_form_api_model_mapper.dart';
 import 'package:echurch_desktop/domain/models/auth/auth_session.dart';
 import 'package:echurch_desktop/domain/models/child/child.dart';
+import 'package:echurch_desktop/domain/models/member/member_form.dart';
 import 'package:echurch_desktop/domain/models/ministry/ministry.dart';
 import 'package:echurch_desktop/ui/children/children_screen.dart';
 import 'package:echurch_desktop/ui/children/children_viewmodel.dart';
 import 'package:echurch_desktop/ui/children/widgets/child_form_dialog.dart';
+import 'package:echurch_desktop/ui/dashboard/dashboard_viewmodel.dart';
 import 'package:echurch_desktop/ui/members/form/widgets/form_fields.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -108,7 +111,7 @@ void main() {
     return viewModel;
   }
 
-  Future<ChildrenViewModel> pumpForm(WidgetTester tester, {int? childId, ChildDetails? details}) async {
+  Future<ChildrenViewModel> pumpForm(WidgetTester tester, {int? childId, ChildDetails? details, ValueChanged<ChildDetails>? onMakeMember}) async {
     tester.view.physicalSize = const Size(1600, 1400);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -117,7 +120,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
-          body: ChildFormDialog(viewModel: viewModel, childId: childId, today: _today),
+          body: ChildFormDialog(viewModel: viewModel, childId: childId, today: _today, onMakeMember: onMakeMember),
         ),
       ),
     );
@@ -252,5 +255,70 @@ void main() {
     expect(Kinship.parentFor(null), Kinship.father);
     expect(Kinship.fromApi('GRANDMOTHER'), Kinship.grandmother);
     expect(Kinship.fromApi('?'), Kinship.other);
+  });
+
+  // ---- Tornar membro (etapa 4)
+
+  ChildDetails anaClara({int age = 12, bool active = true, int? migratedToId}) => ChildDetails(
+    id: 7,
+    name: 'Ana Clara Souza',
+    birthDate: DateTime(2014, 1, 1),
+    age: age,
+    churchId: 1,
+    ministryId: 14,
+    ministryName: 'Projeto Aviva',
+    active: active,
+    migratedToId: migratedToId,
+    migratedToName: migratedToId == null ? null : 'Ana Clara Souza',
+    guardians: const [
+      ChildGuardian(personId: 11, name: 'Carla Andressa Souza Leite', kinship: Kinship.mother),
+      ChildGuardian(personId: 10, name: 'Michael Handrey dos Santos Augusto', kinship: Kinship.father),
+      ChildGuardian(personId: 20, name: 'Avó Maria', kinship: Kinship.grandmother),
+    ],
+  );
+
+  testWidgets('a partir de 12 anos: "Tornar membro" fecha e entrega o cadastro', (tester) async {
+    ChildDetails? chosen;
+    await pumpForm(tester, childId: 7, details: anaClara(), onMakeMember: (details) => chosen = details);
+    await tester.tap(find.text('Tornar membro'));
+    await tester.pumpAndSettle();
+    expect(chosen?.id, 7);
+  });
+
+  testWidgets('menos de 12 anos, ou desativada: sem "Tornar membro"', (tester) async {
+    await pumpForm(tester, childId: 7, details: anaClara(age: 11), onMakeMember: (_) {});
+    expect(find.text('Tornar membro'), findsNothing);
+    await pumpForm(tester, childId: 7, details: anaClara(active: false), onMakeMember: (_) {});
+    expect(find.text('Tornar membro'), findsNothing);
+  });
+
+  testWidgets('virou membro: só para ver, sem salvar', (tester) async {
+    await pumpForm(tester, childId: 7, details: anaClara(active: false, migratedToId: 50), onMakeMember: (_) {});
+    expect(find.byKey(const ValueKey('child-migrated')), findsOneWidget);
+    expect(find.text('Tornar membro'), findsNothing);
+    expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Salvar')).onPressed, isNull);
+    expect(find.text('Fechar'), findsOneWidget);
+  });
+
+  test('o cadastro de membro já vem preenchido: nome, nascimento, igreja, ministério, pai e mãe', () {
+    final draft = anaClara().toMemberDraft();
+    expect(draft.name, 'Ana Clara Souza');
+    expect(draft.birthDate, DateTime(2014, 1, 1));
+    expect(draft.churchId, 1);
+    expect(draft.ministryIds, {14});
+    expect(draft.motherName, 'Carla Andressa Souza Leite');
+    expect(draft.fatherName, 'Michael Handrey dos Santos Augusto');
+    expect(draft.fromChildId, 7);
+    expect(draft.toInput().fromChildId, 7, reason: 'vai no pedido: a API marca a criança como migrada');
+    expect(draft.isNew, isTrue);
+  });
+
+  test('a navegação abre Membros no cadastro novo, uma vez', () {
+    final navigation = DashboardViewModel();
+    final draft = anaClara().toMemberDraft();
+    navigation.openNewMember(draft);
+    expect(navigation.selectedNavItem, DashboardViewModel.membersNavItem);
+    expect(navigation.takeMembersStart(), (view: MembersView.newMember, draft: draft));
+    expect(navigation.takeMembersStart(), (view: MembersView.list, draft: null));
   });
 }

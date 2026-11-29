@@ -7,6 +7,7 @@ import 'package:echurch_desktop/core/logging/app_logger.dart';
 import 'package:echurch_desktop/core/result.dart';
 import 'package:echurch_desktop/core/view_model_initializable.dart';
 import 'package:echurch_desktop/data/repositories/member/member_repository.dart';
+import 'package:echurch_desktop/domain/models/member/member_form.dart';
 import 'package:echurch_desktop/domain/models/member/member.dart';
 import 'package:flutter/foundation.dart';
 
@@ -139,12 +140,17 @@ class MembersViewModel({
 
   ({int? id})? get form => _form;
 
-  /// Abre o cadastro de um membro novo (Secretaria/Administrador).
-  void openNew() {
+  /// Abre o cadastro de um membro novo (Secretaria/Administrador); [prefill]: já preenchido ("Tornar membro").
+  void openNew({MemberDraft? prefill}) {
     if (!canManage) return;
     _form = (id: null);
+    _prefill = prefill;
     notifyListeners();
   }
+
+  /// Rascunho do cadastro novo aberto ("Tornar membro").
+  MemberDraft? get prefill => _prefill;
+  MemberDraft? _prefill;
 
   /// Abre a edição do membro (Secretaria/Administrador).
   void openEdit(int id) {
@@ -156,6 +162,7 @@ class MembersViewModel({
   /// Volta para a lista; salvou ([savedId]): recarrega.
   void closeForm({int? savedId}) {
     _form = null;
+    _prefill = null;
     notifyListeners();
     if (savedId != null) load.execute();
   }

@@ -1,7 +1,11 @@
+import 'package:echurch_desktop/domain/models/member/member_form.dart';
 import 'package:flutter/widgets.dart';
 
 /// O que a tela de Membros abre: a lista, os cadastros duplicados ou a revisão de cônjuges.
-enum MembersView { list, duplicates, spouseReview }
+enum MembersView { list, duplicates, spouseReview, newMember }
+
+/// O que abrir em Membros: a tela e, no cadastro novo, o rascunho já preenchido.
+typedef MembersStart = ({MembersView view, MemberDraft? draft});
 
 /// Menu lateral e navegação do shell. Os dados da tela inicial ficam no `HomeViewModel`.
 class DashboardViewModel extends ChangeNotifier {
@@ -37,6 +41,7 @@ class DashboardViewModel extends ChangeNotifier {
   }
 
   MembersView? _pendingMembersView;
+  MemberDraft? _pendingMemberDraft;
 
   /// Abre Membros direto numa das revisões (ex.: pela notificação de cônjuges a revisar).
   void openMembers(MembersView view) {
@@ -46,11 +51,18 @@ class DashboardViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// "Tornar membro": abre Membros no cadastro novo, já preenchido.
+  void openNewMember(MemberDraft draft) {
+    _pendingMemberDraft = draft;
+    openMembers(MembersView.newMember);
+  }
+
   /// O que a tela de Membros deve abrir ao ser criada (uma vez só; depois, a lista).
-  MembersView takeMembersView() {
-    final view = _pendingMembersView ?? MembersView.list;
+  MembersStart takeMembersStart() {
+    final start = (view: _pendingMembersView ?? MembersView.list, draft: _pendingMemberDraft);
     _pendingMembersView = null;
-    return view;
+    _pendingMemberDraft = null;
+    return start;
   }
 
   void toggleSecretaria() {

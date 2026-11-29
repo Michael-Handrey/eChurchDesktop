@@ -39,6 +39,7 @@ class ChildRepositoryRemote({required final ChildApi _api}) implements ChildRepo
             ministryName: item.ministryName,
             guardians: item.guardians ?? '',
             active: item.active ?? true,
+            migratedToId: item.migratedToId,
           ),
       ],
       total: data.total,
@@ -93,6 +94,8 @@ class ChildRepositoryRemote({required final ChildApi _api}) implements ChildRepo
     ministryName: model.ministryName,
     notes: model.notes,
     active: model.active ?? true,
+    migratedToId: model.migratedToId,
+    migratedToName: model.migratedToName,
     guardians: [
       for (final guardian in model.guardians) ChildGuardian(personId: guardian.personId, name: (guardian.name ?? '').trim(), kinship: Kinship.fromApi(guardian.kinship), phone: guardian.phone, churchName: guardian.churchName),
     ],

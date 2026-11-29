@@ -82,6 +82,7 @@ class const MembersScreen({super.key, required final MembersViewModel viewModel}
           return MemberFormBindings(
             key: ValueKey(('member-form', id)),
             memberId: id,
+            initialDraft: viewModel.prefill,
             screenBuilder: (formContext) => MemberFormScreen(
               viewModel: formContext.read(),
               onClose: (savedId) => _closeForm(context, wasNew: id == null, savedId: savedId),

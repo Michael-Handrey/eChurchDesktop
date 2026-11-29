@@ -156,12 +156,12 @@ void main() {
   late _FakeMemberRepository members;
   late _FakeLookupRepository lookup;
 
-  Future<MemberFormViewModel> viewModelFor({int? memberId, WidgetTester? tester}) async {
+  Future<MemberFormViewModel> viewModelFor({int? memberId, MemberDraft? initialDraft, WidgetTester? tester}) async {
     members = _FakeMemberRepository();
     lookup = _FakeLookupRepository();
     final session = sessionSignedInAs(_secretaria);
     final churchContext = ChurchContextNotifier(churchRepository: FakeChurchRepository(), sessionNotifier: session);
-    final viewModel = MemberFormViewModel(members: members, lookup: lookup, churchContext: churchContext, memberId: memberId);
+    final viewModel = MemberFormViewModel(members: members, lookup: lookup, churchContext: churchContext, memberId: memberId, initialDraft: initialDraft);
     Future<void> settle() async {
       await pumpEventQueue();
       viewModel.init();
@@ -419,5 +419,13 @@ void main() {
       await tester.pumpAndSettle();
       expect(closed, [null, null]);
     });
+  });
+
+  test('cadastro novo já preenchido ("Tornar membro"): começa com o rascunho, sem alterações', () async {
+    final draft = MemberDraft(name: 'Ana Clara Souza', birthDate: DateTime(2014, 1, 1), churchId: 1, motherName: 'Carla', fromChildId: 7);
+    final viewModel = await viewModelFor(initialDraft: draft);
+    expect(viewModel.isNew, isTrue);
+    expect(viewModel.draft, draft);
+    expect(viewModel.hasChanges, isFalse);
   });
 }

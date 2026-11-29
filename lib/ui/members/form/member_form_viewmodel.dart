@@ -42,6 +42,9 @@ class MemberFormViewModel({
   required final LookupRepository _lookup,
   required final ChurchContextNotifier _churchContext,
   final int? memberId,
+
+  /// Cadastro novo já preenchido (ex.: "Tornar membro" a partir do cadastro de criança).
+  final MemberDraft? initialDraft,
 }) extends ChangeNotifier implements ViewModelInitializable {
   static const maxNotes = 2000;
 
@@ -178,7 +181,7 @@ class MemberFormViewModel({
 
     final id = memberId;
     if (id == null) {
-      _draft = MemberDraft(churchId: _churchContext.selected?.id);
+      _draft = initialDraft ?? MemberDraft(churchId: _churchContext.selected?.id);
     } else {
       switch (await _members.loadForEdit(id)) {
         case Ok<MemberDraft>(:final value):

@@ -47,9 +47,14 @@ class const ChildRow({
   final String? ministryName,
   final String guardians = '',
   final bool active = true,
+
+  /// Virou membro (o cadastro fica só como histórico, inativo).
+  final int? migratedToId,
 }) extends Equatable {
+  bool get migrated => migratedToId != null;
+
   @override
-  List<Object?> get props => [id, name, birthDate, age, churchName, ministryId, ministryName, guardians, active];
+  List<Object?> get props => [id, name, birthDate, age, churchName, ministryId, ministryName, guardians, active, migratedToId];
 }
 
 class const ChildPage({required final List<ChildRow> items, required final int total, required final int page, required final int size}) extends Equatable {
@@ -80,9 +85,18 @@ class const ChildDetails({
   final String? notes,
   final bool active = true,
   final List<ChildGuardian> guardians = const [],
+
+  /// Virou membro: [migratedToName] é o membro (o cadastro fica só como histórico).
+  final int? migratedToId,
+  final String? migratedToName,
 }) extends Equatable {
+  bool get migrated => migratedToId != null;
+
+  /// "Tornar membro": a partir de 12 anos (batismo ou profissão de fé), ativa e ainda não migrada.
+  bool get canBecomeMember => active && !migrated && age >= 12;
+
   @override
-  List<Object?> get props => [id, name, birthDate, age, churchId, churchName, ministryId, ministryName, notes, active, guardians];
+  List<Object?> get props => [id, name, birthDate, age, churchId, churchName, ministryId, ministryName, notes, active, guardians, migratedToId, migratedToName];
 }
 
 /// Membro que pode ser responsável, com o cônjuge vinculado (o formulário sugere incluir).

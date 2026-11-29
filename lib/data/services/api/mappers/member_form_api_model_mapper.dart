@@ -95,6 +95,7 @@ extension MemberDraftMapper on MemberDraft {
     acceptedJesusDate: _iso(acceptedJesusDate),
     baptismDate: _iso(baptismDate),
     individualType: individualType,
+    fromChildId: fromChildId,
   );
 }
 

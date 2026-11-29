@@ -31,6 +31,7 @@ extension MemberDetailsApiModelMapper on MemberDetailsApiModel {
     ministryNames: ministryNames ?? const [],
     ministerialRoleNames: ministerialRoleNames ?? const [],
     leaderships: leaderships ?? const [],
+    guardians: guardians ?? const [],
     churchName: _text(churchName),
     birthDate: _date(birthDate),
     birthDay: birthDay,
