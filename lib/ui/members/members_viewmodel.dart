@@ -42,6 +42,9 @@ class MembersViewModel({
   var _text = '';
   int? _roleId;
 
+  /// "Menores de 18": só os membros com menos de 18 anos.
+  var _onlyMinors = false;
+
   /// "Todas as igrejas" ligado: lista de todas as que o usuário alcança (senão, a do seletor).
   var _allChurches = false;
   var _pageIndex = 0;
@@ -170,6 +173,7 @@ class MembersViewModel({
   MemberTab get tab => _tab;
   String get text => _text;
   int? get roleId => _roleId;
+  bool get onlyMinors => _onlyMinors;
   List<EcclesiasticalRoleOption> get roles => _roles;
   MemberPage get page => _page;
   List<MemberRow> get rows => _page.items;
@@ -178,7 +182,7 @@ class MembersViewModel({
   bool get hasNext => _page.page + 1 < _page.pageCount;
 
   /// Algum filtro além da aba (para a mensagem de lista vazia).
-  bool get isFiltered => _text.trim().isNotEmpty || _roleId != null;
+  bool get isFiltered => _text.trim().isNotEmpty || _roleId != null || _onlyMinors;
 
   /// "1–20 de 314"
   String get rangeLabel {
@@ -222,6 +226,12 @@ class MembersViewModel({
   void setAllChurches(bool value) {
     if (value == _allChurches || (value && !canSeeAllChurches)) return;
     _allChurches = value;
+    _restart();
+  }
+
+  void setOnlyMinors(bool value) {
+    if (value == _onlyMinors) return;
+    _onlyMinors = value;
     _restart();
   }
 
@@ -278,7 +288,7 @@ class MembersViewModel({
       MemberTab.all => null,
     };
     try {
-      final result = await _repository.search(churchId: _allChurches ? null : _loadedChurchId, status: status, text: _text, ecclesiasticalRoleId: _roleId, page: _pageIndex, size: pageSize);
+      final result = await _repository.search(churchId: _allChurches ? null : _loadedChurchId, status: status, text: _text, ecclesiasticalRoleId: _roleId, minors: _onlyMinors, page: _pageIndex, size: pageSize);
       switch (result) {
         case Ok<MemberPage>(:final value):
           _page = value;

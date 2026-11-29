@@ -1,5 +1,10 @@
 import 'package:echurch_desktop/core/result.dart';
+import 'package:echurch_desktop/data/repositories/child/child_repository.dart';
 import 'package:echurch_desktop/data/repositories/member/member_repository.dart';
+import 'package:echurch_desktop/domain/models/child/child.dart';
+import 'package:echurch_desktop/data/repositories/ministry/ministry_repository.dart';
+import 'package:echurch_desktop/core/church/church_context_notifier.dart';
+import 'package:echurch_desktop/domain/models/ministry/ministry.dart';
 import 'package:echurch_desktop/domain/models/auth/auth_session.dart';
 import 'package:echurch_desktop/domain/models/member/duplicate.dart';
 import 'package:echurch_desktop/domain/models/member/member.dart';
@@ -23,7 +28,7 @@ class _FakeMemberRepository implements MemberRepository {
   ];
 
   @override
-  Future<Result<MemberPage>> search({int? churchId, MemberStatus? status, String? text, int? ecclesiasticalRoleId, int page = 0, int size = 20}) async {
+  Future<Result<MemberPage>> search({int? churchId, MemberStatus? status, String? text, int? ecclesiasticalRoleId, bool minors = false, int page = 0, int size = 20}) async {
     searches.add((churchId: churchId, text: text, size: size));
     final items = [
       for (final item in _all)
@@ -72,15 +77,65 @@ class _FakeMemberRepository implements MemberRepository {
   Future<Result<void>> dismissSpouse(int personId, {int? candidateId}) => throw UnimplementedError();
 }
 
+/// Crianças: só a busca (a rápida usa só as ativas).
+class _FakeChildren implements ChildRepository {
+  final searches = <({String text, ChildTab tab, int size})>[];
+
+  static final _all = [
+    ChildRow(id: 7, name: 'Ana Clara Souza', birthDate: DateTime(2014, 1, 1), age: 12, churchName: 'Sede - Rolândia', ministryName: 'Projeto Aviva', guardians: 'Carla Souza (Mãe)'),
+  ];
+
+  @override
+  Future<Result<ChildPage>> search({int? churchId, int? ministryId, String text = '', ChildTab tab = ChildTab.active, int page = 0, int size = 20}) async {
+    searches.add((text: text, tab: tab, size: size));
+    final items = [
+      for (final item in _all)
+        if (item.name.toLowerCase().contains(text.toLowerCase())) item,
+    ];
+    return Result.ok(ChildPage(items: items, total: items.length, page: 0, size: size));
+  }
+
+  @override
+  Future<Result<ChildDetails>> find(int id) async => Result.ok(
+    ChildDetails(
+      id: id,
+      name: 'Ana Clara Souza',
+      birthDate: DateTime(2014, 1, 1),
+      age: 12,
+      churchId: 1,
+      guardians: const [ChildGuardian(personId: 11, name: 'Carla Souza', kinship: Kinship.mother)],
+    ),
+  );
+
+  @override
+  Future<Result<ChildDetails>> save(ChildDraft draft) => throw UnimplementedError();
+
+  @override
+  Future<Result<ChildDetails>> setActive(int id, bool active) => throw UnimplementedError();
+
+  @override
+  Future<Result<List<GuardianOption>>> guardianOptions(String text) async => const Result.ok([]);
+}
+
 const _consulta = AuthSessionUser(login: 'joao', name: 'João', firstAccess: false, churchId: 1, roles: ['ROLE_USER']);
 const _secretaria = AuthSessionUser(login: 'maria', name: 'Maria', firstAccess: false, churchId: 1, roles: ['ROLE_SECRETARIA']);
 
+class _NoMinistries implements MinistryRepository {
+  @override
+  Future<Result<List<Ministry>>> list({int? churchId, bool includeInactive = false}) async => const Result.ok([]);
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
+}
+
 void main() {
   late _FakeMemberRepository repository;
+  late _FakeChildren children;
 
   MemberQuickSearchViewModel viewModelFor(AuthSessionUser user) {
     repository = _FakeMemberRepository();
-    return MemberQuickSearchViewModel(repository: repository, session: sessionSignedInAs(user));
+    children = _FakeChildren();
+    return MemberQuickSearchViewModel(repository: repository, children: children, session: sessionSignedInAs(user));
   }
 
   Future<MemberQuickSearchViewModel> pumpField(WidgetTester tester, AuthSessionUser user) async {
@@ -88,9 +143,17 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final viewModel = viewModelFor(user);
+    // O cadastro da criança abre com as dependências da tela de Crianças.
+    final churchContext = ChurchContextNotifier(churchRepository: FakeChurchRepository(), sessionNotifier: sessionSignedInAs(user));
+    await tester.runAsync(pumpEventQueue);
     await tester.pumpWidget(
-      ChangeNotifierProvider.value(
-        value: viewModel,
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider.value(value: viewModel),
+          Provider<ChildRepository>.value(value: children),
+          Provider<MinistryRepository>.value(value: _NoMinistries()),
+          ChangeNotifierProvider.value(value: churchContext),
+        ],
         child: const MaterialApp(
           home: Scaffold(
             body: Column(
@@ -144,6 +207,20 @@ void main() {
       expect(viewModelFor(_secretaria).hint, contains('CPF'));
       expect(viewModelFor(_consulta).hint, isNot(contains('CPF')));
     });
+
+    test('crianças ativas só para Secretaria/Administrador', () async {
+      final secretaria = viewModelFor(_secretaria);
+      secretaria.setQuery('ana');
+      await Future<void>.delayed(const Duration(milliseconds: 400));
+      expect(children.searches.single, (text: 'ana', tab: ChildTab.active, size: MemberQuickSearchViewModel.maxResults));
+      expect(secretaria.childResults.single.name, 'Ana Clara Souza');
+
+      final consulta = viewModelFor(_consulta);
+      consulta.setQuery('ana');
+      await Future<void>.delayed(const Duration(milliseconds: 400));
+      expect(children.searches, isEmpty, reason: 'o cadastro de crianças é só da Secretaria/Administrador');
+      expect(consulta.childResults, isEmpty);
+    });
   });
 
   group('Campo', () {
@@ -173,7 +250,7 @@ void main() {
       expect(find.text('Ana Souza'), findsOneWidget);
 
       await type(tester, 'zzz');
-      expect(find.text('Nenhum membro encontrado.'), findsOneWidget);
+      expect(find.text('Nenhum membro ou criança encontrado.'), findsOneWidget);
     });
 
     testWidgets('Enter abre o primeiro; Esc fecha a lista; Ctrl+K volta para o campo', (tester) async {
@@ -193,6 +270,40 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Louvor'), findsOneWidget, reason: 'abriu a ficha da primeira (Ana Souza)');
       expect(find.text('Ana Souza'), findsOneWidget);
+    });
+  });
+
+  group('Crianças na busca', () {
+    testWidgets('grupo à parte, abaixo dos membros; clicar abre o cadastro da criança', (tester) async {
+      await pumpField(tester, _secretaria);
+      await type(tester, 'ana');
+
+      expect(find.text('CRIANÇAS E ADOLESCENTES'), findsOneWidget);
+      expect(find.text('12 anos  ·  Sede - Rolândia  ·  Projeto Aviva  ·  Carla Souza (Mãe)'), findsOneWidget);
+      expect(tester.getTopLeft(find.text('CRIANÇAS E ADOLESCENTES')).dy, greaterThan(tester.getTopLeft(find.text('MEMBROS')).dy));
+
+      await tester.tap(find.text('Ana Clara Souza'));
+      await tester.pumpAndSettle();
+      expect(find.text('Editar cadastro'), findsOneWidget);
+      expect(find.text('CRIANÇAS E ADOLESCENTES'), findsNothing, reason: 'a lista fechou');
+    });
+
+    testWidgets('só crianças achadas: Enter abre a primeira', (tester) async {
+      await pumpField(tester, _secretaria);
+      await type(tester, 'clara');
+      expect(find.text('MEMBROS'), findsNothing);
+      expect(find.text('Ana Clara Souza'), findsOneWidget);
+
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+      expect(find.text('Editar cadastro'), findsOneWidget);
+    });
+
+    testWidgets('quem só consulta não vê o grupo', (tester) async {
+      await pumpField(tester, _consulta);
+      await type(tester, 'ana');
+      expect(find.text('MEMBROS'), findsOneWidget);
+      expect(find.text('CRIANÇAS E ADOLESCENTES'), findsNothing);
     });
   });
 }

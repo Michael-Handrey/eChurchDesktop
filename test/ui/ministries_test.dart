@@ -81,7 +81,7 @@ class _FakeMinistries implements MinistryRepository {
 
 class _FakeMembers implements MemberRepository {
   @override
-  Future<Result<MemberPage>> search({int? churchId, MemberStatus? status, String? text, int? ecclesiasticalRoleId, int page = 0, int size = 20}) async => const Result.ok(
+  Future<Result<MemberPage>> search({int? churchId, MemberStatus? status, String? text, int? ecclesiasticalRoleId, bool minors = false, int page = 0, int size = 20}) async => const Result.ok(
     MemberPage(
       items: [MemberRow(id: 10, name: 'Ana Souza', status: MemberStatus.active, churchName: 'Sede - Rolândia')],
       total: 1,

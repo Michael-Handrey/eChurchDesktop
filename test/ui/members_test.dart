@@ -24,13 +24,15 @@ class _FakeMemberRepository implements MemberRepository {
     MemberRow(id: 3, name: 'Carla Dias', status: MemberStatus.inactive, deactivationReason: DeactivationReason.movedAway),
   ];
   final searches = <({int? churchId, MemberStatus? status, String? text, int? roleId, int page})>[];
+  final minorsFilters = <bool>[];
   final deactivated = <({int id, DeactivationReason reason, String description})>[];
   final reactivated = <int>[];
   AppException? deactivateError;
 
   @override
-  Future<Result<MemberPage>> search({int? churchId, MemberStatus? status, String? text, int? ecclesiasticalRoleId, int page = 0, int size = 20}) async {
+  Future<Result<MemberPage>> search({int? churchId, MemberStatus? status, String? text, int? ecclesiasticalRoleId, bool minors = false, int page = 0, int size = 20}) async {
     searches.add((churchId: churchId, status: status, text: text, roleId: ecclesiasticalRoleId, page: page));
+    minorsFilters.add(minors);
     final items = [
       for (final item in stored)
         if (status == null || item.status == status) item,
@@ -156,6 +158,22 @@ void main() {
       await pumpEventQueue();
       expect(repository.searches.last.status, isNull);
       expect(viewModel.rows, hasLength(3));
+    });
+
+    test('"Menores de 18": busca só os com menos de 18 anos, da primeira página', () async {
+      final viewModel = await viewModelFor(_secretaria);
+      expect(repository.minorsFilters.last, isFalse);
+      expect(viewModel.isFiltered, isFalse);
+
+      viewModel.setOnlyMinors(true);
+      await pumpEventQueue();
+      expect(repository.minorsFilters.last, isTrue);
+      expect(repository.searches.last.page, 0);
+      expect(viewModel.isFiltered, isTrue);
+
+      viewModel.setOnlyMinors(false);
+      await pumpEventQueue();
+      expect(repository.minorsFilters.last, isFalse);
     });
 
     test('"Todas as igrejas": busca sem igreja; trocar o seletor volta para a igreja escolhida', () async {

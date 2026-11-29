@@ -194,7 +194,7 @@ class FakeMemberSearchRepository implements MemberRepository {
   final texts = <String>[];
 
   @override
-  Future<Result<MemberPage>> search({int? churchId, MemberStatus? status, String? text, int? ecclesiasticalRoleId, int page = 0, int size = 20}) async {
+  Future<Result<MemberPage>> search({int? churchId, MemberStatus? status, String? text, int? ecclesiasticalRoleId, bool minors = false, int page = 0, int size = 20}) async {
     texts.add(text ?? '');
     return const Result.ok(
       MemberPage(

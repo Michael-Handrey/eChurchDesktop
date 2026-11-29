@@ -17,13 +17,14 @@ import 'package:echurch_desktop/domain/models/member/spouse_review.dart';
 
 class MemberRepositoryRemote({required final MemberApi _api}) implements MemberRepository {
   @override
-  Future<Result<MemberPage>> search({int? churchId, MemberStatus? status, String? text, int? ecclesiasticalRoleId, int page = 0, int size = 20}) => _guard(() async {
+  Future<Result<MemberPage>> search({int? churchId, MemberStatus? status, String? text, int? ecclesiasticalRoleId, bool minors = false, int page = 0, int size = 20}) => _guard(() async {
     final term = text?.trim();
     final result = await _api.search(
       churchId: churchId,
       status: status == null || status == MemberStatus.other ? null : status.apiValue,
       text: term == null || term.isEmpty ? null : term,
       ecclesiasticalRoleId: ecclesiasticalRoleId,
+      minors: minors ? true : null,
       page: page,
       size: size,
     );

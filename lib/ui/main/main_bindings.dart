@@ -22,7 +22,7 @@ class const MainBindings({
         ),
         // Busca rápida da barra superior (vale em qualquer tela).
         ChangeNotifierProvider(
-          create: (context) => MemberQuickSearchViewModel(repository: context.read(), session: context.read()),
+          create: (context) => MemberQuickSearchViewModel(repository: context.read(), children: context.read(), session: context.read()),
         ),
       ],
       builder: (context, child) => screenBuilder(context),

@@ -155,7 +155,7 @@ class _BirthdayItem extends StatelessWidget {
             height: 34,
             decoration: BoxDecoration(color: highlight ? AppColors.birthdayBg : AppColors.surfaceSubtle, shape: BoxShape.circle),
             child: Icon(
-              highlight ? Icons.cake_outlined : (birthday.isChild ? Icons.face_outlined : Icons.person_outline),
+              highlight ? Icons.cake_outlined : (birthday.tag != null ? Icons.face_outlined : Icons.person_outline),
               color: highlight ? AppColors.birthdayIcon : AppColors.textSecondary,
               size: 18,
             ),
@@ -169,10 +169,10 @@ class _BirthdayItem extends StatelessWidget {
               style: TextStyle(color: AppColors.textPrimary, fontSize: 13.5, fontWeight: highlight ? FontWeight.w600 : FontWeight.w500),
             ),
           ),
-          if (birthday.isChild) ...[
-            const Text(
-              'criança',
-              style: TextStyle(color: AppColors.childrenIcon, fontSize: 11.5, fontWeight: FontWeight.w600),
+          if (birthday.tag case final tag?) ...[
+            Text(
+              tag,
+              style: const TextStyle(color: AppColors.childrenIcon, fontSize: 11.5, fontWeight: FontWeight.w600),
             ),
             const SizedBox(width: 10),
           ],

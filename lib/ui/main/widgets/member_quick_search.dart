@@ -1,4 +1,9 @@
+import 'package:echurch_desktop/domain/models/child/child.dart';
 import 'package:echurch_desktop/domain/models/member/member.dart';
+import 'package:echurch_desktop/domain/models/member/member_form.dart';
+import 'package:echurch_desktop/ui/children/children_screen.dart';
+import 'package:echurch_desktop/ui/children/widgets/child_form_dialog.dart';
+import 'package:echurch_desktop/ui/dashboard/dashboard_viewmodel.dart';
 import 'package:echurch_desktop/ui/core/theme/theme.dart';
 import 'package:echurch_desktop/ui/members/member_quick_search_viewmodel.dart';
 import 'package:echurch_desktop/ui/members/members_viewmodel.dart';
@@ -9,7 +14,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 /// Campo de busca da barra superior: os resultados aparecem numa lista logo abaixo, enquanto se
-/// digita; clicar (ou Enter, no primeiro) abre a ficha do membro sem sair da tela atual.
+/// digita; clicar (ou Enter, no primeiro) abre a ficha do membro, ou o cadastro da criança, sem sair da
+/// tela atual.
 /// Ctrl+K vai direto para o campo; Esc fecha a lista.
 class MemberQuickSearchWidget extends StatefulWidget {
   const MemberQuickSearchWidget({super.key});
@@ -70,6 +76,23 @@ class _MemberQuickSearchWidgetState extends State<MemberQuickSearchWidget> {
     MemberDetailsDialog.show(context, details: viewModel.details, full: viewModel.canManage, member: member);
   }
 
+  void _openChild(MemberQuickSearchViewModel viewModel, ChildRow child) {
+    _focus.unfocus();
+    _controller.clear();
+    viewModel.clear();
+    showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => ChildrenBindings(
+        screenBuilder: (dialogContext) => ChildFormDialog(
+          viewModel: dialogContext.read(),
+          childId: child.id,
+          onMakeMember: (details) => context.read<DashboardViewModel>().openNewMember(details.toMemberDraft()),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final viewModel = context.watch<MemberQuickSearchViewModel>();
@@ -96,7 +119,11 @@ class _MemberQuickSearchWidgetState extends State<MemberQuickSearchWidget> {
                       groupId: _tapGroup,
                       child: SizedBox(
                         width: _width,
-                        child: _ResultsPanel(viewModel: viewModel, onOpen: (member) => _open(viewModel, member)),
+                        child: _ResultsPanel(
+                          viewModel: viewModel,
+                          onOpen: (member) => _open(viewModel, member),
+                          onOpenChild: (child) => _openChild(viewModel, child),
+                        ),
                       ),
                     ),
                   ),
@@ -115,7 +142,11 @@ class _MemberQuickSearchWidgetState extends State<MemberQuickSearchWidget> {
                     groupId: _tapGroup,
                     onChanged: viewModel.setQuery,
                     onSubmitted: (_) {
-                      if (viewModel.results.firstOrNull case final first?) _open(viewModel, first);
+                      if (viewModel.results.firstOrNull case final first?) {
+                        _open(viewModel, first);
+                      } else if (viewModel.childResults.firstOrNull case final first?) {
+                        _openChild(viewModel, first);
+                      }
                     },
                     style: const TextStyle(color: AppColors.textOnPrimary, fontSize: 13.5),
                     cursorColor: AppColors.textOnPrimary,
@@ -138,8 +169,13 @@ class _MemberQuickSearchWidgetState extends State<MemberQuickSearchWidget> {
   }
 }
 
-/// Lista suspensa: buscando, erro, nenhum resultado ou até 8 membros (e quantos mais existem).
-class const _ResultsPanel({required final MemberQuickSearchViewModel viewModel, required final ValueChanged<MemberRow> onOpen}) extends StatelessWidget {
+/// Lista suspensa: buscando, erro, nenhum resultado ou até 8 membros (e quantos mais existem); para
+/// Secretaria/Administrador, também até 8 crianças e adolescentes.
+class const _ResultsPanel({
+  required final MemberQuickSearchViewModel viewModel,
+  required final ValueChanged<MemberRow> onOpen,
+  required final ValueChanged<ChildRow> onOpenChild,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
@@ -161,6 +197,21 @@ class const _ResultsPanel({required final MemberQuickSearchViewModel viewModel, 
         );
 
         final results = viewModel.results;
+        final children = viewModel.childResults;
+
+        Widget header(String text) => Padding(
+          padding: const EdgeInsets.fromLTRB(16, 10, 16, 4),
+          child: Text(
+            text,
+            style: const TextStyle(color: AppColors.textMuted, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.6),
+          ),
+        );
+
+        Widget more(int shown, int total) => Container(
+          color: AppColors.surfaceSubtle,
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          child: Text('Mostrando $shown de $total. Digite mais para refinar.', style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
+        );
         return Material(
           color: AppColors.surface,
           elevation: 8,
@@ -171,7 +222,7 @@ class const _ResultsPanel({required final MemberQuickSearchViewModel viewModel, 
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (results.isEmpty)
+              if (!viewModel.hasResults)
                 if (viewModel.loading)
                   message(
                     'Buscando…',
@@ -180,25 +231,18 @@ class const _ResultsPanel({required final MemberQuickSearchViewModel viewModel, 
                 else if (viewModel.hasError)
                   message('Não foi possível buscar agora. Tente de novo em instantes.', leading: const Icon(Icons.cloud_off_outlined, size: 18, color: AppColors.textMuted))
                 else
-                  message('Nenhum membro encontrado.')
+                  message(viewModel.canManage ? 'Nenhum membro ou criança encontrado.' : 'Nenhum membro encontrado.')
               else ...[
-                const Padding(
-                  padding: EdgeInsets.fromLTRB(16, 10, 16, 4),
-                  child: Text(
-                    'MEMBROS',
-                    style: TextStyle(color: AppColors.textMuted, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.6),
-                  ),
-                ),
-                for (final member in results) _ResultTile(member: member, onTap: () => onOpen(member)),
-                if (viewModel.total > results.length)
-                  Container(
-                    color: AppColors.surfaceSubtle,
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                    child: Text(
-                      'Mostrando ${results.length} de ${viewModel.total}. Digite mais para refinar.',
-                      style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
-                    ),
-                  ),
+                if (results.isNotEmpty) ...[
+                  header('MEMBROS'),
+                  for (final member in results) _ResultTile(member: member, onTap: () => onOpen(member)),
+                  if (viewModel.total > results.length) more(results.length, viewModel.total),
+                ],
+                if (children.isNotEmpty) ...[
+                  header('CRIANÇAS E ADOLESCENTES'),
+                  for (final child in children) _ChildResultTile(child: child, onTap: () => onOpenChild(child)),
+                  if (viewModel.childTotal > children.length) more(children.length, viewModel.childTotal),
+                ],
               ],
             ],
           ),
@@ -247,6 +291,50 @@ class const _ResultTile({required final MemberRow member, required final VoidCal
               ),
             ),
             MemberStatusChip(status: member.status, reason: member.deactivationReason),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Criança ou adolescente: idade, igreja, ministério e responsáveis.
+class const _ChildResultTile({required final ChildRow child, required final VoidCallback onTap}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final details = [child.age == 1 ? '1 ano' : '${child.age} anos', ?child.churchName, ?child.ministryName, if (child.guardians.isNotEmpty) child.guardians].join('  ·  ');
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        child: Row(
+          spacing: 12,
+          children: [
+            const CircleAvatar(
+              radius: 16,
+              backgroundColor: AppColors.childrenBg,
+              child: Icon(Icons.face_outlined, size: 18, color: AppColors.childrenIcon),
+            ),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 2,
+                children: [
+                  Text(
+                    child.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontWeight: FontWeight.w600, color: AppColors.textPrimary),
+                  ),
+                  Text(
+                    details,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
+                  ),
+                ],
+              ),
+            ),
           ],
         ),
       ),

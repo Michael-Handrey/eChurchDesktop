@@ -1,6 +1,7 @@
 import 'package:echurch_desktop/core/auth/auth_session_notifier.dart';
 import 'package:echurch_desktop/core/church/church_context_notifier.dart';
 import 'package:echurch_desktop/core/result.dart';
+import 'package:echurch_desktop/data/repositories/child/child_repository.dart';
 import 'package:echurch_desktop/data/repositories/member/member_repository.dart';
 import 'package:echurch_desktop/data/repositories/notification/notification_repository.dart';
 import 'package:echurch_desktop/domain/models/notification/app_notification.dart';
@@ -17,6 +18,11 @@ import 'package:provider/provider.dart';
 import '../support/user_admin_fakes.dart';
 
 /// A busca rápida só consulta ao digitar; aqui ninguém digita.
+class _UnusedChildren implements ChildRepository {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
+}
+
 class _UnusedMemberRepository implements MemberRepository {
   @override
   dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
@@ -55,7 +61,7 @@ void main() {
           ChangeNotifierProvider<AuthSessionNotifier>.value(value: session),
           ChangeNotifierProvider.value(value: churchContext),
           ChangeNotifierProvider(
-            create: (_) => MemberQuickSearchViewModel(repository: _UnusedMemberRepository(), session: session),
+            create: (_) => MemberQuickSearchViewModel(repository: _UnusedMemberRepository(), children: _UnusedChildren(), session: session),
           ),
           ChangeNotifierProvider.value(value: navigation),
           ChangeNotifierProvider(

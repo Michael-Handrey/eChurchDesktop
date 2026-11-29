@@ -9,7 +9,8 @@ import 'package:echurch_desktop/domain/models/member/spouse_review.dart';
 abstract interface class MemberRepository {
   /// [churchId] nulo = todas as igrejas que o usuário alcança; [status] nulo = todas as situações;
   /// [text] busca no nome. Ordem de nome.
-  Future<Result<MemberPage>> search({int? churchId, MemberStatus? status, String? text, int? ecclesiasticalRoleId, int page = 0, int size = 20});
+  /// [minors]: só os membros menores de 18 anos.
+  Future<Result<MemberPage>> search({int? churchId, MemberStatus? status, String? text, int? ecclesiasticalRoleId, bool minors = false, int page = 0, int size = 20});
 
   /// Cargos eclesiásticos, em ordem de nome.
   Future<Result<List<EcclesiasticalRoleOption>>> roles();

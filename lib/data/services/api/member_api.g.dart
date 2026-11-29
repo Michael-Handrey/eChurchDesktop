@@ -26,6 +26,7 @@ class _MemberApi implements MemberApi {
     String? status,
     String? text,
     int? ecclesiasticalRoleId,
+    bool? minors,
     int? page,
     int? size,
   }) async {
@@ -35,6 +36,7 @@ class _MemberApi implements MemberApi {
       r'status': status,
       r'text': text,
       r'ecclesiasticalRoleId': ecclesiasticalRoleId,
+      r'minors': minors,
       r'page': page,
       r'size': size,
     };

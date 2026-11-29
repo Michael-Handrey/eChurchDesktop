@@ -81,7 +81,7 @@ class _FakeMemberRepository implements MemberRepository {
   }
 
   @override
-  Future<Result<MemberPage>> search({int? churchId, MemberStatus? status, String? text, int? ecclesiasticalRoleId, int page = 0, int size = 20}) async {
+  Future<Result<MemberPage>> search({int? churchId, MemberStatus? status, String? text, int? ecclesiasticalRoleId, bool minors = false, int page = 0, int size = 20}) async {
     const all = [
       MemberRow(id: 10, name: 'Carla Andressa Souza Leite', status: MemberStatus.active, churchName: 'Sede - Rolândia'),
       MemberRow(id: 30, name: 'Michael Handrey dos Santos Augusto', status: MemberStatus.active, churchName: 'Sede - Rolândia'),

@@ -190,6 +190,7 @@ class const _Toolbar({required final MembersViewModel viewModel}) extends Statel
       spacing: 8,
       children: [
         if (viewModel.canSeeAllChurches) AllChurchesChip(selected: viewModel.allChurches, onChanged: viewModel.setAllChurches),
+        _MinorsChip(selected: viewModel.onlyMinors, onChanged: viewModel.setOnlyMinors),
         SizedBox(
           width: 220,
           child: DropdownButtonFormField<int?>(
@@ -257,6 +258,28 @@ class const _Toolbar({required final MembersViewModel viewModel}) extends Statel
                 filters,
               ],
             ),
+    );
+  }
+}
+
+/// "Menores de 18": só os membros com menos de 18 anos (para conferir quem deveria estar no
+/// cadastro de Crianças e Adolescentes).
+class const _MinorsChip({required final bool selected, required final ValueChanged<bool> onChanged}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: 'Só os membros com menos de 18 anos',
+      child: FilterChip(
+        avatar: Icon(Icons.face_outlined, size: 18, color: selected ? AppColors.primary : AppColors.textSecondary),
+        showCheckmark: false,
+        label: const Text('Menores de 18'),
+        selected: selected,
+        onSelected: onChanged,
+        selectedColor: AppColors.primarySubtle,
+        backgroundColor: AppColors.surface,
+        side: BorderSide(color: selected ? AppColors.primary : AppColors.border),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+      ),
     );
   }
 }

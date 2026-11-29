@@ -28,7 +28,13 @@ class DashboardRepositoryRemote({required final DashboardApi _api}) implements D
   Future<Result<HomeData>> load(int churchId) async {
     try {
       final data = await _api.dashboard(churchId);
-      Birthday birthday(DashboardBirthdayApiModel item) => Birthday(name: (item.name ?? '').trim(), date: DateTime.tryParse(item.date ?? '') ?? DateTime.now(), age: item.age, isChild: item.child ?? false);
+      Birthday birthday(DashboardBirthdayApiModel item) => Birthday(
+        name: (item.name ?? '').trim(),
+        date: DateTime.tryParse(item.date ?? '') ?? DateTime.now(),
+        age: item.age,
+        isChild: item.child ?? false,
+        fromChildren: item.kind == 'CHILD',
+      );
       return Result.ok(
         HomeData(
           stats: [

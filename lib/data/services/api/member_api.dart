@@ -18,6 +18,7 @@ abstract class MemberApi {
     @Query('status') String? status,
     @Query('text') String? text,
     @Query('ecclesiasticalRoleId') int? ecclesiasticalRoleId,
+    @Query('minors') bool? minors,
     @Query('page') int? page,
     @Query('size') int? size,
   });

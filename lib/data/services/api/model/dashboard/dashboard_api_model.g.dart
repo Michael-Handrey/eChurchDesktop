@@ -22,6 +22,7 @@ DashboardBirthdayApiModel _$DashboardBirthdayApiModelFromJson(
   date: json['date'] as String?,
   age: (json['age'] as num?)?.toInt(),
   child: json['child'] as bool?,
+  kind: json['kind'] as String?,
 );
 
 DashboardRecentApiModel _$DashboardRecentApiModelFromJson(

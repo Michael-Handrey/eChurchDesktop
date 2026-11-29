@@ -12,13 +12,14 @@ class const DashboardStatsApiModel({final int? activeMembers, final int? childre
   List<Object?> get props => [activeMembers, children, newPrayers];
 }
 
-/// Aniversariante (DashboardBirthdayDTO): `date` = aniversário deste ano ("aaaa-mm-dd"); `age` nula para quem só consulta.
+/// Aniversariante (DashboardBirthdayDTO): `date` = aniversário deste ano ("aaaa-mm-dd"); `age` nula para quem só consulta;
+/// `child` até 10 anos; `kind` MEMBER (cadastro de membros) ou CHILD (cadastro de Crianças e Adolescentes).
 @JsonSerializable(createToJson: false)
-class const DashboardBirthdayApiModel({required final int id, final String? name, final String? date, final int? age, final bool? child}) extends Equatable {
+class const DashboardBirthdayApiModel({required final int id, final String? name, final String? date, final int? age, final bool? child, final String? kind}) extends Equatable {
   factory DashboardBirthdayApiModel.fromJson(Map<String, dynamic> json) => _$DashboardBirthdayApiModelFromJson(json);
 
   @override
-  List<Object?> get props => [id, name, date, age, child];
+  List<Object?> get props => [id, name, date, age, child, kind];
 }
 
 /// Último registro (DashboardRecentDTO): `type` MEMBER ou PRAYER; `at` com hora, sem fuso.
