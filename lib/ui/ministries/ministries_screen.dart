@@ -17,7 +17,7 @@ import 'package:provider/provider.dart';
 class const MinistriesBindings({super.key, required final WidgetBuilder screenBuilder}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ChangeNotifierProvider(
-    create: (context) => MinistriesViewModel(repository: context.read(), members: context.read(), churchContext: context.read(), session: context.read()).initialized(),
+    create: (context) => MinistriesViewModel(repository: context.read(), members: context.read(), churchContext: context.read(), session: context.read(), systemRules: context.read()).initialized(),
     builder: (context, child) => screenBuilder(context),
   );
 }
@@ -248,12 +248,13 @@ class _MinistryFormDialogState extends State<MinistryFormDialog> {
   int? get _min => int.tryParse(_minAge.text.trim());
   int? get _max => int.tryParse(_maxAge.text.trim());
 
-  /// Faixa de idade: as duas ou nenhuma, de 0 a 17, a mínima até a máxima (nulo = ok).
+  /// Faixa de idade: as duas ou nenhuma, de 0 até a idade máxima do cadastro de crianças, a mínima até a máxima (nulo = ok).
   String? get _ageError {
     if (_minAge.text.trim().isEmpty && _maxAge.text.trim().isEmpty) return null;
     final (min, max) = (_min, _max);
     if (min == null || max == null) return 'Informe as duas idades, ou nenhuma.';
-    if (min < 0 || max > 17 || min > max) return 'De 0 a 17 anos, com a mínima até a máxima.';
+    final top = widget.viewModel.rules.childrenMaxAge;
+    if (min < 0 || max > top || min > max) return 'De 0 a $top anos, com a mínima até a máxima.';
     return null;
   }
 

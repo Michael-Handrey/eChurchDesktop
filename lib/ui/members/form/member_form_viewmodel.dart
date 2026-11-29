@@ -1,3 +1,6 @@
+import 'package:echurch_desktop/core/system/system_rules_notifier.dart';
+import 'package:echurch_desktop/domain/models/system/system_info.dart';
+
 import 'dart:async';
 
 import 'package:echurch_desktop/core/church/church_context_notifier.dart';
@@ -41,6 +44,7 @@ class MemberFormViewModel({
   required final MemberRepository _members,
   required final LookupRepository _lookup,
   required final ChurchContextNotifier _churchContext,
+  final SystemRulesNotifier? _systemRules,
   final int? memberId,
 
   /// Cadastro novo já preenchido (ex.: "Tornar membro" a partir do cadastro de criança).
@@ -86,8 +90,11 @@ class MemberFormViewModel({
   /// Algo mudou desde que abriu (para confirmar ao cancelar).
   bool get hasChanges => _draft != _initial;
 
-  /// Menor de 18 anos: o nome da mãe é obrigatório (regra atual da API).
-  bool get isMinor => (_draft.ageAt(DateTime.now()) ?? 99) < 18;
+  /// Menor da maioridade (regras do sistema; antes, 18): o nome da mãe é obrigatório (a API confere).
+  bool get isMinor => (_draft.ageAt(DateTime.now()) ?? 99) < rules.adultAge;
+
+  /// Regras de idade em vigor (Configurações > Geral); sem o aviso (testes), os valores de antes.
+  SystemRules get rules => _systemRules?.rules ?? SystemRules.defaults;
 
   /// Erro do campo (só depois da primeira tentativa de salvar, ou vindo da API).
   String? errorOf(String field) => _errors[field];
@@ -304,7 +311,7 @@ class MemberFormViewModel({
       if (draft.rg.trim().isEmpty) 'rg': required,
       if (draft.maritalStatus == null) 'maritalStatus': required,
       if (draft.maritalStatus == MaritalStatus.married && draft.spouseName.trim().isEmpty) 'spouseName': required,
-      if ((draft.ageAt(DateTime.now()) ?? 99) < 18 && draft.motherName.trim().isEmpty) 'motherName': required,
+      if ((draft.ageAt(DateTime.now()) ?? 99) < rules.adultAge && draft.motherName.trim().isEmpty) 'motherName': required,
       if (draft.postalCode.replaceAll(RegExp(r'\D'), '').isEmpty) 'address.postalCode': required,
       if (draft.streetType == null) 'address.streetType': required,
       if (draft.streetName.trim().isEmpty) 'address.streetName': required,

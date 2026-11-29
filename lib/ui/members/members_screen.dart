@@ -190,7 +190,7 @@ class const _Toolbar({required final MembersViewModel viewModel}) extends Statel
       spacing: 8,
       children: [
         if (viewModel.canSeeAllChurches) AllChurchesChip(selected: viewModel.allChurches, onChanged: viewModel.setAllChurches),
-        _MinorsChip(selected: viewModel.onlyMinors, onChanged: viewModel.setOnlyMinors),
+        _MinorsChip(adultAge: viewModel.rules.adultAge, selected: viewModel.onlyMinors, onChanged: viewModel.setOnlyMinors),
         SizedBox(
           width: 220,
           child: DropdownButtonFormField<int?>(
@@ -262,17 +262,17 @@ class const _Toolbar({required final MembersViewModel viewModel}) extends Statel
   }
 }
 
-/// "Menores de 18": só os membros com menos de 18 anos (para conferir quem deveria estar no
-/// cadastro de Crianças e Adolescentes).
-class const _MinorsChip({required final bool selected, required final ValueChanged<bool> onChanged}) extends StatelessWidget {
+/// "Menores de N" (N = maioridade das regras do sistema): só os membros com menos de N anos (para conferir
+/// quem deveria estar no cadastro de Crianças e Adolescentes).
+class const _MinorsChip({required final int adultAge, required final bool selected, required final ValueChanged<bool> onChanged}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Tooltip(
-      message: 'Só os membros com menos de 18 anos',
+      message: 'Só os membros com menos de $adultAge anos',
       child: FilterChip(
         avatar: Icon(Icons.face_outlined, size: 18, color: selected ? AppColors.primary : AppColors.textSecondary),
         showCheckmark: false,
-        label: const Text('Menores de 18'),
+        label: Text('Menores de $adultAge'),
         selected: selected,
         onSelected: onChanged,
         selectedColor: AppColors.primarySubtle,

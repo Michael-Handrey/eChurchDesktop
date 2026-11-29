@@ -164,13 +164,17 @@ Regras decididas:
 
 ---
 
-## Configurações > Geral (ideia, 2026-11-29)
+## Configurações > Geral (feito em 2026-11-29)
 
-Hoje o item "Geral" do menu Configurações não tem tela (abre o painel inicial). O que entra nele:
+Tela **Configurações > Geral** (FEAT-25 no TASKS), para todos os usuários:
 
-1. **Preferências de cada usuário — na geladeira** (decidido em 2026-11-29): igreja que abre por padrão no seletor (para quem alcança mais de uma), tamanho da letra e tema (claro/escuro), "Lembrar-me" e encerrar as sessões abertas em outros dispositivos (a API já tem o `logout-all`).
-2. **Sobre o sistema** (útil principalmente para o Administrador): versão do app e da API, servidor conectado e a situação do banco (a verificação de saúde da API já sabe quando falta rodar um script; mostrar na tela avisa antes de algo falhar no deploy). Link para o Manual do app, quando existir.
-3. **Regras do sistema** (só Administrador): idades que hoje estão fixas no código (criança até 10 anos, "Tornar membro" a partir de 12, filtro "Menores de 18"...) viram configuração.
+1. **Preferências de cada usuário — na geladeira** (decidido em 2026-11-29; não aparece na tela): igreja que abre por padrão no seletor (para quem alcança mais de uma), tamanho da letra e tema (claro/escuro), "Lembrar-me" e encerrar as sessões abertas em outros dispositivos (a API já tem o `logout-all`).
+2. **Sobre o sistema — feito:** só a versão do app (a do `pubspec.yaml`; `Environment.appVersion`, e um teste falha se as duas ficarem diferentes) e "Desenvolvido por MHCodes - Michael Handrey dos Santos Augusto". Decidido (2026-11-29): nada técnico na tela (versão da API, Java, banco e situação do banco ficaram de fora; a situação do banco continua no `/actuator/health` e no log da partida). Link para o Manual do app, quando existir.
+3. **Regras do sistema — feito:** três idades, que antes eram fixas no código, viram configuração (todos veem; **só o Administrador altera**; a API confere):
+   - **Criança até** (10): "criança" no painel e nos aniversariantes;
+   - **Tornar membro a partir de** (12);
+   - **Maioridade** (18): o cadastro de Crianças e Adolescentes vai até um ano antes (e as faixas de ministério), o filtro "Menores de N", líder/vice de ministério com N anos ou mais, o aviso "fez N anos" e o nome da mãe obrigatório.
+   Coerência: criança até < Tornar membro ≤ maioridade, com a maioridade de 16 a 21. As faixas próprias de cada ministério (Soldadinhos 3–10, Aviva 11–17) continuam no cadastro de Ministérios. Script `scripts/sql/2026-11-29-regras-do-sistema.sql` (tabela `system_rules`, uma linha; vazia = os valores de antes), também no `dump_en.sql`.
 
 Menu (2026-11-29): Igrejas fica em Secretaria, acima de Pedido de Oração; Eventos aparece como "Em breve" (como Financeiro e Pastoral).
 

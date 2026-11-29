@@ -12,7 +12,7 @@ class const MembersBindings({super.key, required final WidgetBuilder screenBuild
       providers: [
         ChangeNotifierProvider(
           create: (context) {
-            final viewModel = MembersViewModel(repository: context.read(), churchContext: context.read(), session: context.read()).initialized();
+            final viewModel = MembersViewModel(repository: context.read(), churchContext: context.read(), session: context.read(), systemRules: context.read()).initialized();
             final opening = start?.call() ?? (view: MembersView.list, draft: null);
             switch (opening.view) {
               case MembersView.duplicates:

@@ -119,7 +119,8 @@ class _ChildFormDialogState extends State<ChildFormDialog> {
     final age = _age;
     if (_birthDate == null || age == null) return null;
     if (_birthDate!.isAfter(_today)) return 'Data no futuro';
-    if (age > 17 && _isNew) return 'Com 18 anos ou mais, cadastre como membro';
+    final rules = widget.viewModel.rules;
+    if (age > rules.childrenMaxAge && _isNew) return 'Com ${rules.adultAge} anos ou mais, cadastre como membro';
     return null;
   }
 
@@ -355,7 +356,7 @@ class _ChildFormDialogState extends State<ChildFormDialog> {
                   ),
           ),
           actions: [
-            if (_loaded case final loaded? when loaded.canBecomeMember && widget.onMakeMember != null)
+            if (_loaded case final loaded? when loaded.canBecomeMemberFrom(widget.viewModel.rules.memberMinAge) && widget.onMakeMember != null)
               OutlinedButton.icon(
                 onPressed: running
                     ? null

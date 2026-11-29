@@ -6,6 +6,10 @@ final class Environment._() {
   /// Release: precisa ser `https://` (ver [ensureSecureTransport]).
   static const baseUrl = String.fromEnvironment('BASE_URL', defaultValue: 'http://localhost:8070/api');
 
+  /// Versão do app, mostrada em Configurações > Geral. **A mesma do `version:` do `pubspec.yaml`** (sem o
+  /// "+build"); o teste `environment_test.dart` falha se as duas ficarem diferentes.
+  static const appVersion = '1.0.0';
+
   static const _loopbackHosts = {'localhost', '127.0.0.1', '::1'};
 
   static String url(String path) => '$baseUrl$path';

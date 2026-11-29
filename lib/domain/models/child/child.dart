@@ -92,8 +92,8 @@ class const ChildDetails({
 }) extends Equatable {
   bool get migrated => migratedToId != null;
 
-  /// "Tornar membro": a partir de 12 anos (batismo ou profissão de fé), ativa e ainda não migrada.
-  bool get canBecomeMember => active && !migrated && age >= 12;
+  /// "Tornar membro": a partir de [minAge] anos (regras do sistema; antes, 12), ativa e ainda não migrada.
+  bool canBecomeMemberFrom(int minAge) => active && !migrated && age >= minAge;
 
   @override
   List<Object?> get props => [id, name, birthDate, age, churchId, churchName, ministryId, ministryName, notes, active, guardians, migratedToId, migratedToName];

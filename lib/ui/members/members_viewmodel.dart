@@ -1,3 +1,6 @@
+import 'package:echurch_desktop/core/system/system_rules_notifier.dart';
+import 'package:echurch_desktop/domain/models/system/system_info.dart';
+
 import 'dart:async';
 
 import 'package:echurch_desktop/core/auth/auth_session_notifier.dart';
@@ -24,6 +27,7 @@ class MembersViewModel({
   required final MemberRepository _repository,
   required final ChurchContextNotifier _churchContext,
   required final AuthSessionNotifier _session,
+  final SystemRulesNotifier? _systemRules,
 }) extends ChangeNotifier implements ViewModelInitializable {
   static const pageSize = 20;
   static const maxDescription = 500;
@@ -42,7 +46,7 @@ class MembersViewModel({
   var _text = '';
   int? _roleId;
 
-  /// "Menores de 18": só os membros com menos de 18 anos.
+  /// "Menores de N" (N = maioridade das regras do sistema): só os membros com menos de N anos.
   var _onlyMinors = false;
 
   /// "Todas as igrejas" ligado: lista de todas as que o usuário alcança (senão, a do seletor).
@@ -132,6 +136,9 @@ class MembersViewModel({
 
   /// Secretaria/Administrador: desativam e reativam (a API confere de novo).
   bool get canManage => _session.user?.canManage ?? false;
+
+  /// Regras de idade em vigor (Configurações > Geral); sem o aviso (testes), os valores de antes.
+  SystemRules get rules => _systemRules?.rules ?? SystemRules.defaults;
 
   /// Nome da igreja da lista; nulo em "Todas as igrejas".
   String? get churchName => _allChurches ? null : _churchContext.selected?.name;

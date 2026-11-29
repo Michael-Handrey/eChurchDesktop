@@ -1,3 +1,6 @@
+import 'package:echurch_desktop/core/system/system_rules_notifier.dart';
+import 'package:echurch_desktop/domain/models/system/system_info.dart';
+
 import 'dart:async';
 
 import 'package:echurch_desktop/core/church/church_context_notifier.dart';
@@ -34,6 +37,7 @@ class ChildrenViewModel({
   required final ChildRepository _repository,
   required final MinistryRepository _ministries,
   required final ChurchContextNotifier _churchContext,
+  final SystemRulesNotifier? _systemRules,
 }) extends ChangeNotifier implements ViewModelInitializable {
   static const pageSize = 20;
   static const _searchDebounce = Duration(milliseconds: 350);
@@ -67,6 +71,9 @@ class ChildrenViewModel({
   String? get churchName => _churchContext.selected?.name;
   int? get churchId => _churchContext.selected?.id;
   List<ChurchSummary> get churches => _churchContext.churches;
+
+  /// Regras de idade em vigor (Configurações > Geral); sem o aviso (testes), os valores de antes.
+  SystemRules get rules => _systemRules?.rules ?? SystemRules.defaults;
 
   /// Igrejas para escolher: as ativas e [currentId], se estiver desativada (criança que já é dela).
   List<ChurchSummary> churchChoicesFor(int? currentId) => _churchContext.choicesFor(currentId);

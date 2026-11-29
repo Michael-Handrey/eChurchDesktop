@@ -1,3 +1,6 @@
+import 'package:echurch_desktop/core/system/system_rules_notifier.dart';
+import 'package:echurch_desktop/domain/models/system/system_info.dart';
+
 import 'dart:async';
 
 import 'package:echurch_desktop/core/auth/auth_session_notifier.dart';
@@ -28,6 +31,7 @@ class MinistriesViewModel({
   required final MemberRepository _members,
   required final ChurchContextNotifier _churchContext,
   required final AuthSessionNotifier _session,
+  final SystemRulesNotifier? _systemRules,
 }) extends ChangeNotifier implements ViewModelInitializable {
   final _log = AppLogger('MinistriesViewModel');
 
@@ -52,6 +56,9 @@ class MinistriesViewModel({
   }
 
   bool get canManage => _session.user?.canManage ?? false;
+
+  /// Regras de idade em vigor (Configurações > Geral); sem o aviso (testes), os valores de antes.
+  SystemRules get rules => _systemRules?.rules ?? SystemRules.defaults;
 
   /// Líder de ministério sem Secretaria nem Usuário: a API traz só os ministérios que ele lidera.
   bool get onlyLeads => !(_session.user?.canSeeMembers ?? false) && (_session.user?.isMinistryLeader ?? false);

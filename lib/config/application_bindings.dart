@@ -1,3 +1,7 @@
+import 'package:echurch_desktop/core/system/system_rules_notifier.dart';
+import 'package:echurch_desktop/data/repositories/system/system_repository.dart';
+import 'package:echurch_desktop/data/repositories/system/system_repository_remote.dart';
+import 'package:echurch_desktop/data/services/api/system_api.dart';
 import 'package:dio/dio.dart';
 import 'package:echurch_desktop/data/repositories/child/child_repository.dart';
 import 'package:echurch_desktop/data/repositories/notification/notification_repository.dart';
@@ -95,6 +99,8 @@ class const ApplicationBindings({super.key, required final Widget child}) extend
         Provider(create: (context) => ChurchApi(context.read())),
         Provider<ChurchRepository>(create: (context) => ChurchRepositoryRemote(churchApi: context.read())),
         Provider<ChurchAdminRepository>(create: (context) => ChurchAdminRepositoryRemote(churchApi: context.read())),
+        Provider(create: (context) => SystemApi(context.read())),
+        Provider<SystemRepository>(create: (context) => SystemRepositoryRemote(api: context.read())),
 
         Provider(create: (context) => MemberApi(context.read())),
         Provider(create: (context) => LookupApi(context.read())),
@@ -137,6 +143,11 @@ class const ApplicationBindings({super.key, required final Widget child}) extend
         ChangeNotifierProvider(
           lazy: false,
           create: (context) => ChurchContextNotifier(churchRepository: context.read(), sessionNotifier: context.read()),
+        ),
+        // Regras de idade (Configurações > Geral): carregadas ao entrar; até lá, os valores de antes.
+        ChangeNotifierProvider(
+          lazy: false,
+          create: (context) => SystemRulesNotifier(repository: context.read(), sessionNotifier: context.read()),
         ),
         Provider<GoRouter>(create: (context) => router(context.read())),
       ],

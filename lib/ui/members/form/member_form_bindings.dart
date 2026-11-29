@@ -12,7 +12,7 @@ class const MemberFormBindings({super.key, final int? memberId, final MemberDraf
     return MultiProvider(
       providers: [
         ChangeNotifierProvider(
-          create: (context) => MemberFormViewModel(members: context.read(), lookup: context.read(), churchContext: context.read(), memberId: memberId, initialDraft: initialDraft).initialized(),
+          create: (context) => MemberFormViewModel(members: context.read(), lookup: context.read(), churchContext: context.read(), systemRules: context.read(), memberId: memberId, initialDraft: initialDraft).initialized(),
         ),
       ],
       builder: (context, child) => screenBuilder(context),

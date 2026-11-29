@@ -17,7 +17,7 @@ import 'package:provider/provider.dart';
 class const ChildrenBindings({super.key, required final WidgetBuilder screenBuilder}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ChangeNotifierProvider(
-    create: (context) => ChildrenViewModel(repository: context.read(), ministries: context.read(), churchContext: context.read()).initialized(),
+    create: (context) => ChildrenViewModel(repository: context.read(), ministries: context.read(), churchContext: context.read(), systemRules: context.read()).initialized(),
     builder: (context, child) => screenBuilder(context),
   );
 }
@@ -87,7 +87,7 @@ class const ChildrenScreen({super.key, required final ChildrenViewModel viewMode
                           style: TextStyle(color: AppColors.textPrimary, fontSize: 24, fontWeight: FontWeight.w800, letterSpacing: -0.3),
                         ),
                         Text(
-                          'Filhos, netos, sobrinhos e enteados dos membros, de 0 a 17 anos$church.',
+                          'Filhos, netos, sobrinhos e enteados dos membros, de 0 a ${viewModel.rules.childrenMaxAge} anos$church.',
                           style: const TextStyle(color: AppColors.textSecondary, fontSize: 13.5),
                         ),
                       ],

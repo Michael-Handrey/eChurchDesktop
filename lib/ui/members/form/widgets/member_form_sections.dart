@@ -256,7 +256,7 @@ class const _Family(final MemberFormViewModel viewModel, final MemberFormControl
               field: 'motherName',
               label: 'Mãe',
               required: viewModel.isMinor,
-              helper: viewModel.isMinor ? 'Obrigatório para menores de 18 anos' : null,
+              helper: viewModel.isMinor ? 'Obrigatório para menores de ${viewModel.rules.adultAge} anos' : null,
               capitalization: TextCapitalization.words,
               apply: (d, v) => d.copyWith(motherName: v),
             ),

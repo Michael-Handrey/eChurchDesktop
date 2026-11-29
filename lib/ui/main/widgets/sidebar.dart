@@ -241,8 +241,8 @@ class SidebarNavListWidget extends StatelessWidget {
                 SidebarSubmenuItemWidget(
                   icon: Icons.tune_outlined,
                   label: 'Geral',
-                  isSelected: viewModel.selectedNavItem == 'configuracoes',
-                  onTap: () => viewModel.selectNavItem('configuracoes'),
+                  isSelected: viewModel.selectedNavItem == DashboardViewModel.generalNavItem,
+                  onTap: () => viewModel.selectNavItem(DashboardViewModel.generalNavItem),
                 ),
                 // Só administrador: a API também recusa (403) para os demais.
                 if (isAdmin)
