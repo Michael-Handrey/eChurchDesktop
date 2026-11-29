@@ -87,10 +87,26 @@ As telas de **Membros** e **Pedidos de Oração** já seguem a igreja escolhida.
 
 - **Painel inicial (layout de 2026-11-20):** cards de Membros, Crianças e Pedido de Oração com o número de cada área (membros ativos, crianças cadastradas, pedidos novos); painel **Aniversariantes** (de hoje, com a idade, e dos próximos 7 dias; membros e crianças) ao lado dos **Últimos Registros**; faixa "Juntos na missão" no fim. **Dados reais desde 2026-11-22** (FEAT-6), da igreja escolhida no seletor, buscados cada vez que a tela abre: membros ativos; crianças = as ativas do cadastro de Crianças e Adolescentes da igreja (desde 2026-11-26); pedidos de oração novos (quem só consulta: só os seus); aniversariantes ativos de hoje e dos próximos 7 dias (idade só para Secretaria/Administrador; até 10 anos aparece como "criança"); últimos 5 registros (membros cadastrados e pedidos de oração).
 
+### Cadastro de usuário (ideia, 2026-11-29)
+
+Hoje a tela **Usuários** só lista, ativa/desativa, redefine a senha e troca igreja, grupos e membro ligado; não dá para criar um usuário novo pelo app.
+
+- **Cadastrar usuário**, só para o **Administrador**: login, nome, igreja, grupos e (opcional) o membro ligado. A senha inicial é provisória (gerada ou escolhida, pela `PasswordPolicy`), mostrada uma vez, com troca obrigatória no primeiro acesso, como na redefinição.
+- **A decidir:** login único sem diferenciar maiúsculas; editar o login ou o nome depois; o que acontece com o usuário quando o membro ligado é desativado.
+
 ### Grupos futuros
 
 - **Tesouraria** (`ROLE_FINANCEIRO`): entra junto com o módulo **Financeiro**.
 - **Pastoral** (`ROLE_PASTORAL`): entra junto com o módulo **Pastoral**.
+
+---
+
+## Igrejas (ideia, 2026-11-29)
+
+Hoje as igrejas (Sede e filiais) só são listadas (`GET /api/v1/churches`); cadastrar ou alterar é direto no banco.
+
+- **Cadastro e edição de igrejas**, só para o **Administrador**: nome, sede ou filial (filial aponta para a sede), endereço e contato. Igreja não é excluída (tem membros, crianças, ministérios e pedidos ligados); no máximo desativada.
+- **A decidir:** quais dados entram (CNPJ, pastor responsável, data de fundação); o que uma igreja desativada esconde (seletor da barra superior, cadastros novos); se a Secretaria da sede também pode editar as filiais.
 
 ---
 
