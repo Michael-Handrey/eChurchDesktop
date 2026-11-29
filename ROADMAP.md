@@ -164,6 +164,18 @@ Regras decididas:
 
 ---
 
+## Configurações > Geral (ideia, 2026-11-29)
+
+Hoje o item "Geral" do menu Configurações não tem tela (abre o painel inicial). O que entra nele:
+
+1. **Preferências de cada usuário — na geladeira** (decidido em 2026-11-29): igreja que abre por padrão no seletor (para quem alcança mais de uma), tamanho da letra e tema (claro/escuro), "Lembrar-me" e encerrar as sessões abertas em outros dispositivos (a API já tem o `logout-all`).
+2. **Sobre o sistema** (útil principalmente para o Administrador): versão do app e da API, servidor conectado e a situação do banco (a verificação de saúde da API já sabe quando falta rodar um script; mostrar na tela avisa antes de algo falhar no deploy). Link para o Manual do app, quando existir.
+3. **Regras do sistema** (só Administrador): idades que hoje estão fixas no código (criança até 10 anos, "Tornar membro" a partir de 12, filtro "Menores de 18"...) viram configuração.
+
+Menu (2026-11-29): Igrejas fica em Secretaria, acima de Pedido de Oração; Eventos aparece como "Em breve" (como Financeiro e Pastoral).
+
+---
+
 ## Manual do app (ideia, 2026-11-29)
 
 Um manual das funções do app, escrito a partir do código e das telas, e aberto dentro do próprio app.

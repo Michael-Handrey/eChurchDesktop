@@ -140,6 +140,14 @@ class SidebarNavListWidget extends StatelessWidget {
                   isSelected: viewModel.selectedNavItem == DashboardViewModel.ministriesNavItem,
                   onTap: () => viewModel.selectNavItem(DashboardViewModel.ministriesNavItem),
                 ),
+                // Igrejas: só Administrador (a API também recusa para os demais).
+                if (isAdmin)
+                  SidebarSubmenuItemWidget(
+                    icon: Icons.church_outlined,
+                    label: 'Igrejas',
+                    isSelected: viewModel.selectedNavItem == DashboardViewModel.churchesNavItem,
+                    onTap: () => viewModel.selectNavItem(DashboardViewModel.churchesNavItem),
+                  ),
                 SidebarSubmenuItemWidget(
                   icon: Icons.volunteer_activism_outlined,
                   label: 'Pedido de Oração',
@@ -149,17 +157,11 @@ class SidebarNavListWidget extends StatelessWidget {
                 SidebarSubmenuItemWidget(
                   icon: Icons.calendar_today_outlined,
                   label: 'Eventos',
-                  isSelected: viewModel.selectedNavItem == 'eventos',
-                  onTap: () => viewModel.selectNavItem('eventos'),
+                  isSelected: false,
+                  badgeText: 'Em breve',
+                  isDisabled: true,
+                  onTap: () {},
                 ),
-                // Igrejas: só Administrador (a API também recusa para os demais).
-                if (isAdmin)
-                  SidebarSubmenuItemWidget(
-                    icon: Icons.church_outlined,
-                    label: 'Igrejas',
-                    isSelected: viewModel.selectedNavItem == DashboardViewModel.churchesNavItem,
-                    onTap: () => viewModel.selectNavItem(DashboardViewModel.churchesNavItem),
-                  ),
               ],
             ),
           ),
@@ -392,38 +394,43 @@ class SidebarSubmenuItemWidget extends StatelessWidget {
   final bool isSelected;
   final VoidCallback onTap;
 
+  /// Etiqueta à direita (ex.: "Em breve"), como nos itens principais.
+  final String? badgeText;
+
+  /// Item ainda sem tela: aparece apagado e não abre nada.
+  final bool isDisabled;
+
   const SidebarSubmenuItemWidget({
     super.key,
     required this.icon,
     required this.label,
     required this.isSelected,
     required this.onTap,
+    this.badgeText,
+    this.isDisabled = false,
   });
 
   @override
   Widget build(BuildContext context) {
+    final color = isDisabled ? AppColors.textOnPrimaryMuted.withValues(alpha: 0.5) : (isSelected ? AppColors.textOnPrimary : AppColors.textOnPrimaryMuted);
     return Material(
       color: isSelected ? AppColors.sidebarActive : Colors.transparent,
       borderRadius: BorderRadius.circular(10),
       child: InkWell(
-        onTap: onTap,
+        onTap: isDisabled ? null : onTap,
         borderRadius: BorderRadius.circular(10),
-        hoverColor: AppColors.sidebarHover,
+        hoverColor: isDisabled ? Colors.transparent : AppColors.sidebarHover,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9.5),
           child: Row(
             children: [
-              Icon(
-                icon,
-                color: isSelected ? AppColors.textOnPrimary : AppColors.textOnPrimaryMuted,
-                size: 19,
-              ),
+              Icon(icon, color: color, size: 19),
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
                   label,
                   style: TextStyle(
-                    color: isSelected ? AppColors.textOnPrimary : AppColors.textOnPrimaryMuted,
+                    color: color,
                     fontSize: 13.5,
                     fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
                   ),
@@ -431,6 +438,19 @@ class SidebarSubmenuItemWidget extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
+              if (badgeText != null)
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
+                  decoration: BoxDecoration(
+                    color: AppColors.sidebarHover,
+                    borderRadius: BorderRadius.circular(6),
+                    border: Border.all(color: AppColors.textOnPrimaryMuted.withValues(alpha: 0.2)),
+                  ),
+                  child: Text(
+                    badgeText!,
+                    style: TextStyle(color: AppColors.textOnPrimaryMuted.withValues(alpha: 0.8), fontSize: 10, fontWeight: FontWeight.w500, letterSpacing: 0.3),
+                  ),
+                ),
             ],
           ),
         ),
