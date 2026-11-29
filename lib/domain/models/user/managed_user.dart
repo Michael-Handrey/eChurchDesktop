@@ -48,3 +48,34 @@ class const PasswordReset({required final String login, required final String te
   @override
   bool? get stringify => false;
 }
+
+/// Usuário novo, cadastrado pelo Administrador. [temporaryPassword] nulo: o sistema gera a senha provisória.
+class const NewUser({
+  required final String login,
+  required final String name,
+  required final int churchId,
+  required final Set<int> groupIds,
+  final int? personId,
+  final String? temporaryPassword,
+}) extends Equatable {
+  static final _login = RegExp(r'^[A-Za-z0-9._-]{3,50}$');
+  static const nameMax = 100;
+
+  /// Login: de 3 a 50 caracteres, só letras sem acento, números, ponto, hífen ou sublinhado (a API confere de novo).
+  static bool isValidLogin(String login) => _login.hasMatch(login.trim());
+
+  @override
+  List<Object?> get props => [login, name, churchId, groupIds, personId, temporaryPassword];
+
+  @override
+  bool? get stringify => false;
+}
+
+/// Usuário cadastrado e a senha provisória dele (mostrar uma vez e descartar).
+class const CreatedUser({required final ManagedUser user, required final PasswordReset access}) extends Equatable {
+  @override
+  List<Object?> get props => [user, access];
+
+  @override
+  bool? get stringify => false;
+}

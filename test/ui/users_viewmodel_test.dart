@@ -92,7 +92,7 @@ void main() {
   });
 
   test('trocar grupos atualiza a linha do usuário', () async {
-    await viewModel.updateAccess.execute((user: users[2], churchId: users[2].churchId, personId: null, groupIds: {3, 2}));
+    await viewModel.updateAccess.execute((user: users[2], login: null, name: null, churchId: users[2].churchId, personId: null, groupIds: {3, 2}));
 
     expect(repository.groupCalls.single.userId, 3);
     expect(repository.groupCalls.single.groupIds, {3, 2});
@@ -112,7 +112,7 @@ void main() {
     viewModel.setGroupFilter(const WithoutGroup());
     expect(viewModel.rows, isEmpty);
 
-    await viewModel.updateAccess.execute((user: users[2], churchId: users[2].churchId, personId: null, groupIds: {}));
+    await viewModel.updateAccess.execute((user: users[2], login: null, name: null, churchId: users[2].churchId, personId: null, groupIds: {}));
     expect(viewModel.rows.map((row) => row.user.login), ['joao']);
 
     viewModel.setGroupFilter(const AllGroups());
@@ -161,7 +161,7 @@ void main() {
 
   test('erro ao trocar grupos (ex.: admin tirando o próprio acesso) não mexe na lista', () async {
     repository.groupsError = const ValidationException('Você não pode tirar o seu próprio acesso de administrador.');
-    await viewModel.updateAccess.execute((user: users[0], churchId: users[0].churchId, personId: null, groupIds: {}));
+    await viewModel.updateAccess.execute((user: users[0], login: null, name: null, churchId: users[0].churchId, personId: null, groupIds: {}));
 
     expect(viewModel.updateAccess.result, isA<Error<void>>());
     expect(viewModel.rows.firstWhere((row) => row.user.id == 1).groupsLabel, 'Administrador');
@@ -169,7 +169,7 @@ void main() {
 
   test('trocar a igreja envia só a igreja quando os grupos não mudam', () async {
     final joao = users[2];
-    await viewModel.updateAccess.execute((user: joao, churchId: 3, personId: null, groupIds: {...joao.groupIds}));
+    await viewModel.updateAccess.execute((user: joao, login: null, name: null, churchId: 3, personId: null, groupIds: {...joao.groupIds}));
 
     expect(repository.churchCalls.single, (userId: 3, churchId: 3));
     expect(repository.groupCalls, isEmpty);
@@ -178,7 +178,7 @@ void main() {
 
   test('igreja e grupos mudando juntos: as duas alterações são enviadas', () async {
     final joao = users[2];
-    await viewModel.updateAccess.execute((user: joao, churchId: 2, personId: null, groupIds: {2, 3}));
+    await viewModel.updateAccess.execute((user: joao, login: null, name: null, churchId: 2, personId: null, groupIds: {2, 3}));
 
     expect(repository.churchCalls.single.churchId, 2);
     expect(repository.groupCalls.single.groupIds, {2, 3});
@@ -188,7 +188,7 @@ void main() {
   test('falha ao trocar a igreja não envia os grupos', () async {
     repository.churchError = const ValidationException('Igreja não encontrada. Atualize a lista e tente de novo.');
     final joao = users[2];
-    await viewModel.updateAccess.execute((user: joao, churchId: 2, personId: null, groupIds: {2, 3}));
+    await viewModel.updateAccess.execute((user: joao, login: null, name: null, churchId: 2, personId: null, groupIds: {2, 3}));
 
     expect(viewModel.updateAccess.result, isA<Error<void>>());
     expect(repository.groupCalls, isEmpty);
@@ -196,7 +196,7 @@ void main() {
 
   test('ligar ao membro envia só o membro; desligar envia nulo', () async {
     final joao = users[2];
-    await viewModel.updateAccess.execute((user: joao, churchId: joao.churchId, personId: 10, groupIds: {...joao.groupIds}));
+    await viewModel.updateAccess.execute((user: joao, login: null, name: null, churchId: joao.churchId, personId: 10, groupIds: {...joao.groupIds}));
 
     expect(repository.personCalls.single, (userId: 3, personId: 10));
     expect(repository.churchCalls, isEmpty);
@@ -204,7 +204,7 @@ void main() {
     final linked = viewModel.rows.firstWhere((row) => row.user.id == 3).user;
     expect(linked.personId, 10);
 
-    await viewModel.updateAccess.execute((user: linked, churchId: linked.churchId, personId: null, groupIds: {...linked.groupIds}));
+    await viewModel.updateAccess.execute((user: linked, login: null, name: null, churchId: linked.churchId, personId: null, groupIds: {...linked.groupIds}));
     expect(repository.personCalls.last, (userId: 3, personId: null));
   });
 
@@ -215,5 +215,78 @@ void main() {
 
   test('igrejas carregadas para o diálogo de acesso', () {
     expect(viewModel.churches.map((church) => church.name), ['Sede - Rolândia', 'Filial - Londrina', 'Filial - Maringá']);
+  });
+
+  group('cadastro de usuário', () {
+    test('login: formato e repetido (sem diferenciar maiúsculas); vazio não reclama', () {
+      expect(viewModel.loginProblem(''), isNull);
+      expect(viewModel.loginProblem('ana.souza'), isNull);
+      expect(viewModel.loginProblem('jo'), contains('De 3 a 50'));
+      expect(viewModel.loginProblem('joão'), contains('De 3 a 50'));
+      expect(viewModel.loginProblem('ana souza'), contains('De 3 a 50'));
+      expect(viewModel.loginProblem(' MARIA '), 'Já existe um usuário com este login.');
+    });
+
+    test('igreja sugerida é a sede', () {
+      expect(viewModel.defaultChurchId, 1);
+    });
+
+    test('regras da senha usam o login digitado', () {
+      expect(viewModel.acceptsPasswordForLogin('Provisoria@2026', 'ana'), isTrue);
+      expect(viewModel.acceptsPasswordForLogin('Ana.souza@2026', 'ana.souza'), isFalse, reason: 'a senha não pode ter o login');
+    });
+
+    test('cadastrar envia os dados e põe o usuário na lista, em ordem de nome', () async {
+      const draft = NewUser(login: 'ana', name: 'Ana Lima', churchId: 2, groupIds: {2}, personId: 10);
+      await viewModel.createUser.execute(draft);
+
+      expect(repository.createCalls.single, draft);
+      final created = (viewModel.createUser.result! as Ok<CreatedUser>).value;
+      expect(created.access.temporaryPassword, 'Gerada@1234');
+      expect(viewModel.rows.map((row) => row.user.name), ['Administrador', 'Ana Lima', 'João Souza', 'Maria Silva']);
+      expect(viewModel.rows[1].groupsLabel, 'Usuário');
+      expect(viewModel.loginProblem('ANA'), 'Já existe um usuário com este login.');
+    });
+
+    test('erro do backend chega à tela e não mexe na lista', () async {
+      repository.createError = const ValidationException('Já existe um usuário com o login ana.');
+      await viewModel.createUser.execute(const NewUser(login: 'ana', name: 'Ana', churchId: 1, groupIds: {2}));
+
+      expect(viewModel.createUser.result, isA<Error<CreatedUser>>());
+      expect(viewModel.rows, hasLength(3));
+    });
+  });
+
+  group('login e nome de um usuário existente', () {
+    test('envia login e nome só quando mudam; a linha é atualizada', () async {
+      final joao = users[2];
+      await viewModel.updateAccess.execute((user: joao, login: 'joao', name: 'João Souza', churchId: joao.churchId, personId: null, groupIds: {...joao.groupIds}));
+      expect(repository.profileCalls, isEmpty, reason: 'nada mudou');
+
+      await viewModel.updateAccess.execute((user: joao, login: ' joao.souza ', name: 'João P. Souza', churchId: joao.churchId, personId: null, groupIds: {...joao.groupIds}));
+      expect(repository.profileCalls.single, (userId: 3, login: 'joao.souza', name: 'João P. Souza'));
+      expect(viewModel.rows.map((row) => row.user.login), contains('joao.souza'));
+      expect(repository.churchCalls, isEmpty);
+      expect(repository.groupCalls, isEmpty);
+    });
+
+    test('falha no login/nome não envia o resto', () async {
+      repository.profileError = const ValidationException('Já existe um usuário com o login maria.');
+      final joao = users[2];
+      await viewModel.updateAccess.execute((user: joao, login: 'maria2', name: 'João', churchId: 2, personId: null, groupIds: {...joao.groupIds}));
+
+      expect(viewModel.updateAccess.result, isA<Error<void>>());
+      expect(repository.churchCalls, isEmpty);
+    });
+
+    test('login repetido ignora o próprio usuário na edição', () {
+      expect(viewModel.loginProblem('JOAO', editing: users[2]), isNull);
+      expect(viewModel.loginProblem('maria', editing: users[2]), 'Já existe um usuário com este login.');
+    });
+
+    test('reconhece o usuário da sessão', () {
+      expect(viewModel.isCurrentUser(users[0]), isTrue);
+      expect(viewModel.isCurrentUser(users[1]), isFalse);
+    });
   });
 }

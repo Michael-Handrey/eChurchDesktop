@@ -4,11 +4,16 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Mostra a senha provisória uma única vez: depois de fechar, ela não pode ser vista de novo.
-class const TemporaryPasswordDialog({super.key, required final String userName, required final PasswordReset reset}) extends StatefulWidget {
-  static Future<void> show(BuildContext context, {required String userName, required PasswordReset reset}) => showDialog<void>(
+class const TemporaryPasswordDialog({
+  super.key,
+  required final String userName,
+  required final PasswordReset reset,
+  final String title = 'Senha provisória definida',
+}) extends StatefulWidget {
+  static Future<void> show(BuildContext context, {required String userName, required PasswordReset reset, String title = 'Senha provisória definida'}) => showDialog<void>(
     context: context,
     barrierDismissible: false,
-    builder: (_) => TemporaryPasswordDialog(userName: userName, reset: reset),
+    builder: (_) => TemporaryPasswordDialog(userName: userName, reset: reset, title: title),
   );
 
   @override
@@ -27,7 +32,7 @@ class _TemporaryPasswordDialogState extends State<TemporaryPasswordDialog> {
   Widget build(BuildContext context) {
     return AlertDialog(
       icon: const Icon(Icons.check_circle_outline, color: AppColors.success),
-      title: const Text('Senha provisória definida'),
+      title: Text(widget.title),
       content: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 440),
         child: Column(

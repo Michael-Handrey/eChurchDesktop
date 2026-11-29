@@ -115,12 +115,12 @@ class const _Actions({
       spacing: 8,
       children: [
         Tooltip(
-          message: 'Igreja e grupos (permissões) deste usuário',
+          message: 'Login, nome, igreja, membro e grupos (permissões) deste usuário',
           child: OutlinedButton.icon(
             style: _width(_groupsWidth),
             onPressed: () => onEditAccess(user),
             icon: const Icon(Icons.manage_accounts_outlined, size: 18),
-            label: const Text('Acesso'),
+            label: const Text('Editar'),
           ),
         ),
         // A própria senha não se redefine: troca-se informando a senha atual.

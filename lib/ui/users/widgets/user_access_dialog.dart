@@ -8,7 +8,8 @@ import 'package:echurch_desktop/ui/core/theme/theme.dart';
 import 'package:echurch_desktop/ui/users/users_viewmodel.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Igreja, membro ligado e grupos do usuário. Fecha devolvendo `true` quando salvou.
+/// Login, nome, igreja, membro ligado e grupos do usuário. Fecha devolvendo `true` quando salvou.
+/// Trocar o login encerra as sessões do usuário; o administrador não troca o próprio login.
 class const UserAccessDialog({
   super.key,
   required final UsersViewModel viewModel,
@@ -26,6 +27,8 @@ class const UserAccessDialog({
 
 class _UserAccessDialogState extends State<UserAccessDialog> {
   late final _selected = {...widget.user.groupIds};
+  late final _login = TextEditingController(text: widget.user.login);
+  late final _name = TextEditingController(text: widget.user.name);
   late int? _churchId = widget.user.churchId;
   late SpouseOption? _person = widget.user.personId == null ? null : SpouseOption(id: widget.user.personId, name: widget.user.personName ?? '');
   String? _error;
@@ -36,6 +39,9 @@ class _UserAccessDialogState extends State<UserAccessDialog> {
   void initState() {
     super.initState();
     widget.viewModel.updateAccess.addListener(_onResult);
+    for (final controller in [_login, _name]) {
+      controller.addListener(() => setState(() => _error = null));
+    }
   }
 
   void _onResult() {
@@ -54,7 +60,13 @@ class _UserAccessDialogState extends State<UserAccessDialog> {
 
   bool get _groupsChanged => _selected.length != _user.groupIds.length || !_selected.containsAll(_user.groupIds);
 
-  bool get _changed => _churchId != _user.churchId || _person?.id != _user.personId || _groupsChanged;
+  bool get _loginChanged => _login.text.trim() != _user.login;
+
+  bool get _profileChanged => _loginChanged || _name.text.trim() != _user.name;
+
+  bool get _profileValid => _login.text.trim().isNotEmpty && widget.viewModel.loginProblem(_login.text, editing: _user) == null && _name.text.trim().isNotEmpty;
+
+  bool get _changed => _profileChanged || _churchId != _user.churchId || _person?.id != _user.personId || _groupsChanged;
 
   void _toggle(int id, bool selected) => setState(() {
     selected ? _selected.add(id) : _selected.remove(id);
@@ -62,13 +74,22 @@ class _UserAccessDialogState extends State<UserAccessDialog> {
   });
 
   void _submit() {
-    if (!_changed || _selected.isEmpty || widget.viewModel.updateAccess.running) return;
-    widget.viewModel.updateAccess.execute((user: _user, churchId: _churchId, personId: _person?.id, groupIds: {..._selected}));
+    if (!_changed || !_profileValid || _selected.isEmpty || widget.viewModel.updateAccess.running) return;
+    widget.viewModel.updateAccess.execute((
+      user: _user,
+      login: _login.text.trim(),
+      name: _name.text.trim(),
+      churchId: _churchId,
+      personId: _person?.id,
+      groupIds: {..._selected},
+    ));
   }
 
   @override
   void dispose() {
     widget.viewModel.updateAccess.removeListener(_onResult);
+    _login.dispose();
+    _name.dispose();
     super.dispose();
   }
 
@@ -77,10 +98,11 @@ class _UserAccessDialogState extends State<UserAccessDialog> {
     final running = widget.viewModel.updateAccess.running;
     final options = widget.viewModel.groupOptions;
     final churches = widget.viewModel.churches;
+    final self = widget.viewModel.isCurrentUser(_user);
 
     return AlertDialog(
       icon: const Icon(Icons.manage_accounts_outlined, color: AppColors.primary),
-      title: Text('Acesso de ${_user.name}'),
+      title: Text('Editar ${_user.name}'),
       content: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 460),
         child: SingleChildScrollView(
@@ -89,6 +111,42 @@ class _UserAccessDialogState extends State<UserAccessDialog> {
             crossAxisAlignment: .stretch,
             spacing: 12,
             children: [
+              TextField(
+                key: const ValueKey('edit-user-login'),
+                controller: _login,
+                // O próprio login não: a sessão do administrador cairia.
+                enabled: !running && !self,
+                maxLength: 50,
+                decoration: InputDecoration(
+                  isDense: true,
+                  border: const OutlineInputBorder(),
+                  labelText: 'Login',
+                  prefixIcon: const Icon(Icons.alternate_email, size: 20),
+                  helperText: self
+                      ? 'Você não pode trocar o seu próprio login.'
+                      : _loginChanged
+                      ? 'Ao salvar, as sessões abertas deste usuário são encerradas: ele entra de novo com o login novo e a mesma senha.'
+                      : null,
+                  helperMaxLines: 3,
+                  errorText: widget.viewModel.loginProblem(_login.text, editing: _user),
+                  counterText: '',
+                ),
+              ),
+              TextField(
+                key: const ValueKey('edit-user-name'),
+                controller: _name,
+                enabled: !running,
+                maxLength: NewUser.nameMax,
+                decoration: InputDecoration(
+                  isDense: true,
+                  border: const OutlineInputBorder(),
+                  labelText: 'Nome',
+                  prefixIcon: const Icon(Icons.badge_outlined, size: 20),
+                  errorText: _name.text.trim().isEmpty ? 'Informe o nome.' : null,
+                  counterText: '',
+                ),
+              ),
+              const SizedBox(height: 4),
               const _SectionTitle('Igreja'),
               DropdownButtonFormField<int>(
                 // Igreja que não está na lista (ex.: excluída) aparece vazia até escolher outra.
@@ -188,7 +246,7 @@ class _UserAccessDialogState extends State<UserAccessDialog> {
       actions: [
         TextButton(onPressed: running ? null : () => Navigator.of(context).pop(false), child: const Text('Cancelar')),
         FilledButton(
-          onPressed: running || !_changed || _selected.isEmpty ? null : _submit,
+          onPressed: running || !_changed || !_profileValid || _selected.isEmpty ? null : _submit,
           child: running ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : const Text('Salvar'),
         ),
       ],

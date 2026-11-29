@@ -19,9 +19,9 @@ import 'package:flutter/foundation.dart';
 /// Pedido de redefinição: [password] nulo = o sistema gera a senha provisória.
 typedef PasswordResetRequestArgs = ({ManagedUser user, String? password});
 
-/// Novo acesso de um usuário: igreja, membro ligado ([personId] nulo = sem vínculo) e grupos
-/// (só o que mudou é enviado).
-typedef UserAccessChange = ({ManagedUser user, int? churchId, int? personId, Set<int> groupIds});
+/// Alteração de um usuário: login e nome ([login]/[name] nulos = não mudam), igreja, membro ligado
+/// ([personId] nulo = sem vínculo) e grupos. Só o que mudou é enviado.
+typedef UserAccessChange = ({ManagedUser user, String? login, String? name, int? churchId, int? personId, Set<int> groupIds});
 
 /// Ativar ou desativar um usuário.
 typedef UserActiveChange = ({ManagedUser user, bool active});
@@ -66,6 +66,7 @@ class UsersViewModel({
   final _log = AppLogger('UsersViewModel');
 
   late final load = Command0<void>(_load);
+  late final createUser = Command1<CreatedUser, NewUser>(_createUser);
   late final resetPassword = Command1<PasswordReset, PasswordResetRequestArgs>(_resetPassword);
   late final updateAccess = Command1<void, UserAccessChange>(_updateAccess);
   late final setActive = Command1<void, UserActiveChange>(_setActive);
@@ -174,6 +175,40 @@ class UsersViewModel({
 
   bool acceptsPassword(String password, ManagedUser user) => PasswordPolicy.accepts(password, user.login);
 
+  /// Regras da senha provisória de um usuário novo (o login é o que está sendo digitado).
+  List<PasswordRuleCheck> rulesForLogin(String password, String login) => PasswordPolicy.check(password, login.trim());
+
+  bool acceptsPasswordForLogin(String password, String login) => PasswordPolicy.accepts(password, login.trim());
+
+  /// Problema do login digitado (usuário novo, ou [editing] na edição); nulo quando serve (ou ainda está vazio).
+  /// O repetido é conferido na lista carregada, sem diferenciar maiúsculas; a API confere de novo.
+  String? loginProblem(String login, {ManagedUser? editing}) {
+    final value = login.trim();
+    if (value.isEmpty) return null;
+    if (!NewUser.isValidLogin(value)) return 'De 3 a 50 caracteres: letras sem acento, números, ponto, hífen ou sublinhado.';
+    if (_users.any((user) => user.id != editing?.id && user.login.toLowerCase() == value.toLowerCase())) return 'Já existe um usuário com este login.';
+    return null;
+  }
+
+  /// O usuário da sessão: não troca o próprio login (derrubaria a própria sessão).
+  bool isCurrentUser(ManagedUser user) => user.login.toLowerCase() == _sessionNotifier.user?.login.toLowerCase();
+
+  /// Igreja sugerida no cadastro: a sede (ou a primeira da lista).
+  int? get defaultChurchId => (_churches.where((church) => church.headquarters).firstOrNull ?? _churches.firstOrNull)?.id;
+
+  Future<Result<CreatedUser>> _createUser(NewUser user) async {
+    final result = await _userAdminRepository.create(user);
+    switch (result) {
+      case Ok<CreatedUser>(:final value):
+        _log.info('Usuário ${value.user.login} cadastrado');
+        _users = [..._users, value.user]..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+        notifyListeners();
+      case Error<CreatedUser>(:final error):
+        _log.error('Falha ao cadastrar o usuário ${user.login}', error: error, stackTrace: error.stackTrace);
+    }
+    return result;
+  }
+
   /// Usuários, grupos e igrejas juntos: o diálogo de acesso precisa das listas atuais.
   Future<Result<void>> _load() async {
     try {
@@ -224,10 +259,23 @@ class UsersViewModel({
     };
   }
 
-  /// Envia só o que mudou: a igreja, o membro e os grupos, nessa ordem. Se uma parte falhar,
+  /// Envia só o que mudou: login e nome, a igreja, o membro e os grupos, nessa ordem. Se uma parte falhar,
   /// as anteriores já ficam valendo (e aparecem na lista).
   Future<Result<void>> _updateAccess(UserAccessChange change) async {
     final user = change.user;
+
+    final login = change.login?.trim() ?? user.login;
+    final name = change.name?.trim() ?? user.name;
+    if (login != user.login || name != user.name) {
+      switch (await _userAdminRepository.updateProfile(userId: user.id, login: login, name: name)) {
+        case Ok<ManagedUser>(:final value):
+          _log.info('Login/nome do usuário ${user.id} alterados: ${value.login}');
+          _replace(value);
+        case Error<ManagedUser>(:final error):
+          _log.error('Falha ao alterar o login/nome de ${user.login}', error: error, stackTrace: error.stackTrace);
+          return Result.error(error);
+      }
+    }
 
     if (change.churchId case final churchId? when churchId != user.churchId) {
       switch (await _userAdminRepository.setChurch(userId: user.id, churchId: churchId)) {
@@ -287,6 +335,7 @@ class UsersViewModel({
   @override
   void dispose() {
     load.dispose();
+    createUser.dispose();
     resetPassword.dispose();
     updateAccess.dispose();
     setActive.dispose();

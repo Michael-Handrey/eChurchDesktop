@@ -67,6 +67,64 @@ class FakeUserAdminRepository implements UserAdminRepository {
   final groupCalls = <({int userId, Set<int> groupIds})>[];
   final personCalls = <({int userId, int? personId})>[];
   AppException? personError;
+  final profileCalls = <({int userId, String login, String name})>[];
+  AppException? profileError;
+
+  @override
+  Future<Result<ManagedUser>> updateProfile({required int userId, required String login, required String name}) async {
+    profileCalls.add((userId: userId, login: login, name: name));
+    if (profileError case final error?) return Result.error(error);
+    final current = stored.firstWhere((user) => user.id == userId);
+    final updated = ManagedUser(
+      id: current.id,
+      login: login,
+      name: name,
+      active: current.active,
+      firstAccess: current.firstAccess,
+      groups: current.groups,
+      groupIds: current.groupIds,
+      churchId: current.churchId,
+      churchName: current.churchName,
+      personId: current.personId,
+      personName: current.personName,
+    );
+    stored = [for (final user in stored) user.id == userId ? updated : user];
+    return Result.ok(updated);
+  }
+
+  final createCalls = <NewUser>[];
+  AppException? createError;
+
+  @override
+  Future<Result<CreatedUser>> create(NewUser user) async {
+    createCalls.add(user);
+    if (createError case final error?) return Result.error(error);
+    final chosen = [
+      for (final group in groups)
+        if (user.groupIds.contains(group.id)) group,
+    ];
+    final church = churches.firstWhere((church) => church.id == user.churchId);
+    final created = ManagedUser(
+      id: 99,
+      login: user.login.trim(),
+      name: user.name.trim(),
+      active: true,
+      firstAccess: true,
+      groups: [for (final group in chosen) group.name],
+      groupIds: [for (final group in chosen) group.id],
+      churchId: church.id,
+      churchName: church.name,
+      personId: user.personId,
+      personName: user.personId == null ? null : 'Membro ${user.personId}',
+    );
+    stored = [...stored, created];
+    return Result.ok(
+      CreatedUser(
+        user: created,
+        access: PasswordReset(login: created.login, temporaryPassword: user.temporaryPassword ?? 'Gerada@1234'),
+      ),
+    );
+  }
 
   @override
   Future<Result<List<ManagedUser>>> list() async => listError == null ? Result.ok(stored) : Result.error(listError!);

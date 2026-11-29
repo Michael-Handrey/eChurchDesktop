@@ -2,6 +2,7 @@ import 'package:echurch_desktop/core/auth/auth_session_notifier.dart';
 import 'package:echurch_desktop/core/exceptions/app_exception.dart';
 import 'package:echurch_desktop/ui/dashboard/dashboard_viewmodel.dart';
 import 'package:echurch_desktop/ui/main/widgets/sidebar.dart';
+import 'package:echurch_desktop/domain/models/user/managed_user.dart';
 import 'package:echurch_desktop/domain/models/user/security_group.dart';
 import 'package:echurch_desktop/ui/users/groups_viewmodel.dart';
 import 'package:echurch_desktop/ui/users/users_screen.dart';
@@ -81,7 +82,7 @@ void main() {
 
   testWidgets('acesso: troca a igreja do usuário', (tester) async {
     await pumpScreen(tester);
-    await tester.tap(find.widgetWithText(OutlinedButton, 'Acesso').at(2)); // João, da sede
+    await tester.tap(find.widgetWithText(OutlinedButton, 'Editar').at(2)); // João, da sede
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Sede - Rolândia').last);
@@ -122,10 +123,10 @@ void main() {
 
   testWidgets('grupos do usuário: marca, salva e atualiza a linha', (tester) async {
     await pumpScreen(tester);
-    await tester.tap(find.widgetWithText(OutlinedButton, 'Acesso').at(2)); // João
+    await tester.tap(find.widgetWithText(OutlinedButton, 'Editar').at(2)); // João
     await tester.pumpAndSettle();
 
-    expect(find.text('Acesso de João Souza'), findsOneWidget);
+    expect(find.text('Editar João Souza'), findsOneWidget);
     FilledButton save() => tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Salvar'));
     expect(save().onPressed, isNull, reason: 'nada mudou ainda');
 
@@ -136,14 +137,14 @@ void main() {
 
     expect(repository.groupCalls.single.userId, 3);
     expect(repository.groupCalls.single.groupIds, {2, 3});
-    expect(find.text('Acesso de João Souza'), findsNothing);
-    expect(find.text('Acesso de João Souza atualizado.'), findsOneWidget);
+    expect(find.text('Editar João Souza'), findsNothing);
+    expect(find.text('Dados de João Souza atualizados.'), findsOneWidget);
   });
 
   testWidgets('grupos do usuário: erro do backend aparece no diálogo', (tester) async {
     await pumpScreen(tester);
     repository.groupsError = const ValidationException('Você não pode tirar o seu próprio acesso de administrador.');
-    await tester.tap(find.widgetWithText(OutlinedButton, 'Acesso').at(0)); // Administrador
+    await tester.tap(find.widgetWithText(OutlinedButton, 'Editar').at(0)); // Administrador
     await tester.pumpAndSettle();
 
     // Troca Administrador por Secretaria (o backend recusa: tiraria o próprio acesso).
@@ -154,7 +155,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Você não pode tirar o seu próprio acesso de administrador.'), findsOneWidget);
-    expect(find.text('Acesso de Administrador'), findsOneWidget);
+    expect(find.text('Editar Administrador'), findsOneWidget);
   });
 
   testWidgets('aba de grupos: cria grupo com nome e permissões', (tester) async {
@@ -173,7 +174,7 @@ void main() {
     expect(find.text('Já existe um grupo com esse nome.'), findsOneWidget);
 
     await tester.enterText(find.widgetWithText(TextField, 'Nome do grupo'), 'Tesouraria');
-    await tester.tap(find.widgetWithText(CheckboxListTile, 'Usuário'));
+    await tester.tap(find.widgetWithText(CheckboxListTile, 'Usuário').last); // o título e a permissão se chamam "Usuário"
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(FilledButton, 'Criar grupo'));
     await tester.pumpAndSettle();
@@ -315,7 +316,7 @@ void main() {
 
   testWidgets('acesso: sem nenhum grupo marcado não dá para salvar', (tester) async {
     await pumpScreen(tester);
-    await tester.tap(find.widgetWithText(OutlinedButton, 'Acesso').at(2)); // João, só no grupo Usuário
+    await tester.tap(find.widgetWithText(OutlinedButton, 'Editar').at(2)); // João, só no grupo Usuário
     await tester.pumpAndSettle();
 
     await tester.tap(find.byType(CheckboxListTile).at(2)); // desmarca Usuário
@@ -323,5 +324,132 @@ void main() {
 
     expect(find.text('Escolha pelo menos um grupo.'), findsOneWidget);
     expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Salvar')).onPressed, isNull);
+  });
+
+  group('Novo usuário', () {
+    Future<void> openNew(WidgetTester tester) async {
+      await pumpScreen(tester);
+      await tester.tap(find.widgetWithText(FilledButton, 'Novo usuário'));
+      await tester.pumpAndSettle();
+      expect(find.text('Novo usuário'), findsNWidgets(2), reason: 'botão e título do diálogo');
+    }
+
+    FilledButton submit(WidgetTester tester) => tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Cadastrar'));
+
+    testWidgets('só libera com login, nome e grupo; cadastra e mostra a senha uma vez', (tester) async {
+      await openNew(tester);
+      expect(submit(tester).onPressed, isNull);
+
+      await tester.enterText(find.byKey(const ValueKey('new-user-login')), 'ana.lima');
+      await tester.enterText(find.byKey(const ValueKey('new-user-name')), 'Ana Lima');
+      await tester.pump();
+      expect(submit(tester).onPressed, isNull, reason: 'falta o grupo');
+
+      await tester.tap(find.widgetWithText(CheckboxListTile, 'Usuário').last); // o título e a permissão se chamam "Usuário"
+      await tester.pump();
+      expect(submit(tester).onPressed, isNotNull);
+
+      await tester.tap(find.widgetWithText(FilledButton, 'Cadastrar'));
+      await tester.pumpAndSettle();
+
+      expect(
+        repository.createCalls.single,
+        const NewUser(login: 'ana.lima', name: 'Ana Lima', churchId: 1, groupIds: {2}),
+        reason: 'sede sugerida; senha gerada',
+      );
+      expect(find.text('Usuário cadastrado'), findsOneWidget);
+      expect(find.text('Gerada@1234'), findsOneWidget);
+
+      await tester.tap(find.text('Concluir'));
+      await tester.pumpAndSettle();
+      expect(find.text('Ana Lima'), findsOneWidget, reason: 'entrou na lista');
+      expect(find.text('Gerada@1234'), findsNothing);
+    });
+
+    testWidgets('login repetido avisa no campo e não deixa cadastrar', (tester) async {
+      await openNew(tester);
+      await tester.enterText(find.byKey(const ValueKey('new-user-login')), 'Maria');
+      await tester.enterText(find.byKey(const ValueKey('new-user-name')), 'Outra Maria');
+      await tester.tap(find.widgetWithText(CheckboxListTile, 'Usuário').last); // o título e a permissão se chamam "Usuário"
+      await tester.pump();
+
+      expect(find.text('Já existe um usuário com este login.'), findsOneWidget);
+      expect(submit(tester).onPressed, isNull);
+    });
+
+    testWidgets('definir senha: só libera quando atende às regras e envia a senha', (tester) async {
+      await openNew(tester);
+      await tester.enterText(find.byKey(const ValueKey('new-user-login')), 'ana');
+      await tester.enterText(find.byKey(const ValueKey('new-user-name')), 'Ana');
+      await tester.tap(find.widgetWithText(CheckboxListTile, 'Usuário').last); // o título e a permissão se chamam "Usuário"
+      await tester.tap(find.text('Definir senha'));
+      await tester.pumpAndSettle();
+
+      await tester.enterText(find.byType(TextField).last, 'fraca');
+      await tester.pump();
+      expect(submit(tester).onPressed, isNull);
+
+      await tester.enterText(find.byType(TextField).last, 'Provisoria@2026');
+      await tester.pump();
+      await tester.tap(find.widgetWithText(FilledButton, 'Cadastrar'));
+      await tester.pumpAndSettle();
+
+      expect(repository.createCalls.single.temporaryPassword, 'Provisoria@2026');
+      expect(find.text('Provisoria@2026'), findsOneWidget);
+    });
+
+    testWidgets('erro do backend aparece no diálogo, que continua aberto', (tester) async {
+      await openNew(tester);
+      repository.createError = const ValidationException('Igreja não encontrada. Atualize a lista e tente de novo.');
+      await tester.enterText(find.byKey(const ValueKey('new-user-login')), 'ana');
+      await tester.enterText(find.byKey(const ValueKey('new-user-name')), 'Ana');
+      await tester.tap(find.widgetWithText(CheckboxListTile, 'Usuário').last); // o título e a permissão se chamam "Usuário"
+      await tester.pump();
+      await tester.tap(find.widgetWithText(FilledButton, 'Cadastrar'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Igreja não encontrada. Atualize a lista e tente de novo.'), findsOneWidget);
+      expect(find.widgetWithText(FilledButton, 'Cadastrar'), findsOneWidget);
+    });
+  });
+
+  group('Editar usuário', () {
+    testWidgets('troca login e nome; avisa que as sessões serão encerradas', (tester) async {
+      await pumpScreen(tester);
+      await tester.tap(find.widgetWithText(OutlinedButton, 'Editar').at(2)); // João
+      await tester.pumpAndSettle();
+      expect(find.text('Editar João Souza'), findsOneWidget);
+
+      await tester.enterText(find.byKey(const ValueKey('edit-user-login')), 'joao.souza');
+      await tester.enterText(find.byKey(const ValueKey('edit-user-name')), 'João Pedro Souza');
+      await tester.pump();
+      expect(find.textContaining('as sessões abertas deste usuário são encerradas'), findsOneWidget);
+
+      await tester.tap(find.widgetWithText(FilledButton, 'Salvar'));
+      await tester.pumpAndSettle();
+
+      expect(repository.profileCalls.single, (userId: 3, login: 'joao.souza', name: 'João Pedro Souza'));
+      expect(find.text('João Pedro Souza'), findsOneWidget);
+    });
+
+    testWidgets('login de outro usuário avisa e não deixa salvar', (tester) async {
+      await pumpScreen(tester);
+      await tester.tap(find.widgetWithText(OutlinedButton, 'Editar').at(2)); // João
+      await tester.pumpAndSettle();
+
+      await tester.enterText(find.byKey(const ValueKey('edit-user-login')), 'MARIA');
+      await tester.pump();
+      expect(find.text('Já existe um usuário com este login.'), findsOneWidget);
+      expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Salvar')).onPressed, isNull);
+    });
+
+    testWidgets('o administrador não troca o próprio login, só o nome', (tester) async {
+      await pumpScreen(tester);
+      await tester.tap(find.widgetWithText(OutlinedButton, 'Editar').at(0)); // Administrador
+      await tester.pumpAndSettle();
+
+      expect(tester.widget<TextField>(find.byKey(const ValueKey('edit-user-login'))).enabled, isFalse);
+      expect(find.text('Você não pode trocar o seu próprio login.'), findsOneWidget);
+    });
   });
 }

@@ -11,6 +11,7 @@ import 'package:echurch_desktop/ui/users/widgets/deactivate_user_dialog.dart';
 import 'package:echurch_desktop/ui/users/widgets/delete_group_dialog.dart';
 import 'package:echurch_desktop/ui/users/widgets/group_form_dialog.dart';
 import 'package:echurch_desktop/ui/users/widgets/groups_table.dart';
+import 'package:echurch_desktop/ui/users/widgets/new_user_dialog.dart';
 import 'package:echurch_desktop/ui/users/widgets/reset_password_dialog.dart';
 import 'package:echurch_desktop/ui/users/widgets/temporary_password_dialog.dart';
 import 'package:echurch_desktop/ui/users/widgets/user_access_dialog.dart';
@@ -58,9 +59,17 @@ class _UsersScreenState extends State<UsersScreen> with SingleTickerProviderStat
     }
   }
 
+  /// Cadastra e mostra a senha provisória uma única vez, como na redefinição.
+  Future<void> _createUser() async {
+    final created = await NewUserDialog.show(context, viewModel: widget.viewModel);
+    if (created != null && mounted) {
+      await TemporaryPasswordDialog.show(context, userName: created.user.name, reset: created.access, title: 'Usuário cadastrado');
+    }
+  }
+
   Future<void> _editAccess(ManagedUser user) async {
     final saved = await UserAccessDialog.show(context, viewModel: widget.viewModel, user: user);
-    if (saved ?? false) _showSaved('Acesso de ${user.name} atualizado.');
+    if (saved ?? false) _showSaved('Dados de ${user.name} atualizados.');
   }
 
   /// Desativar pede confirmação; reativar é direto.
@@ -144,6 +153,7 @@ class _UsersScreenState extends State<UsersScreen> with SingleTickerProviderStat
               children: [
                 _UsersTab(
                   viewModel: widget.viewModel,
+                  onCreate: _createUser,
                   onEditAccess: _editAccess,
                   onResetPassword: _resetPassword,
                   onChangeOwnPassword: () => ChangePasswordDialog.show(context),
@@ -161,6 +171,7 @@ class _UsersScreenState extends State<UsersScreen> with SingleTickerProviderStat
 
 class const _UsersTab({
   required final UsersViewModel viewModel,
+  required final VoidCallback onCreate,
   required final ValueChanged<ManagedUser> onEditAccess,
   required final ValueChanged<ManagedUser> onResetPassword,
   required final VoidCallback onChangeOwnPassword,
@@ -177,7 +188,7 @@ class const _UsersTab({
           children: [
             const Expanded(
               child: Text(
-                '"Acesso" define a igreja e os grupos (permissões); "Desativar" bloqueia o acesso sem apagar o usuário.',
+                '"Editar" muda o login, o nome, a igreja e os grupos (permissões); "Desativar" bloqueia o acesso sem apagar o usuário.',
                 style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
               ),
             ),
@@ -226,6 +237,7 @@ class const _UsersTab({
               ),
             ),
             _RefreshButton(command: viewModel.load, tooltip: 'Atualizar lista'),
+            FilledButton.icon(onPressed: onCreate, icon: const Icon(Icons.person_add_alt_1_outlined, size: 18), label: const Text('Novo usuário')),
           ],
         ),
         Expanded(

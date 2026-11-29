@@ -87,12 +87,12 @@ As telas de **Membros** e **Pedidos de Oração** já seguem a igreja escolhida.
 
 - **Painel inicial (layout de 2026-11-20):** cards de Membros, Crianças e Pedido de Oração com o número de cada área (membros ativos, crianças cadastradas, pedidos novos); painel **Aniversariantes** (de hoje, com a idade, e dos próximos 7 dias; membros e crianças) ao lado dos **Últimos Registros**; faixa "Juntos na missão" no fim. **Dados reais desde 2026-11-22** (FEAT-6), da igreja escolhida no seletor, buscados cada vez que a tela abre: membros ativos; crianças = as ativas do cadastro de Crianças e Adolescentes da igreja (desde 2026-11-26); pedidos de oração novos (quem só consulta: só os seus); aniversariantes ativos de hoje e dos próximos 7 dias (idade só para Secretaria/Administrador; até 10 anos aparece como "criança"); últimos 5 registros (membros cadastrados e pedidos de oração).
 
-### Cadastro de usuário (ideia, 2026-11-29)
+### Cadastro de usuário (feito em 2026-11-29)
 
-Hoje a tela **Usuários** só lista, ativa/desativa, redefine a senha e troca igreja, grupos e membro ligado; não dá para criar um usuário novo pelo app.
-
-- **Cadastrar usuário**, só para o **Administrador**: login, nome, igreja, grupos e (opcional) o membro ligado. A senha inicial é provisória (gerada ou escolhida, pela `PasswordPolicy`), mostrada uma vez, com troca obrigatória no primeiro acesso, como na redefinição.
-- **A decidir:** login único sem diferenciar maiúsculas; editar o login ou o nome depois; o que acontece com o usuário quando o membro ligado é desativado.
+- **Feito:** botão **"Novo usuário"** na tela Usuários (só **Administrador**; a API confere, `POST /api/v1/users`, FEAT-23 no TASKS): login, nome, igreja (a sede vem sugerida), membro ligado (opcional; escolher o membro preenche o nome) e pelo menos um grupo. A senha provisória é gerada ou definida (pela `PasswordPolicy`), aparece uma única vez para copiar, e o usuário troca no primeiro acesso, como na redefinição. O usuário nasce ativo.
+- **Decidido:** o login não se repete, sem diferenciar maiúsculas (o login já era procurado assim); de 3 a 50 caracteres, só letras sem acento, números, ponto, hífen ou sublinhado. O login fica como foi digitado.
+- **Editar login e nome (feito em 2026-11-29):** o botão "Acesso" virou **"Editar"** (login, nome, igreja, membro e grupos, num diálogo só). Trocar o login encerra as sessões abertas do usuário: ele entra de novo com o login novo e a mesma senha (o diálogo avisa). O login novo segue as regras do cadastro; o Administrador não troca o próprio login (o campo fica bloqueado), só o nome. Os registros antigos do log de auditoria continuam com o login antigo.
+- **Para depois:** o que acontece com o usuário quando o membro ligado é desativado (hoje nada muda sozinho).
 
 ### Grupos futuros
 
@@ -159,6 +159,19 @@ Regras decididas:
 - **"Marcar no vaso" deve imprimir:** ao marcar (selecionados ou todos), gerar a impressão dos pedidos para o vaso de oração (por igreja, respeitando a igreja em uso). Depende dos relatórios (FEAT-5 no TASKS); hoje a marcação é só de situação e a impressão é feita por fora.
 - **App mobile da comunidade:** usar o envio público (`POST /api/v1/public/prayer-requests` e `GET /api/v1/public/churches`). Já existe, mas **desligado** (`echurch.public-prayer-requests.enabled=false`; ligado só no perfil dev). Antes de ligar em produção, avaliar proteção extra contra spam (captcha ou verificação no app), além do limite de 5 envios por IP a cada 15 minutos.
 - Limpar os 1.817 registros antigos do site (spam) quando não precisar mais deles para testar o layout.
+
+---
+
+## Manual do app (ideia, 2026-11-29)
+
+Um manual das funções do app, escrito a partir do código e das telas, e aberto dentro do próprio app.
+
+- **Conteúdo:** uma seção por tela (Painel, Membros, Crianças e Adolescentes, Ministérios, Pedidos de oração, Notificações, Usuários...): o que ela faz, cada botão e filtro, e as regras que valem (quem pode o quê, membros não são excluídos, nada muda de faixa sozinho...). Fonte: o código e as decisões deste ROADMAP, do TASKS e de `docs/PESSOAS_E_FAMILIA.md`. Arquivos Markdown em `assets/manual/`, dentro do app (funciona sem internet e acompanha a versão).
+- **No app:** item **"Ajuda"** no menu lateral, com índice e busca por palavra; botão **"?"** em cada tela abrindo direto a seção dela. Cada perfil vê só o que pode fazer (quem só consulta não vê desativar membro; o Administrador vê também Usuários).
+- **Imagens das telas:** geradas pelos testes de widget, que já montam as telas com dados de exemplo (sem API e sem dados reais de membros). Um comando refaz todas quando uma tela muda. Cuidado: carregar as fontes reais nos testes (sem isso o texto sai em quadradinhos).
+- **Manutenção:** mudou uma tela, atualiza a seção dela (e a imagem) no mesmo commit, como já é feito com este ROADMAP.
+- **Ordem sugerida:** 1) texto + tela de Ajuda; 2) botão "?" nas telas; 3) imagens automáticas.
+- **Descartado para as imagens:** prints do app aberto com o banco local (mostrariam dados reais de membros).
 
 ---
 
