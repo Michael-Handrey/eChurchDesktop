@@ -202,12 +202,14 @@ class SidebarNavListWidget extends StatelessWidget {
                   isSelected: viewModel.selectedNavItem == 'relatorios',
                   onTap: () => viewModel.selectNavItem('relatorios'),
                 ),
-                SidebarSubmenuItemWidget(
-                  icon: Icons.badge_outlined,
-                  label: 'Credenciais',
-                  isSelected: viewModel.selectedNavItem == 'credenciais',
-                  onTap: () => viewModel.selectNavItem('credenciais'),
-                ),
+                // Credenciais (carteirinhas): só Secretaria e Administrador (a API também recusa).
+                if (user?.canManage ?? false)
+                  SidebarSubmenuItemWidget(
+                    icon: Icons.badge_outlined,
+                    label: 'Credenciais',
+                    isSelected: viewModel.selectedNavItem == DashboardViewModel.credentialsNavItem,
+                    onTap: () => viewModel.selectNavItem(DashboardViewModel.credentialsNavItem),
+                  ),
                 SidebarSubmenuItemWidget(
                   icon: Icons.description_outlined,
                   label: 'Documentos',

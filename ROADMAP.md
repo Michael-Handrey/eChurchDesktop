@@ -144,6 +144,18 @@ O sino da barra superior (com o número) abre a tela **Notificações**: cada av
 
 ## Relatórios & Documentos
 
+### Credenciais (carteirinhas) de membro (feito em 2026-11-29)
+
+**Antes:** o endpoint antigo (`POST /people/generate-credentials`) não gerava nada: o modelo `carteirinha.jrxml` era do Jaspersoft Studio 6 (o JasperReports 7 não abre), usava as classes de antes da tradução para o inglês e a exportação para PDF importava um pacote que não existe mais. O erro virava "204 sem conteúdo".
+
+**Agora** (**Relatórios & Documentos > Credenciais**, só Secretaria/Administrador; credencial e carteirinha são a mesma coisa; FEAT-27 no TASKS):
+- Lista dos membros **ativos**, com **filtro por igreja** (começa na igreja em uso; "Todas as igrejas" mostra a igreja em cada linha), abas **Pendentes** (nunca impressas) e **Todas** (para **reimprimir**), busca pelo nome, marcar um a um ou "marcar todas as que podem ser impressas".
+- **Imprimir**: gera o PDF (4 por folha A4, mesmo visual de antes), grava em **Documentos\eChurch\Credenciais** e abre no leitor; os escolhidos ficam marcados como impressos.
+- **Não pode ser impressa** (aviso no topo e o motivo na linha; a caixa fica bloqueada; a API recusa também): **sem CPF** ou **sem RG** (o QR Code de validação usa os documentos), **sem data de nascimento**, ou **abaixo da idade de "Tornar membro"** (regras do sistema; hoje 12). Crianças e Adolescentes do cadastro próprio não têm carteirinha.
+- Decidido (2026-11-29): a assinatura continua como era (imagem `sign.jpg` e "Pastor(a) Presidente Joana Pereira dos Santos" no modelo); marca como impressa ao imprimir os selecionados.
+- **Página de validação do QR Code** (pública; usada, por exemplo, na portaria de hospitais para a capelania): refeita com a identidade do site; mostra "Credencial válida", nome, cargo, CPF e RG completos (decidido em 2026-11-29: completos, para conferir com o documento oficial com foto), igreja e ministérios; para quem tem **cargo eclesiástico**, a base legal da assistência religiosa (Art. 5º, VII da Constituição e Lei 9.982/2000). O QR Code de **membro desativado** (ou juntado como duplicado) dá "Credencial não encontrada".
+- O início do link do QR Code saiu do modelo: `echurch.credential.validation-url` (variável `ECHURCH_CREDENTIAL_VALIDATION_URL`, padrão o do site de hoje).
+
 ### Pedidos de oração para o vaso de oração
 
 **Feito (2026-11-20):** tela "Pedido de Oração" (Secretaria → Pedido de Oração) e API (`/api/v1/prayer-requests`).
