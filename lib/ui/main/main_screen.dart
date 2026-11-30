@@ -1,3 +1,4 @@
+import 'package:echurch_desktop/ui/reports/reports_screen.dart';
 import 'package:echurch_desktop/ui/members/credentials/credentials_screen.dart';
 import 'package:echurch_desktop/ui/settings/general_screen.dart';
 import 'package:echurch_desktop/core/auth/auth_session_notifier.dart';
@@ -58,6 +59,9 @@ class MainScreen extends StatelessWidget {
     }
     if (selected == DashboardViewModel.credentialsNavItem && (user?.canManage ?? false)) {
       return CredentialsBindings(screenBuilder: (context) => CredentialsScreen(viewModel: context.read()));
+    }
+    if (selected == DashboardViewModel.reportsNavItem && (user?.canManage ?? false)) {
+      return ReportsBindings(screenBuilder: (context) => ReportsScreen(viewModel: context.read()));
     }
     if (selected == DashboardViewModel.generalNavItem) {
       return GeneralBindings(screenBuilder: (context) => GeneralScreen(viewModel: context.read()));

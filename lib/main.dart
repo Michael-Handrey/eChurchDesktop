@@ -27,6 +27,10 @@ class const MainApp({super.key}) extends StatelessWidget {
       theme: AppTheme.light(),
       routerConfig: context.read<GoRouter>(),
       debugShowCheckedModeBanner: false,
+      // Português do Brasil nos textos prontos do Material (calendário, "Cancelar", "OK"...).
+      locale: const Locale('pt', 'BR'),
+      supportedLocales: const [Locale('pt', 'BR')],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
       builder: (context, child) => RouteWindowSizer(router: context.read(), child: child ?? const SizedBox.shrink()),
     );
   }

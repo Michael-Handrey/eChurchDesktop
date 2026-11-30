@@ -1,0 +1,170 @@
+import 'dart:typed_data';
+
+import 'package:echurch_desktop/core/church/church_context_notifier.dart';
+import 'package:echurch_desktop/core/exceptions/app_exception.dart';
+import 'package:echurch_desktop/core/result.dart';
+import 'package:echurch_desktop/data/repositories/ministry/ministry_repository.dart';
+import 'package:echurch_desktop/data/repositories/report/report_repository.dart';
+import 'package:echurch_desktop/data/services/local/document_files.dart';
+import 'package:echurch_desktop/domain/models/ministry/ministry.dart';
+import 'package:echurch_desktop/ui/core/share/app_date_picker.dart';
+import 'package:echurch_desktop/ui/reports/report_catalog.dart';
+import 'package:echurch_desktop/ui/reports/reports_screen.dart';
+import 'package:echurch_desktop/ui/reports/reports_viewmodel.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../support/user_admin_fakes.dart';
+
+class _FakeMinistries extends Fake implements MinistryRepository {
+  final searches = <int?>[];
+
+  @override
+  Future<Result<List<Ministry>>> list({int? churchId, bool includeInactive = false}) async {
+    searches.add(churchId);
+    return const Result.ok([
+      Ministry(id: 2, type: 'Ministério de Louvor', name: 'Adoração', churchId: 1, churchName: 'Sede - Rolândia'),
+      Ministry(id: 6, type: 'Ministério X', name: 'Parado', churchId: 1, active: false),
+    ]);
+  }
+}
+
+class _FakeReports implements ReportRepository {
+  final calls = <({int? churchId, int? ministryId})>[];
+  AppException? error;
+
+  @override
+  Future<Result<Uint8List>> ministries({int? churchId, int? ministryId}) async {
+    calls.add((churchId: churchId, ministryId: ministryId));
+    if (error case final error?) return Result.error(error);
+    return Result.ok(Uint8List.fromList([37, 80, 68, 70]));
+  }
+}
+
+class _FakeDocuments implements DocumentFiles {
+  final saved = <({String folder, String name})>[];
+
+  @override
+  Future<Result<String>> saveAndOpen({required String folder, required String name, required Uint8List bytes}) async {
+    saved.add((folder: folder, name: name));
+    return Result.ok('C:/Users/x/Documents/eChurch/$folder/$name');
+  }
+}
+
+void main() {
+  late _FakeMinistries ministries;
+  late _FakeReports reports;
+  late _FakeDocuments documents;
+
+  Future<ReportsViewModel> viewModel() async {
+    ministries = _FakeMinistries();
+    reports = _FakeReports();
+    documents = _FakeDocuments();
+    final churchContext = ChurchContextNotifier(churchRepository: FakeChurchRepository(), sessionNotifier: sessionSignedInAs(secretary));
+    await pumpEventQueue();
+    final vm = ReportsViewModel(reports: reports, ministryRepository: ministries, documents: documents, churchContext: churchContext, now: () => DateTime(2026, 11, 30, 9, 15, 7));
+    await vm.loadMinistries.execute();
+    return vm;
+  }
+
+  group('ViewModel', () {
+    test('começa no primeiro relatório, na igreja em uso e com os ministérios ativos', () async {
+      final vm = await viewModel();
+      expect(vm.selected.id, ReportCatalog.ministries);
+      expect(vm.churchId, isNotNull);
+      expect(ministries.searches.single, vm.churchId);
+      expect(vm.ministries.map((ministry) => ministry.id), [2], reason: 'o desativado fica fora');
+    });
+
+    test('busca na lista sem acento e sem maiúsculas; sem resultado, nenhum grupo', () async {
+      final vm = await viewModel();
+      vm.setSearch('MINISTERIO');
+      expect(vm.groups.keys, ['Ministérios']);
+      vm.setSearch('aniversário');
+      expect(vm.groups, isEmpty);
+    });
+
+    test('trocar a igreja recarrega os ministérios e limpa o escolhido', () async {
+      final vm = await viewModel();
+      vm.setMinistry(2);
+      vm.setChurch(null);
+      await pumpEventQueue();
+      expect(ministries.searches.last, isNull);
+      expect(vm.ministryId, isNull);
+      expect(vm.showMinistryChurch, isTrue);
+    });
+
+    test('gerar envia os filtros e grava o PDF em Relatórios', () async {
+      final vm = await viewModel();
+      vm.setMinistry(2);
+
+      await vm.generate.execute();
+
+      expect(reports.calls.single, (churchId: vm.churchId, ministryId: 2));
+      expect(documents.saved.single, (folder: 'Relatórios', name: 'ministerios-20261130-091507.pdf'));
+      expect((vm.generate.result! as Ok<String>).value, endsWith('.pdf'));
+    });
+
+    test('erro da API (ninguém para listar) não grava nada', () async {
+      final vm = await viewModel();
+      reports.error = const ValidationException('Nenhum membro encontrado nos ministérios escolhidos.');
+      await vm.generate.execute();
+      expect(vm.generate.result, isA<Error<String>>());
+      expect(documents.saved, isEmpty);
+    });
+  });
+
+  group('Tela', () {
+    testWidgets('lista à esquerda, relatório aberto à direita com os filtros; gerar avisa onde gravou', (tester) async {
+      tester.view.physicalSize = const Size(1400, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      late ReportsViewModel vm;
+      await tester.runAsync(() async => vm = await viewModel());
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(body: ReportsScreen(viewModel: vm)),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('MINISTÉRIOS'), findsOneWidget, reason: 'grupo da lista');
+      expect(find.widgetWithText(ListTile, 'Ministérios'), findsOneWidget);
+      expect(find.text('Igreja'), findsOneWidget, reason: 'a secretaria do teste alcança mais de uma');
+      expect(find.text('Todos os ministérios'), findsOneWidget);
+
+      await tester.enterText(find.byKey(const ValueKey('reports-search')), 'presença');
+      await tester.pump();
+      expect(find.text('Nenhum relatório encontrado.'), findsOneWidget);
+      expect(find.text('Gerar PDF'), findsOneWidget, reason: 'o relatório aberto continua à direita');
+
+      await tester.tap(find.widgetWithText(FilledButton, 'Gerar PDF'));
+      await tester.pumpAndSettle();
+      expect(reports.calls, hasLength(1));
+      expect(find.textContaining('Relatório gerado'), findsOneWidget);
+    });
+  });
+
+  testWidgets('calendário em português e maior que o padrão', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('pt', 'BR'),
+        supportedLocales: const [Locale('pt', 'BR')],
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        home: Builder(
+          builder: (context) => TextButton(
+            onPressed: () => showAppDatePicker(context: context, initialDate: DateTime(2026, 11, 30), firstDate: DateTime(2000), lastDate: DateTime(2100)),
+            child: const Text('abrir'),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('abrir'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('novembro'), findsWidgets);
+    expect(find.text('Cancelar'), findsOneWidget);
+    final scale = tester.widget<Transform>(find.ancestor(of: find.byType(DatePickerDialog), matching: find.byType(Transform)).first);
+    expect(scale.transform.getMaxScaleOnAxis(), closeTo(appDatePickerScale, 0.001));
+  });
+}

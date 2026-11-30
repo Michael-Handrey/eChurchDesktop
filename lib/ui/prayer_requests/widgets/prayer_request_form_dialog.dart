@@ -1,3 +1,4 @@
+import 'package:echurch_desktop/ui/core/share/app_date_picker.dart';
 import 'package:echurch_desktop/core/result.dart';
 import 'package:echurch_desktop/domain/models/prayer/prayer_request.dart';
 import 'package:echurch_desktop/ui/core/share/app_error_banner.dart';
@@ -56,7 +57,7 @@ class _PrayerRequestFormDialogState extends State<PrayerRequestFormDialog> {
 
   Future<void> _pickDate() async {
     final today = DateUtils.dateOnly(DateTime.now());
-    final picked = await showDatePicker(context: context, initialDate: _date, firstDate: DateTime(2000), lastDate: today, helpText: 'Data do pedido');
+    final picked = await showAppDatePicker(context: context, initialDate: _date, firstDate: DateTime(2000), lastDate: today, helpText: 'Data do pedido');
     if (picked != null) setState(() => _date = picked);
   }
 

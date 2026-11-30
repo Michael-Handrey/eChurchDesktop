@@ -1,0 +1,143 @@
+import 'package:echurch_desktop/core/church/church_context_notifier.dart';
+import 'package:echurch_desktop/core/command.dart';
+import 'package:echurch_desktop/core/logging/app_logger.dart';
+import 'package:echurch_desktop/core/result.dart';
+import 'package:echurch_desktop/core/view_model_initializable.dart';
+import 'package:echurch_desktop/data/repositories/ministry/ministry_repository.dart';
+import 'package:echurch_desktop/data/repositories/report/report_repository.dart';
+import 'package:echurch_desktop/data/services/local/document_files.dart';
+import 'package:echurch_desktop/domain/models/church/church_summary.dart';
+import 'package:echurch_desktop/domain/models/ministry/ministry.dart';
+import 'package:echurch_desktop/ui/reports/report_catalog.dart';
+import 'package:flutter/foundation.dart';
+
+/// Central de relatórios (Relatórios & Documentos > Relatórios; Secretaria e Administrador): a lista da esquerda
+/// (agrupada, com busca) escolhe o relatório; o painel da direita tem os filtros dele e "Gerar PDF".
+/// O PDF é gravado em Documentos\eChurch\Relatórios e aberto.
+class ReportsViewModel({
+  required final ReportRepository _reports,
+  required final MinistryRepository _ministryRepository,
+  required final DocumentFiles _documents,
+  required final ChurchContextNotifier _churchContext,
+  final DateTime Function() _now = DateTime.now,
+}) extends ChangeNotifier implements ViewModelInitializable {
+  final _log = AppLogger('ReportsViewModel');
+
+  /// Os ministérios ativos da igreja do filtro (relatório Ministérios).
+  late final loadMinistries = Command0<void>(_loadMinistries);
+
+  /// Gera o PDF do relatório escolhido; devolve o caminho do arquivo gravado.
+  late final generate = Command0<String>(_generate);
+
+  var _search = '';
+  String _selectedId = ReportCatalog.all.first.id;
+
+  /// Igreja do filtro: começa na igreja em uso (barra superior); nulo = todas as que o usuário alcança.
+  late int? _churchId = _churchContext.selected?.id;
+  int? _ministryId;
+  var _ministries = const <Ministry>[];
+
+  @override
+  void init() => loadMinistries.execute();
+
+  // ---- Lista de relatórios ----
+
+  String get search => _search;
+
+  void setSearch(String value) {
+    if (value == _search) return;
+    _search = value;
+    notifyListeners();
+  }
+
+  /// Os relatórios da busca, por grupo (na ordem do catálogo).
+  Map<String, List<ReportDefinition>> get groups {
+    final result = <String, List<ReportDefinition>>{};
+    for (final report in ReportCatalog.all) {
+      if (report.matches(_search)) (result[report.group] ??= []).add(report);
+    }
+    return result;
+  }
+
+  ReportDefinition get selected => ReportCatalog.all.firstWhere((report) => report.id == _selectedId);
+
+  void select(String id) {
+    if (id == _selectedId || generate.running) return;
+    _selectedId = id;
+    notifyListeners();
+  }
+
+  // ---- Filtros ----
+
+  int? get churchId => _churchId;
+  int? get ministryId => _ministryId;
+  List<Ministry> get ministries => _ministries;
+
+  /// As igrejas do filtro; com uma só, o filtro não aparece.
+  List<ChurchSummary> get churches => _churchContext.churches;
+  bool get canFilterChurch => _churchContext.churches.length > 1;
+
+  /// Mostra a igreja ao lado do ministério ("Todas as igrejas": nomes repetidos entre igrejas).
+  bool get showMinistryChurch => _churchId == null && canFilterChurch;
+
+  void setChurch(int? churchId) {
+    if (churchId == _churchId) return;
+    _churchId = churchId;
+    _ministryId = null;
+    loadMinistries.execute();
+  }
+
+  void setMinistry(int? ministryId) {
+    if (ministryId == _ministryId) return;
+    _ministryId = ministryId;
+    notifyListeners();
+  }
+
+  Future<Result<void>> _loadMinistries() async {
+    try {
+      switch (await _ministryRepository.list(churchId: _churchId)) {
+        case Ok(:final value):
+          _ministries = [
+            for (final ministry in value)
+              if (ministry.active) ministry,
+          ];
+          if (!_ministries.any((ministry) => ministry.id == _ministryId)) _ministryId = null;
+          return Result.done;
+        case Error(:final error):
+          _log.error('Falha ao carregar os ministérios', error: error, stackTrace: error.stackTrace);
+          return Result.error(error);
+      }
+    } finally {
+      notifyListeners();
+    }
+  }
+
+  // ---- Gerar ----
+
+  Future<Result<String>> _generate() async {
+    final report = selected;
+    final pdf = switch (report.id) {
+      ReportCatalog.ministries => await _reports.ministries(churchId: _churchId, ministryId: _ministryId),
+      _ => throw StateError('Relatório sem geração: ${report.id}'),
+    };
+    switch (pdf) {
+      case Ok(:final value):
+        final now = _now();
+        String two(int n) => n.toString().padLeft(2, '0');
+        final name = '${report.id}-${now.year}${two(now.month)}${two(now.day)}-${two(now.hour)}${two(now.minute)}${two(now.second)}.pdf';
+        final saved = await _documents.saveAndOpen(folder: 'Relatórios', name: name, bytes: value);
+        if (saved case Error(:final error)) _log.error('Falha ao gravar o relatório ${report.id}', error: error, stackTrace: error.stackTrace);
+        return saved;
+      case Error(:final error):
+        _log.error('Falha ao gerar o relatório ${report.id}', error: error, stackTrace: error.stackTrace);
+        return Result.error(error);
+    }
+  }
+
+  @override
+  void dispose() {
+    loadMinistries.dispose();
+    generate.dispose();
+    super.dispose();
+  }
+}

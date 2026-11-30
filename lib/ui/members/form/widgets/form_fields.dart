@@ -1,3 +1,5 @@
+import 'package:echurch_desktop/ui/core/share/app_date_picker.dart';
+
 import 'dart:async';
 
 import 'package:echurch_desktop/ui/core/theme/theme.dart';
@@ -117,7 +119,7 @@ class _DateFormFieldState extends State<DateFormField> {
 
   Future<void> _pick() async {
     final now = DateTime.now();
-    final picked = await showDatePicker(
+    final picked = await showAppDatePicker(
       context: context,
       initialDate: DateFormField.parse(widget.controller.text) ?? now,
       firstDate: widget.firstDate ?? DateTime(1900),

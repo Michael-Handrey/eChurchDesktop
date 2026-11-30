@@ -196,20 +196,21 @@ class SidebarNavListWidget extends StatelessWidget {
             padding: const EdgeInsets.only(left: 12, top: 4, bottom: 4),
             child: Column(
               children: [
-                SidebarSubmenuItemWidget(
-                  icon: Icons.summarize_outlined,
-                  label: 'Relatórios',
-                  isSelected: viewModel.selectedNavItem == 'relatorios',
-                  onTap: () => viewModel.selectNavItem('relatorios'),
-                ),
-                // Credenciais (carteirinhas): só Secretaria e Administrador (a API também recusa).
-                if (user?.canManage ?? false)
+                // Relatórios e Credenciais (carteirinhas): só Secretaria e Administrador (a API também recusa).
+                if (user?.canManage ?? false) ...[
+                  SidebarSubmenuItemWidget(
+                    icon: Icons.summarize_outlined,
+                    label: 'Relatórios',
+                    isSelected: viewModel.selectedNavItem == DashboardViewModel.reportsNavItem,
+                    onTap: () => viewModel.selectNavItem(DashboardViewModel.reportsNavItem),
+                  ),
                   SidebarSubmenuItemWidget(
                     icon: Icons.badge_outlined,
                     label: 'Credenciais',
                     isSelected: viewModel.selectedNavItem == DashboardViewModel.credentialsNavItem,
                     onTap: () => viewModel.selectNavItem(DashboardViewModel.credentialsNavItem),
                   ),
+                ],
                 SidebarSubmenuItemWidget(
                   icon: Icons.description_outlined,
                   label: 'Documentos',
