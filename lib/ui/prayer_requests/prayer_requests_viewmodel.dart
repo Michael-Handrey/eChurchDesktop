@@ -1,3 +1,6 @@
+import 'package:echurch_desktop/domain/models/church/church_summary.dart';
+import 'package:echurch_desktop/data/services/local/document_files.dart';
+
 import 'dart:async';
 
 import 'package:echurch_desktop/core/auth/auth_session_notifier.dart';
@@ -22,6 +25,10 @@ typedef PrayerRequestSave = ({int? id, PrayerRequestDraft draft});
 /// Rejeitar com motivo opcional.
 typedef PrayerRequestRejectArgs = ({PrayerRequest request, String? reason});
 
+/// Resultado de "marcar no vaso": quantos foram e a lista A4 gerada (o caminho do PDF; erro = não gerou, dá para
+/// reimprimir na aba "No vaso").
+typedef VaseOutcome = ({int count, Result<String>? printed});
+
 /// Ação de um clique (sem formulário) sobre um pedido.
 typedef PrayerRequestQuickAction = ({PrayerRequest request, PrayerRequestAction action});
 
@@ -31,6 +38,8 @@ class PrayerRequestsViewModel({
   required final PrayerRequestRepository _repository,
   required final ChurchContextNotifier _churchContext,
   required final AuthSessionNotifier _session,
+  required final DocumentFiles _documents,
+  final DateTime Function() _now = DateTime.now,
 }) extends ChangeNotifier implements ViewModelInitializable {
   static const pageSize = 20;
   static const _searchDebounce = Duration(milliseconds: 350);
@@ -39,8 +48,11 @@ class PrayerRequestsViewModel({
 
   late final load = Command0<void>(_load);
   late final save = Command1<PrayerRequest, PrayerRequestSave>(_save);
-  late final markInVase = Command0<int>(_markInVase);
-  late final markAllInVase = Command0<int>(_markAllInVase);
+  late final markInVase = Command0<VaseOutcome>(_markInVase);
+  late final markAllInVase = Command0<VaseOutcome>(_markAllInVase);
+
+  /// Reimprimir a lista dos escolhidos na aba "No vaso"; devolve o caminho do PDF.
+  late final printSelected = Command0<String>(_printSelected);
   late final reject = Command1<PrayerRequest, PrayerRequestRejectArgs>(_reject);
   late final quickAction = Command1<PrayerRequest, PrayerRequestQuickAction>(_quickAction);
 
@@ -51,8 +63,8 @@ class PrayerRequestsViewModel({
   final _selected = <int>{};
   int? _loadedChurchId;
 
-  /// "Todas as igrejas" ligado: pedidos de todas as que o usuário alcança (senão, a do seletor).
-  var _allChurches = false;
+  /// Filtro por igreja: começa na igreja em uso (seletor da barra superior); nulo = todas as que o usuário alcança.
+  int? _churchFilter;
   Timer? _searchTimer;
 
   @override
@@ -65,15 +77,25 @@ class PrayerRequestsViewModel({
   bool get canManage => _session.user?.canManage ?? false;
   bool get isAdmin => _session.user?.isAdmin ?? false;
 
-  /// Nome da igreja da lista; nulo em "Todas as igrejas".
-  String? get churchName => _allChurches ? null : _churchContext.selected?.name;
-  bool get allChurches => _allChurches;
+  ChurchSummary? get _filteredChurch => _churchContext.churches.where((church) => church.id == _churchFilter).firstOrNull;
 
-  /// Só quem alcança mais de uma igreja tem o "Todas as igrejas" (e a coluna Igreja com ele ligado).
+  /// Nome da igreja da lista; nulo em "Todas as igrejas".
+  String? get churchName => _churchFilter == null ? null : _filteredChurch?.name;
+  bool get allChurches => _churchFilter == null;
+  int? get churchFilter => _churchFilter;
+
+  /// As igrejas do filtro (as ativas que o usuário alcança).
+  List<ChurchSummary> get churches => _churchContext.churches;
+
+  /// Só quem alcança mais de uma igreja tem o filtro por igreja.
   bool get canSeeAllChurches => _churchContext.churches.length > 1;
-  bool get showChurchColumn => canSeeAllChurches && _allChurches;
-  bool get isHeadquarters => _churchContext.selected?.headquarters ?? false;
-  int? get _churchId => _churchContext.selected?.id;
+
+  /// A coluna Igreja aparece sempre (a lista não muda de forma ao trocar o filtro).
+  bool get showChurchColumn => true;
+  bool get isHeadquarters => _filteredChurch?.headquarters ?? false;
+
+  /// Igreja de um pedido novo: a do filtro ou, em "Todas", a igreja em uso.
+  int? get _churchId => _churchFilter ?? _churchContext.selected?.id;
 
   PrayerRequestTab get tab => _tab;
   List<PrayerRequestTab> get tabs => [PrayerRequestTab.newRequests, PrayerRequestTab.inVase, PrayerRequestTab.rejected, PrayerRequestTab.all, if (isAdmin) PrayerRequestTab.excluded];
@@ -84,9 +106,9 @@ class PrayerRequestsViewModel({
   bool get hasPrevious => _page.page > 0;
   bool get hasNext => _page.page + 1 < _page.pageCount;
 
-  /// "Marcar todos no vaso": na aba de novos, com pedidos, sem busca e numa igreja só (todos = todos
-  /// os novos da igreja).
-  bool get canMarkAll => canManage && !_allChurches && _tab == PrayerRequestTab.newRequests && _text.trim().isEmpty && _page.total > 0;
+  /// "Enviar todos ao Vaso de Oração": na aba de novos, com pedidos e sem busca (todos = todos os novos da igreja
+  /// do filtro ou, em "Todas as igrejas", de todas as que o usuário alcança).
+  bool get canMarkAll => canManage && _tab == PrayerRequestTab.newRequests && _text.trim().isEmpty && _page.total > 0;
 
   /// Quantos novos "marcar todos" vai mexer (o total da aba de novos).
   int get newCount => _tab == PrayerRequestTab.newRequests ? _page.total : 0;
@@ -104,7 +126,7 @@ class PrayerRequestsViewModel({
       (
         request: request,
         dateLabel: formatDate(request.requestDate),
-        selectable: request.can(PrayerRequestAction.inVase),
+        selectable: _selectable(request),
         selected: _selected.contains(request.id),
       ),
   ];
@@ -124,7 +146,7 @@ class PrayerRequestsViewModel({
 
   static String tabLabel(PrayerRequestTab tab) => switch (tab) {
     PrayerRequestTab.newRequests => 'Novos',
-    PrayerRequestTab.inVase => 'No vaso',
+    PrayerRequestTab.inVase => 'Vaso de Oração',
     PrayerRequestTab.rejected => 'Rejeitados',
     PrayerRequestTab.all => 'Todos',
     PrayerRequestTab.excluded => 'Excluídos',
@@ -132,7 +154,7 @@ class PrayerRequestsViewModel({
 
   static String statusLabel(PrayerRequestStatus status) => switch (status) {
     PrayerRequestStatus.newRequest => 'Novo',
-    PrayerRequestStatus.inVase => 'No vaso',
+    PrayerRequestStatus.inVase => 'No Vaso de Oração',
     PrayerRequestStatus.rejected => 'Rejeitado',
   };
 
@@ -152,11 +174,15 @@ class PrayerRequestsViewModel({
     _searchTimer = Timer(_searchDebounce, _restart);
   }
 
-  void setAllChurches(bool value) {
-    if (value == _allChurches || (value && !canSeeAllChurches)) return;
-    _allChurches = value;
+  /// [churchId] nulo = todas as igrejas que o usuário alcança.
+  void setChurchFilter(int? churchId) {
+    if (churchId == _churchFilter || (churchId == null && !canSeeAllChurches)) return;
+    _churchFilter = churchId;
     _restart();
   }
+
+  /// Atalho: ligar = "Todas as igrejas"; desligar = volta para a igreja em uso.
+  void setAllChurches(bool value) => setChurchFilter(value ? null : _churchContext.selected?.id);
 
   void nextPage() {
     if (!hasNext) return;
@@ -170,8 +196,14 @@ class PrayerRequestsViewModel({
     load.execute();
   }
 
+  /// Na aba "No vaso", escolher é para reimprimir (Secretaria/Administrador); nas outras, para marcar no vaso.
+  bool _selectable(PrayerRequest request) => _tab == PrayerRequestTab.inVase ? canManage && request.status == PrayerRequestStatus.inVase : request.can(PrayerRequestAction.inVase);
+
+  /// Aba "No vaso" com pedidos escolhidos: o botão é "Imprimir".
+  bool get selectingToPrint => _tab == PrayerRequestTab.inVase && _selected.isNotEmpty;
+
   void toggleSelection(PrayerRequest request, bool selected) {
-    if (!request.can(PrayerRequestAction.inVase)) return;
+    if (!_selectable(request)) return;
     selected ? _selected.add(request.id) : _selected.remove(request.id);
     notifyListeners();
   }
@@ -186,10 +218,10 @@ class PrayerRequestsViewModel({
   }
 
   void _onChurchChanged() {
-    final churchId = _churchId;
+    final churchId = _churchContext.selected?.id;
     if (churchId == null || churchId == _loadedChurchId) return;
     _loadedChurchId = churchId;
-    _allChurches = false;
+    _churchFilter = churchId;
     _restart();
   }
 
@@ -200,8 +232,8 @@ class PrayerRequestsViewModel({
   }
 
   Future<Result<void>> _load() async {
-    final churchId = _churchId;
-    if (churchId == null) return Result.done;
+    // Antes da lista de igrejas chegar, não busca (sem igreja a API traria todas do alcance).
+    if (_loadedChurchId == null) return Result.done;
 
     final status = switch (_tab) {
       PrayerRequestTab.newRequests => PrayerRequestStatus.newRequest,
@@ -210,7 +242,7 @@ class PrayerRequestsViewModel({
       PrayerRequestTab.all || PrayerRequestTab.excluded => null,
     };
     try {
-      final result = await _repository.search(churchId: _allChurches ? null : churchId, status: status, text: _text, excluded: _tab == PrayerRequestTab.excluded, page: _pageIndex, size: pageSize);
+      final result = await _repository.search(churchId: _churchFilter, status: status, text: _text, excluded: _tab == PrayerRequestTab.excluded, page: _pageIndex, size: pageSize);
       switch (result) {
         case Ok<PrayerRequestPage>(:final value):
           _page = value;
@@ -232,27 +264,53 @@ class PrayerRequestsViewModel({
     return result;
   }
 
-  Future<Result<int>> _markInVase() async {
-    if (_selected.isEmpty) return const Result.ok(0);
+  Future<Result<VaseOutcome>> _markInVase() async {
+    if (_selected.isEmpty) return const Result.ok((count: 0, printed: null));
     final result = await _repository.markInVase({..._selected});
     return _afterVase(result);
   }
 
-  Future<Result<int>> _markAllInVase() async {
-    final churchId = _churchId;
-    if (churchId == null) return const Result.ok(0);
-    return _afterVase(await _repository.markAllNewInVase(churchId));
+  Future<Result<VaseOutcome>> _markAllInVase() async {
+    return _afterVase(await _repository.markAllNewInVase(_churchFilter));
   }
 
-  Future<Result<int>> _afterVase(Result<List<PrayerRequest>> result) async {
+  /// Marcou no vaso: gera e abre a lista A4 deles (se falhar, a marcação continua; reimprime na aba "No vaso").
+  Future<Result<VaseOutcome>> _afterVase(Result<List<PrayerRequest>> result) async {
     switch (result) {
       case Ok<List<PrayerRequest>>(:final value):
         _log.info('${value.length} pedidos no vaso');
         _selected.clear();
+        final printed = value.isEmpty ? null : await _print({for (final request in value) request.id});
         unawaited(load.execute());
-        return Result.ok(value.length);
+        return Result.ok((count: value.length, printed: printed));
       case Error<List<PrayerRequest>>(:final error):
         _log.error('Falha ao marcar pedidos no vaso', error: error, stackTrace: error.stackTrace);
+        return Result.error(error);
+    }
+  }
+
+  Future<Result<String>> _printSelected() async {
+    if (_selected.isEmpty) return Result.ok('');
+    final printed = await _print({..._selected});
+    if (printed case Ok()) {
+      _selected.clear();
+      notifyListeners();
+    }
+    return printed;
+  }
+
+  /// Gera a lista A4 dos pedidos e grava em Documentos\eChurch\Pedidos de oração (abre no leitor).
+  Future<Result<String>> _print(Set<int> ids) async {
+    switch (await _repository.printForVase(ids)) {
+      case Ok(:final value):
+        final now = _now();
+        String two(int n) => n.toString().padLeft(2, '0');
+        final name = 'pedidos-de-oracao-${now.year}${two(now.month)}${two(now.day)}-${two(now.hour)}${two(now.minute)}${two(now.second)}.pdf';
+        final saved = await _documents.saveAndOpen(folder: 'Pedidos de oração', name: name, bytes: value);
+        if (saved case Error(:final error)) _log.error('Falha ao gravar a lista do vaso', error: error, stackTrace: error.stackTrace);
+        return saved;
+      case Error(:final error):
+        _log.error('Falha ao gerar a lista do vaso', error: error, stackTrace: error.stackTrace);
         return Result.error(error);
     }
   }
@@ -293,6 +351,7 @@ class PrayerRequestsViewModel({
     save.dispose();
     markInVase.dispose();
     markAllInVase.dispose();
+    printSelected.dispose();
     reject.dispose();
     quickAction.dispose();
     super.dispose();

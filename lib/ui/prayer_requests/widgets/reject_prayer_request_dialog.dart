@@ -68,7 +68,7 @@ class _RejectPrayerRequestDialogState extends State<RejectPrayerRequestDialog> {
             Text('Pedido de ${widget.request.requesterName}', style: const TextStyle(fontWeight: FontWeight.w600)),
             const Text(
               'Use quando o pedido não condiz com a proposta (ofensas, propaganda, textos sem sentido). '
-              'Ele não vai para o vaso; depois, pode ser excluído da lista.',
+              'Ele não vai para o Vaso de Oração; depois, pode ser excluído da lista.',
               style: TextStyle(color: AppColors.textSecondary, fontSize: 13, height: 1.4),
             ),
             TextField(

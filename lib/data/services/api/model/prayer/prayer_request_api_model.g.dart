@@ -88,11 +88,17 @@ PrayerRequestIds _$PrayerRequestIdsFromJson(Map<String, dynamic> json) => Prayer
 
 Map<String, dynamic> _$PrayerRequestIdsToJson(PrayerRequestIds instance) => <String, dynamic>{'ids': instance.ids};
 
-PrayerRequestChurch _$PrayerRequestChurchFromJson(Map<String, dynamic> json) => PrayerRequestChurch(churchId: (json['churchId'] as num?)?.toInt());
+PrayerRequestChurch _$PrayerRequestChurchFromJson(Map<String, dynamic> json) => PrayerRequestChurch(
+  churchId: (json['churchId'] as num?)?.toInt(),
+  allChurches: json['allChurches'] as bool?,
+);
 
 Map<String, dynamic> _$PrayerRequestChurchToJson(
   PrayerRequestChurch instance,
-) => <String, dynamic>{'churchId': ?instance.churchId};
+) => <String, dynamic>{
+  'churchId': ?instance.churchId,
+  'allChurches': ?instance.allChurches,
+};
 
 PrayerRequestReject _$PrayerRequestRejectFromJson(Map<String, dynamic> json) => PrayerRequestReject(reason: json['reason'] as String?);
 

@@ -75,18 +75,16 @@ void main() {
       expect(vm.rows, hasLength(4));
     });
 
-    test('filtro por igreja: começa na igreja em uso; "Todas as igrejas" busca sem igreja e mostra a igreja na linha', () async {
+    test('filtro por igreja: começa na igreja em uso; "Todas as igrejas" busca sem igreja', () async {
       final vm = await viewModel();
       final first = repository.lists.single.churchId;
       expect(vm.churchId, first);
       expect(vm.canFilterChurch, isTrue, reason: 'a secretaria do teste alcança mais de uma');
-      expect(vm.showChurch, isFalse);
       vm.toggle(_ana, true);
 
       vm.setChurch(null);
       await pumpEventQueue();
       expect(repository.lists.last.churchId, isNull);
-      expect(vm.showChurch, isTrue);
       expect(vm.selected, isEmpty, reason: 'trocar a igreja limpa a seleção');
 
       vm.setChurch(2);
@@ -153,23 +151,27 @@ void main() {
       return vm;
     }
 
-    testWidgets('aviso de quem não pode, motivo na linha e caixa bloqueada', (tester) async {
+    testWidgets('tabela no padrão das listas: colunas, aviso, motivo na Situação e sem caixa para quem não pode', (tester) async {
       await pump(tester);
+      for (final title in ['Nome', 'Cargo', 'Igreja', 'Situação']) {
+        expect(find.text(title), findsWidgets, reason: 'coluna $title');
+      }
       expect(find.textContaining('2 membros não podem ter a credencial impressa'), findsOneWidget);
       expect(find.text('Sem CPF, Sem RG'), findsOneWidget);
       expect(find.text('Menor de 12 anos'), findsOneWidget);
-      final carla = tester.widget<CheckboxListTile>(find.widgetWithText(CheckboxListTile, 'Carla Dias'));
-      expect(carla.onChanged, isNull);
-      expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Imprimir')).onPressed, isNull, reason: 'nada marcado');
+      expect(find.text('Pendente'), findsOneWidget, reason: 'Ana');
+      expect(find.byType(Checkbox), findsNWidgets(2), reason: 'a do título e a da Ana (Carla e Davi não podem)');
+      expect(find.textContaining('Imprimir'), findsNothing, reason: 'nada marcado');
+      expect(find.text('3 membros  ·  1 pode ser impressa'), findsOneWidget);
     });
 
     testWidgets('marcar e imprimir mostra onde o PDF foi gravado', (tester) async {
       await pump(tester);
-      await tester.tap(find.widgetWithText(CheckboxListTile, 'Ana Souza'));
+      await tester.tap(find.byType(Checkbox).last); // Ana
       await tester.pump();
-      expect(find.text('Imprimir (1)'), findsOneWidget);
+      expect(find.text('Imprimir 1 credencial'), findsOneWidget);
 
-      await tester.tap(find.widgetWithText(FilledButton, 'Imprimir (1)'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Imprimir 1 credencial'));
       await tester.pumpAndSettle();
 
       expect(repository.printed.single, [1]);

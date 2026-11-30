@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:echurch_desktop/core/result.dart';
 import 'package:echurch_desktop/domain/models/prayer/prayer_request.dart';
 
@@ -17,7 +19,11 @@ abstract interface class PrayerRequestRepository {
   Future<Result<List<PrayerRequest>>> markInVase(Set<int> ids);
 
   /// Marca como "no vaso" todos os novos da igreja (na Sede, também os sem igreja).
-  Future<Result<List<PrayerRequest>>> markAllNewInVase(int churchId);
+  /// [churchId] nulo: todos os novos de todas as igrejas que o usuário alcança.
+  Future<Result<List<PrayerRequest>>> markAllNewInVase(int? churchId);
+
+  /// Lista A4 (PDF) dos pedidos "no vaso" escolhidos, para o vaso de oração. Não muda nada; reimprimir é pedir de novo.
+  Future<Result<Uint8List>> printForVase(Set<int> ids);
 
   /// Rejeita (não condiz com a proposta), com motivo opcional.
   Future<Result<PrayerRequest>> reject(int id, {String? reason});

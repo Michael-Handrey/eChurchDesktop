@@ -66,15 +66,15 @@ class const PrayerRequestIds({required final List<int> ids}) extends Equatable {
   List<Object?> get props => [ids];
 }
 
-/// Corpo de "todos os novos no vaso" (PrayerRequestChurchDTO).
+/// Corpo de "enviar todos os novos ao Vaso de Oração" (PrayerRequestChurchDTO): de uma igreja ou de todas as do alcance.
 @JsonSerializable(includeIfNull: false)
-class const PrayerRequestChurch({final int? churchId}) extends Equatable {
+class const PrayerRequestChurch({final int? churchId, final bool? allChurches}) extends Equatable {
   factory PrayerRequestChurch.fromJson(Map<String, dynamic> json) => _$PrayerRequestChurchFromJson(json);
 
   Map<String, dynamic> toJson() => _$PrayerRequestChurchToJson(this);
 
   @override
-  List<Object?> get props => [churchId];
+  List<Object?> get props => [churchId, allChurches];
 }
 
 /// Corpo de "rejeitar" (PrayerRequestRejectDTO).

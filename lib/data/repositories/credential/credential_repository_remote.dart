@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
@@ -37,20 +36,7 @@ class CredentialRepositoryRemote({required final CredentialApi _api}) implements
       return Result.ok(Uint8List.fromList(await _api.print(CredentialPrintRequest(memberIds: memberIds))));
     } on DioException catch (e, st) {
       // A resposta foi pedida em bytes: o erro (JSON com a mensagem) também vem em bytes.
-      return Result.error(_withJsonBody(e).toAppException(st));
-    }
-  }
-
-  static DioException _withJsonBody(DioException e) {
-    final response = e.response;
-    if (response == null || response.data is! List<int>) return e;
-    try {
-      final body = jsonDecode(utf8.decode(response.data as List<int>));
-      return e.copyWith(
-        response: Response(requestOptions: response.requestOptions, statusCode: response.statusCode, headers: response.headers, data: body),
-      );
-    } on FormatException {
-      return e;
+      return Result.error(e.withJsonBody().toAppException(st));
     }
   }
 }

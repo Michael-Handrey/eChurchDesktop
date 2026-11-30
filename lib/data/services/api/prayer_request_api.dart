@@ -29,6 +29,11 @@ abstract class PrayerRequestApi {
   @POST('/v1/prayer-requests/in-vase')
   Future<List<PrayerRequestApiModel>> markInVase(@Body() PrayerRequestIds request);
 
+  /// Lista A4 (PDF) dos pedidos "no vaso" escolhidos. Erro 400: JSON com a mensagem, também em bytes.
+  @POST('/v1/prayer-requests/print')
+  @DioResponseType(ResponseType.bytes)
+  Future<List<int>> printForVase(@Body() PrayerRequestIds request);
+
   @POST('/v1/prayer-requests/in-vase/all')
   Future<List<PrayerRequestApiModel>> markAllNewInVase(@Body() PrayerRequestChurch request);
 

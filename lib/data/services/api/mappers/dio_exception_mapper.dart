@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:dio/dio.dart';
 import 'package:echurch_desktop/core/exceptions/app_exception.dart';
 
@@ -46,4 +48,21 @@ extension DioExceptionMapper on DioException {
     {'message': final String message} => message,
     _ => null,
   };
+}
+
+/// Respostas pedidas em bytes (PDF): o erro (JSON com a mensagem) também vem em bytes. Decodifica para o
+/// [DioExceptionMapper] achar a mensagem e os campos.
+extension DioBytesErrorMapper on DioException {
+  DioException withJsonBody() {
+    final response = this.response;
+    if (response == null || response.data is! List<int>) return this;
+    try {
+      final body = jsonDecode(utf8.decode(response.data as List<int>));
+      return copyWith(
+        response: Response(requestOptions: response.requestOptions, statusCode: response.statusCode, headers: response.headers, data: body),
+      );
+    } on FormatException {
+      return this;
+    }
+  }
 }

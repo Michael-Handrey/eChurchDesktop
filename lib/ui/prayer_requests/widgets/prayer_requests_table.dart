@@ -100,7 +100,7 @@ class const PrayerRequestsTableWidget({
                     if (canManage && hasSelectable) DataCell(row.selectable ? Checkbox(value: row.selected, onChanged: (value) => onSelect(row.request, value ?? false)) : const SizedBox.shrink()),
                     DataCell(Text(row.dateLabel)),
                     DataCell(_Text(row.request.requesterName, bold: true), onTap: () => onOpen(row.request)),
-                    if (showChurch) DataCell(_Text(row.request.churchName ?? '—', muted: true)),
+                    if (showChurch) DataCell(_Text(row.request.churchName ?? 'Sem igreja (Sede)', muted: true)),
                     DataCell(_Text(row.request.description), onTap: () => onOpen(row.request)),
                     DataCell(PrayerRequestStatusChip(request: row.request)),
                     if (canManage) ...[

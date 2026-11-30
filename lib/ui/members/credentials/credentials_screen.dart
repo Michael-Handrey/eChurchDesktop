@@ -1,9 +1,9 @@
 import 'package:echurch_desktop/core/result.dart';
 import 'package:echurch_desktop/core/view_model_initializable.dart';
-import 'package:echurch_desktop/domain/models/member/credential.dart';
 import 'package:echurch_desktop/ui/core/share/error_messages.dart';
 import 'package:echurch_desktop/ui/core/theme/theme.dart';
 import 'package:echurch_desktop/ui/members/credentials/credentials_viewmodel.dart';
+import 'package:echurch_desktop/ui/members/credentials/widgets/credentials_table.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -15,8 +15,9 @@ class const CredentialsBindings({super.key, required final WidgetBuilder screenB
   );
 }
 
-/// Credenciais (carteirinhas) de membro, em Relatórios & Documentos > Credenciais: pendentes ou todas (reimprimir),
-/// busca, marcar e "Imprimir". O PDF é gravado em Documentos\eChurch\Credenciais e aberto no leitor.
+/// Credenciais (carteirinhas) de membro, em Relatórios & Documentos > Credenciais, no mesmo padrão das outras
+/// listas: cabeçalho, barra (abas à esquerda; igreja, imprimir e busca à direita), tabela e rodapé com a contagem.
+/// O PDF é gravado em Documentos\eChurch\Credenciais e aberto no leitor.
 class const CredentialsScreen({super.key, required final CredentialsViewModel viewModel}) extends StatelessWidget {
   Future<void> _print(BuildContext context) async {
     await viewModel.print.execute();
@@ -38,135 +39,167 @@ class const CredentialsScreen({super.key, required final CredentialsViewModel vi
       padding: const .symmetric(horizontal: 28, vertical: 24),
       child: ListenableBuilder(
         listenable: Listenable.merge([viewModel, viewModel.load, viewModel.print]),
-        builder: (context, _) {
-          return Column(
-            crossAxisAlignment: .stretch,
-            spacing: 16,
-            children: [
-              Row(
-                crossAxisAlignment: .end,
-                spacing: 8,
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: .start,
-                      spacing: 4,
-                      children: [
-                        const Text(
-                          'Credenciais',
-                          style: TextStyle(color: AppColors.textPrimary, fontSize: 24, fontWeight: FontWeight.w800, letterSpacing: -0.3),
-                        ),
-                        Text(
-                          'Carteirinhas dos membros: marque e clique em Imprimir (eles ficam como impressos). Para reimprimir, use "Todas".',
-                          style: const TextStyle(color: AppColors.textSecondary, fontSize: 13.5),
-                        ),
-                      ],
-                    ),
-                  ),
-                  FilledButton.icon(
-                    onPressed: viewModel.canPrint ? () => _print(context) : null,
-                    icon: viewModel.print.running ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.textOnPrimary)) : const Icon(Icons.print_outlined, size: 18),
-                    label: Text(viewModel.selected.isEmpty ? 'Imprimir' : 'Imprimir (${viewModel.selected.length})'),
-                  ),
-                ],
-              ),
-              Row(
-                spacing: 12,
-                children: [
-                  SegmentedButton<CredentialTab>(
-                    showSelectedIcon: false,
-                    segments: const [
-                      ButtonSegment(value: CredentialTab.pending, label: Text('Pendentes')),
-                      ButtonSegment(value: CredentialTab.all, label: Text('Todas')),
-                    ],
-                    selected: {viewModel.tab},
-                    onSelectionChanged: (selection) => viewModel.setTab(selection.first),
-                  ),
-                  if (viewModel.canFilterChurch)
-                    SizedBox(
-                      width: 240,
-                      child: DropdownButtonFormField<int?>(
-                        key: const ValueKey('credentials-church'),
-                        initialValue: viewModel.churchId,
-                        isExpanded: true,
-                        decoration: InputDecoration(
-                          isDense: true,
-                          filled: true,
-                          fillColor: AppColors.surface,
-                          prefixIcon: const Icon(Icons.church_outlined, size: 20),
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(8),
-                            borderSide: const BorderSide(color: AppColors.border),
-                          ),
-                          enabledBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(8),
-                            borderSide: const BorderSide(color: AppColors.border),
-                          ),
-                        ),
-                        items: [
-                          const DropdownMenuItem<int?>(value: null, child: Text('Todas as igrejas')),
-                          for (final church in viewModel.churches)
-                            DropdownMenuItem<int?>(
-                              value: church.id,
-                              child: Text(church.name, overflow: .ellipsis),
-                            ),
-                        ],
-                        onChanged: viewModel.setChurch,
-                      ),
-                    ),
-                  SizedBox(
-                    width: 300,
-                    child: TextFormField(
-                      initialValue: viewModel.search,
-                      onChanged: viewModel.setSearch,
-                      decoration: InputDecoration(
-                        isDense: true,
-                        hintText: 'Buscar pelo nome',
-                        prefixIcon: const Icon(Icons.search, size: 20),
-                        filled: true,
-                        fillColor: AppColors.surface,
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(8),
-                          borderSide: const BorderSide(color: AppColors.border),
-                        ),
-                        enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(8),
-                          borderSide: const BorderSide(color: AppColors.border),
-                        ),
-                      ),
-                    ),
-                  ),
-                  const Spacer(),
-                  IconButton(tooltip: 'Atualizar lista', onPressed: viewModel.load.running ? null : viewModel.load.execute, icon: const Icon(Icons.refresh)),
-                ],
-              ),
-              if (viewModel.blockedCount > 0)
-                Container(
-                  padding: const .symmetric(horizontal: 12, vertical: 10),
-                  decoration: BoxDecoration(color: AppColors.warningBg, borderRadius: BorderRadius.circular(8)),
-                  child: Row(
-                    spacing: 8,
-                    children: [
-                      const Icon(Icons.warning_amber_outlined, size: 18, color: AppColors.warning),
-                      Expanded(
-                        child: Text(
-                          viewModel.blockedCount == 1 ? '1 membro não pode ter a credencial impressa: o motivo aparece na linha dele. Corrija o cadastro e volte aqui.' : '${viewModel.blockedCount} membros não podem ter a credencial impressa: o motivo aparece na linha de cada um. Corrija o cadastro e volte aqui.',
-                          style: const TextStyle(color: AppColors.textPrimary, fontSize: 13),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              Expanded(child: _List(viewModel: viewModel)),
-            ],
-          );
-        },
+        builder: (context, _) => Column(
+          crossAxisAlignment: .stretch,
+          spacing: 16,
+          children: [
+            _Header(viewModel: viewModel),
+            _Toolbar(viewModel: viewModel, onPrint: () => _print(context)),
+            if (viewModel.blockedCount > 0) _BlockedNotice(count: viewModel.blockedCount),
+            Expanded(child: _Content(viewModel: viewModel)),
+            _Footer(viewModel: viewModel),
+          ],
+        ),
       ),
     );
   }
 }
 
-class const _List({required final CredentialsViewModel viewModel}) extends StatelessWidget {
+class const _Header({required final CredentialsViewModel viewModel}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final church = viewModel.churchId == null ? ' — todas as igrejas' : (viewModel.churchName == null ? '' : ' — ${viewModel.churchName}');
+    return Column(
+      crossAxisAlignment: .start,
+      spacing: 4,
+      children: [
+        const Text(
+          'Credenciais',
+          style: TextStyle(color: AppColors.textPrimary, fontSize: 24, fontWeight: FontWeight.w800, letterSpacing: -0.3),
+        ),
+        Text(
+          'Marque os membros e imprima as carteirinhas (elas ficam como impressas). Para reimprimir, use "Todas"$church.',
+          style: const TextStyle(color: AppColors.textSecondary, fontSize: 13.5),
+        ),
+      ],
+    );
+  }
+}
+
+class const _Toolbar({required final CredentialsViewModel viewModel, required final VoidCallback onPrint}) extends StatelessWidget {
+  /// Abaixo desta largura, os filtros vão para uma segunda linha.
+  static const twoLinesBelow = 1000.0;
+
+  static OutlineInputBorder get _border => OutlineInputBorder(
+    borderRadius: BorderRadius.circular(8),
+    borderSide: const BorderSide(color: AppColors.border),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final selected = viewModel.selected.length;
+    final tabs = SegmentedButton<CredentialTab>(
+      showSelectedIcon: false,
+      segments: const [
+        ButtonSegment(value: CredentialTab.pending, label: Text('Pendentes')),
+        ButtonSegment(value: CredentialTab.all, label: Text('Todas')),
+      ],
+      selected: {viewModel.tab},
+      onSelectionChanged: (selection) => viewModel.setTab(selection.first),
+    );
+    // Filtros à direita; sem espaço, a busca encolhe.
+    final filters = Row(
+      mainAxisAlignment: .end,
+      spacing: 8,
+      children: [
+        if (viewModel.canFilterChurch)
+          SizedBox(
+            width: 220,
+            child: DropdownButtonFormField<int?>(
+              key: ValueKey('credentials-church-${viewModel.churchId ?? 'todas'}'),
+              initialValue: viewModel.churchId,
+              isExpanded: true,
+              decoration: InputDecoration(isDense: true, filled: true, fillColor: AppColors.surface, prefixIcon: const Icon(Icons.church_outlined, size: 20), border: _border, enabledBorder: _border),
+              items: [
+                const DropdownMenuItem<int?>(value: null, child: Text('Todas as igrejas')),
+                for (final church in viewModel.churches)
+                  DropdownMenuItem<int?>(
+                    value: church.id,
+                    child: Text(church.name, overflow: .ellipsis),
+                  ),
+              ],
+              onChanged: viewModel.setChurch,
+            ),
+          ),
+        if (selected > 0)
+          FilledButton.tonalIcon(
+            onPressed: viewModel.canPrint ? onPrint : null,
+            icon: viewModel.print.running ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.print_outlined, size: 18),
+            label: Text(selected == 1 ? 'Imprimir 1 credencial' : 'Imprimir $selected credenciais'),
+          ),
+        Flexible(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 260),
+            child: TextFormField(
+              initialValue: viewModel.search,
+              onChanged: viewModel.setSearch,
+              decoration: InputDecoration(
+                isDense: true,
+                hintText: 'Buscar pelo nome',
+                prefixIcon: const Icon(Icons.search, size: 20),
+                filled: true,
+                fillColor: AppColors.surface,
+                border: _border,
+                enabledBorder: _border,
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+    final refresh = IconButton(tooltip: 'Atualizar lista', onPressed: viewModel.load.running ? null : viewModel.load.execute, icon: const Icon(Icons.refresh));
+
+    // Tela estreita: abas e atualizar em cima, filtros embaixo.
+    return LayoutBuilder(
+      builder: (context, constraints) => constraints.maxWidth >= twoLinesBelow
+          ? Row(
+              spacing: 8,
+              children: [
+                tabs,
+                Expanded(child: filters),
+                refresh,
+              ],
+            )
+          : Column(
+              crossAxisAlignment: .stretch,
+              spacing: 12,
+              children: [
+                Row(
+                  children: [
+                    Flexible(child: tabs),
+                    const Spacer(),
+                    refresh,
+                  ],
+                ),
+                filters,
+              ],
+            ),
+    );
+  }
+}
+
+/// Quantos não podem ser impressos (o motivo fica na coluna Situação).
+class const _BlockedNotice({required final int count}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const .symmetric(horizontal: 12, vertical: 10),
+    decoration: BoxDecoration(color: AppColors.warningBg, borderRadius: BorderRadius.circular(8)),
+    child: Row(
+      spacing: 8,
+      children: [
+        const Icon(Icons.warning_amber_outlined, size: 18, color: AppColors.warning),
+        Expanded(
+          child: Text(
+            count == 1 ? '1 membro não pode ter a credencial impressa: o motivo aparece na coluna Situação. Corrija o cadastro e volte aqui.' : '$count membros não podem ter a credencial impressa: o motivo aparece na coluna Situação. Corrija o cadastro e volte aqui.',
+            style: const TextStyle(color: AppColors.textPrimary, fontSize: 13),
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+class const _Content({required final CredentialsViewModel viewModel}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final load = viewModel.load;
@@ -190,88 +223,27 @@ class const _List({required final CredentialsViewModel viewModel}) extends State
         ),
       );
     }
-    final rows = viewModel.rows;
-    if (rows.isEmpty) {
-      return Center(
-        child: Text(
-          viewModel.tab == CredentialTab.pending ? 'Nenhuma credencial pendente.' : 'Nenhum membro encontrado.',
-          style: const TextStyle(color: AppColors.textSecondary),
-        ),
-      );
-    }
-    // Material (e não Container com cor): as linhas desenham o destaque do clique nele.
-    return Material(
-      color: AppColors.surface,
-      clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-        side: const BorderSide(color: AppColors.border),
-      ),
-      child: Column(
-        children: [
-          CheckboxListTile(
-            key: const ValueKey('credentials-select-all'),
-            value: viewModel.allSelected,
-            onChanged: (value) => viewModel.toggleAll(value ?? false),
-            controlAffinity: .leading,
-            dense: true,
-            title: Text(
-              'Marcar todas as que podem ser impressas (${rows.where((row) => row.canPrint).length})',
-              style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
-            ),
-          ),
-          const Divider(height: 1),
-          Expanded(
-            child: ListView.separated(
-              itemCount: rows.length,
-              separatorBuilder: (_, _) => const Divider(height: 1),
-              itemBuilder: (context, index) => _Row(row: rows[index], viewModel: viewModel),
-            ),
-          ),
-        ],
-      ),
+    return CredentialsTableWidget(
+      rows: viewModel.rows,
+      selected: viewModel.selected,
+      allSelection: viewModel.allSelection,
+      onSelectAll: viewModel.toggleAll,
+      onSelect: viewModel.toggle,
+      emptyMessage: viewModel.tab == CredentialTab.pending ? 'Nenhuma credencial pendente.' : 'Nenhum membro encontrado.',
     );
   }
 }
 
-class const _Row({required final CredentialRow row, required final CredentialsViewModel viewModel}) extends StatelessWidget {
+/// Contagem, no lugar do paginador das outras listas (aqui a lista vem inteira).
+class const _Footer({required final CredentialsViewModel viewModel}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return CheckboxListTile(
-      value: viewModel.selected.contains(row.id),
-      onChanged: row.canPrint ? (value) => viewModel.toggle(row, value ?? false) : null,
-      controlAffinity: .leading,
-      dense: true,
-      title: Text(
-        row.name,
-        style: TextStyle(color: row.canPrint ? AppColors.textPrimary : AppColors.textSecondary, fontWeight: FontWeight.w600),
-      ),
-      subtitle: Text([row.roleName, if (viewModel.showChurch) row.churchName].where((part) => part.isNotEmpty).join('  ·  '), style: const TextStyle(fontSize: 12)),
-      secondary: row.canPrint
-          ? _Tag(row.printed ? 'Impressa' : 'Pendente', color: row.printed ? AppColors.success : AppColors.textSecondary)
-          : Row(
-              mainAxisSize: .min,
-              spacing: 6,
-              children: [
-                const Icon(Icons.warning_amber_outlined, size: 16, color: AppColors.warning),
-                Text(
-                  row.problems.join(', '),
-                  style: const TextStyle(color: AppColors.warning, fontSize: 12.5, fontWeight: FontWeight.w600),
-                ),
-              ],
-            ),
+    final rows = viewModel.rows;
+    final printable = rows.where((row) => row.canPrint).length;
+    final text = rows.isEmpty ? 'Nenhum membro' : '${rows.length == 1 ? '1 membro' : '${rows.length} membros'}  ·  ${printable == 1 ? '1 pode ser impressa' : '$printable podem ser impressas'}';
+    return Row(
+      mainAxisAlignment: .end,
+      children: [Text(text, style: const TextStyle(color: AppColors.textSecondary, fontSize: 13))],
     );
   }
-}
-
-class const _Tag(final String text, {required final Color color}) extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) => Container(
-    padding: const .symmetric(horizontal: 8, vertical: 2),
-    decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(6)),
-    child: Text(
-      text,
-      style: TextStyle(color: color, fontSize: 11.5, fontWeight: FontWeight.w700),
-    ),
-  );
 }

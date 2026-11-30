@@ -19,7 +19,7 @@ class const PrayerRequestDetailsDialog({super.key, required final PrayerRequest 
   Widget build(BuildContext context) {
     final history = [
       if (request.createdAt case final createdAt?) request.fromCommunity ? 'Recebido pelo app em ${_dateTime(createdAt)}' : 'Registrado em ${_dateTime(createdAt)}${_by(request.createdByName)}',
-      if (request.printedAt case final printedAt?) 'Colocado no vaso em ${_dateTime(printedAt)}',
+      if (request.printedAt case final printedAt?) 'Enviado ao Vaso de Oração em ${_dateTime(printedAt)}',
       if (request.rejectedAt case final rejectedAt?) 'Rejeitado em ${_dateTime(rejectedAt)}${_by(request.rejectedByName)}',
       if (request.excludedAt case final excludedAt?) 'Excluído da lista em ${_dateTime(excludedAt)}${_by(request.excludedByName)}',
     ];

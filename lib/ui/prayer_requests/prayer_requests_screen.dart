@@ -3,7 +3,6 @@ import 'package:echurch_desktop/domain/models/prayer/prayer_request.dart';
 import 'package:echurch_desktop/ui/core/share/error_messages.dart';
 import 'package:echurch_desktop/ui/core/theme/theme.dart';
 import 'package:echurch_desktop/ui/prayer_requests/prayer_requests_viewmodel.dart';
-import 'package:echurch_desktop/ui/core/share/all_churches_chip.dart';
 import 'package:echurch_desktop/ui/core/share/confirm_dialog.dart';
 import 'package:echurch_desktop/ui/prayer_requests/widgets/prayer_request_details_dialog.dart';
 import 'package:echurch_desktop/ui/prayer_requests/widgets/prayer_request_form_dialog.dart';
@@ -60,7 +59,7 @@ class const PrayerRequestsScreen({super.key, required final PrayerRequestsViewMo
             Icons.undo,
             AppColors.primary,
             'Voltar o pedido para novo?',
-            request.status == PrayerRequestStatus.inVase ? 'Desfaz o "no vaso" do pedido de ${request.requesterName} (por exemplo, marcado por engano).' : 'Desfaz a rejeição do pedido de ${request.requesterName}.',
+            request.status == PrayerRequestStatus.inVase ? 'Tira do Vaso de Oração o pedido de ${request.requesterName} (por exemplo, enviado por engano).' : 'Desfaz a rejeição do pedido de ${request.requesterName}.',
             'Voltar para novo',
             'Pedido voltou para novo.',
           ),
@@ -86,13 +85,17 @@ class const PrayerRequestsScreen({super.key, required final PrayerRequestsViewMo
 
   Future<void> _markAll(BuildContext context) async {
     final count = viewModel.newCount;
-    final where = viewModel.isHeadquarters ? '${viewModel.churchName ?? 'Sede'} (inclusive os sem igreja)' : (viewModel.churchName ?? 'igreja');
+    final where = viewModel.allChurches
+        ? 'todas as igrejas (inclusive os sem igreja)'
+        : viewModel.isHeadquarters
+        ? '${viewModel.churchName ?? 'Sede'} (inclusive os sem igreja)'
+        : (viewModel.churchName ?? 'igreja');
     final confirmed = await ConfirmDialog.show(
       context,
       icon: Icons.inventory_2_outlined,
-      title: 'Marcar todos no vaso?',
-      message: 'Os ${_count(count)} novos de $where passam para "No vaso". Depois disso, só o administrador pode desfazer.',
-      confirmLabel: 'Marcar todos',
+      title: 'Enviar todos ao Vaso de Oração?',
+      message: 'Os ${_count(count)} novos de $where vão para o Vaso de Oração e a lista abre para imprimir. Depois disso, só o administrador pode desfazer.',
+      confirmLabel: 'Enviar todos',
     );
     if (!confirmed || !context.mounted) return;
     await viewModel.markAllInVase.execute();
@@ -101,12 +104,28 @@ class const PrayerRequestsScreen({super.key, required final PrayerRequestsViewMo
     viewModel.markAllInVase.clearResult();
   }
 
-  void _afterVase(BuildContext context, Result<int>? result) {
+  static String _sent(int count) => count == 1 ? '1 pedido enviado' : '$count pedidos enviados';
+
+  void _afterVase(BuildContext context, Result<VaseOutcome>? result) {
     _show(context, switch (result) {
-      Ok<int>(:final value) => '${_count(value)} no vaso.',
+      Ok<VaseOutcome>(:final value) => switch (value.printed) {
+        Error(:final error) => '${_sent(value.count)} ao Vaso de Oração, mas a lista não foi gerada: ${ErrorMessages.of(error)} Para imprimir, use a aba "Vaso de Oração".',
+        _ => '${_sent(value.count)} ao Vaso de Oração. A lista está aberta para imprimir.',
+      },
       Error(:final error) => ErrorMessages.of(error),
       null => '',
     });
+  }
+
+  Future<void> _printSelected(BuildContext context) async {
+    await viewModel.printSelected.execute();
+    if (!context.mounted) return;
+    _show(context, switch (viewModel.printSelected.result) {
+      Ok(:final value) => 'Lista do Vaso de Oração aberta para imprimir. Arquivo: $value',
+      Error(:final error) => ErrorMessages.of(error),
+      null => '',
+    });
+    viewModel.printSelected.clearResult();
   }
 
   @override
@@ -115,13 +134,13 @@ class const PrayerRequestsScreen({super.key, required final PrayerRequestsViewMo
       color: AppColors.background,
       padding: const .symmetric(horizontal: 28, vertical: 24),
       child: ListenableBuilder(
-        listenable: Listenable.merge([viewModel, viewModel.load, viewModel.markInVase, viewModel.markAllInVase]),
+        listenable: Listenable.merge([viewModel, viewModel.load, viewModel.markInVase, viewModel.markAllInVase, viewModel.printSelected]),
         builder: (context, _) => Column(
           crossAxisAlignment: .stretch,
           spacing: 16,
           children: [
             _Header(viewModel: viewModel, onCreate: () => _create(context)),
-            _Toolbar(viewModel: viewModel, onMarkSelected: () => _markSelected(context), onMarkAll: () => _markAll(context)),
+            _Toolbar(viewModel: viewModel, onMarkSelected: () => _markSelected(context), onMarkAll: () => _markAll(context), onPrintSelected: () => _printSelected(context)),
             Expanded(
               child: _Content(viewModel: viewModel, onAction: (request, action) => _action(context, request, action)),
             ),
@@ -150,7 +169,7 @@ class const _Header({required final PrayerRequestsViewModel viewModel, required 
                 style: TextStyle(color: AppColors.textPrimary, fontSize: 24, fontWeight: FontWeight.w800, letterSpacing: -0.3),
               ),
               Text(
-                viewModel.canManage ? 'Registre os pedidos e marque os que vão para o vaso de oração$church.' : 'Registre pedidos de oração e acompanhe os que você registrou.',
+                viewModel.canManage ? 'Registre os pedidos e envie ao Vaso de Oração$church.' : 'Registre pedidos de oração e acompanhe os que você registrou.',
                 style: const TextStyle(color: AppColors.textSecondary, fontSize: 13.5),
               ),
             ],
@@ -162,14 +181,19 @@ class const _Header({required final PrayerRequestsViewModel viewModel, required 
   }
 }
 
-class const _Toolbar({required final PrayerRequestsViewModel viewModel, required final VoidCallback onMarkSelected, required final VoidCallback onMarkAll}) extends StatelessWidget {
+class const _Toolbar({
+  required final PrayerRequestsViewModel viewModel,
+  required final VoidCallback onMarkSelected,
+  required final VoidCallback onMarkAll,
+  required final VoidCallback onPrintSelected,
+}) extends StatelessWidget {
   /// Abaixo desta largura, os filtros vão para uma segunda linha.
   static const twoLinesBelow = 1000.0;
 
   @override
   Widget build(BuildContext context) {
     final selected = viewModel.selectedIds.length;
-    final busy = viewModel.markInVase.running || viewModel.markAllInVase.running;
+    final busy = viewModel.markInVase.running || viewModel.markAllInVase.running || viewModel.printSelected.running;
 
     final tabs = SegmentedButton<PrayerRequestTab>(
       showSelectedIcon: false,
@@ -182,18 +206,55 @@ class const _Toolbar({required final PrayerRequestsViewModel viewModel, required
       mainAxisAlignment: .end,
       spacing: 8,
       children: [
-        if (viewModel.canSeeAllChurches) AllChurchesChip(selected: viewModel.allChurches, onChanged: viewModel.setAllChurches),
-        if (selected > 0)
+        if (viewModel.canSeeAllChurches)
+          SizedBox(
+            width: 220,
+            child: DropdownButtonFormField<int?>(
+              key: ValueKey('prayer-church-${viewModel.churchFilter ?? 'todas'}'),
+              initialValue: viewModel.churchFilter,
+              isExpanded: true,
+              decoration: InputDecoration(
+                isDense: true,
+                filled: true,
+                fillColor: AppColors.surface,
+                prefixIcon: const Icon(Icons.church_outlined, size: 20),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(8),
+                  borderSide: const BorderSide(color: AppColors.border),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(8),
+                  borderSide: const BorderSide(color: AppColors.border),
+                ),
+              ),
+              items: [
+                const DropdownMenuItem<int?>(value: null, child: Text('Todas as igrejas')),
+                for (final church in viewModel.churches)
+                  DropdownMenuItem<int?>(
+                    value: church.id,
+                    child: Text(church.name, overflow: .ellipsis),
+                  ),
+              ],
+              onChanged: viewModel.setChurchFilter,
+            ),
+          ),
+        if (viewModel.selectingToPrint)
+          FilledButton.tonalIcon(
+            onPressed: busy ? null : onPrintSelected,
+            icon: const Icon(Icons.print_outlined, size: 18),
+            label: Text('Imprimir a lista de novo ($selected)'),
+          )
+        else if (selected > 0)
           FilledButton.tonalIcon(
             onPressed: busy ? null : onMarkSelected,
             icon: const Icon(Icons.inventory_2_outlined, size: 18),
-            label: Text(selected == 1 ? 'Marcar 1 no vaso' : 'Marcar $selected no vaso'),
+            label: Text('Enviar $selected ao Vaso de Oração'),
           )
         else if (viewModel.canMarkAll)
           OutlinedButton.icon(
             onPressed: busy ? null : onMarkAll,
             icon: const Icon(Icons.inventory_2_outlined, size: 18),
-            label: Text('Marcar todos no vaso (${viewModel.newCount})'),
+            label: Text('Enviar todos ao Vaso de Oração (${viewModel.newCount})'),
           ),
         Flexible(
           child: ConstrainedBox(

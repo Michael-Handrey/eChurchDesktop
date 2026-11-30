@@ -48,9 +48,6 @@ class CredentialsViewModel({
   List<ChurchSummary> get churches => _churchContext.churches;
   bool get canFilterChurch => _churchContext.churches.length > 1;
 
-  /// Coluna/igreja na linha: só quando a lista mostra mais de uma igreja.
-  bool get showChurch => _churchId == null;
-
   void setChurch(int? churchId) {
     if (churchId == _churchId) return;
     _churchId = churchId;
@@ -75,6 +72,20 @@ class CredentialsViewModel({
   int get blockedCount => _rows.where((row) => !row.canPrint).length;
 
   bool get canPrint => _selected.isNotEmpty && !print.running;
+
+  /// Nome da igreja do filtro; nulo em "Todas as igrejas".
+  String? get churchName => _churchContext.churches.where((church) => church.id == _churchId).firstOrNull?.name;
+
+  /// Caixa do título: todas as que podem ser impressas marcadas (true), nenhuma (false) ou algumas (nulo).
+  bool? get allSelection {
+    final printable = [
+      for (final row in rows)
+        if (row.canPrint) row.id,
+    ];
+    if (printable.isEmpty) return false;
+    final marked = printable.where(_selected.contains).length;
+    return marked == 0 ? false : (marked == printable.length ? true : null);
+  }
 
   /// Todas as que podem ser impressas, na lista filtrada, estão marcadas.
   bool get allSelected {

@@ -149,6 +149,7 @@ O sino da barra superior (com o número) abre a tela **Notificações**: cada av
 **Antes:** o endpoint antigo (`POST /people/generate-credentials`) não gerava nada: o modelo `carteirinha.jrxml` era do Jaspersoft Studio 6 (o JasperReports 7 não abre), usava as classes de antes da tradução para o inglês e a exportação para PDF importava um pacote que não existe mais. O erro virava "204 sem conteúdo".
 
 **Agora** (**Relatórios & Documentos > Credenciais**, só Secretaria/Administrador; credencial e carteirinha são a mesma coisa; FEAT-27 no TASKS):
+- Tela no mesmo padrão das outras listas (2026-11-29): cabeçalho, barra com as abas à esquerda e igreja/imprimir/busca à direita, tabela com títulos fixos (Nome, Cargo, Igreja, Situação) e contagem no rodapé.
 - Lista dos membros **ativos**, com **filtro por igreja** (começa na igreja em uso; "Todas as igrejas" mostra a igreja em cada linha), abas **Pendentes** (nunca impressas) e **Todas** (para **reimprimir**), busca pelo nome, marcar um a um ou "marcar todas as que podem ser impressas".
 - **Imprimir**: gera o PDF (4 por folha A4, mesmo visual de antes), grava em **Documentos\eChurch\Credenciais** e abre no leitor; os escolhidos ficam marcados como impressos.
 - **Não pode ser impressa** (aviso no topo e o motivo na linha; a caixa fica bloqueada; a API recusa também): **sem CPF** ou **sem RG** (o QR Code de validação usa os documentos), **sem data de nascimento**, ou **abaixo da idade de "Tornar membro"** (regras do sistema; hoje 12). Crianças e Adolescentes do cadastro próprio não têm carteirinha.
@@ -169,9 +170,15 @@ Regras decididas:
 - **Usuário de consulta:** registra e vê só os que ele registrou.
 - As ações de cada pedido vêm da API (`actions`): as regras ficam num lugar só e o app só mostra os botões permitidos.
 
+**Feito (2026-11-29, FEAT-5): "Marcar no vaso" imprime.** Ao marcar (selecionados ou todos os novos), o app gera a **lista em A4** desses pedidos e abre no leitor de PDF (grava em Documentos\eChurch\Pedidos de oração). Cada pedido: número, nome, data (e a igreja, quando a lista junta mais de uma), o texto do pedido; total no fim; um pedido não é quebrado entre páginas. Se a lista falhar, os pedidos continuam no vaso e o aviso diz para reimprimir. **Reimprimir:** aba "No vaso", escolher os pedidos e "Imprimir (vaso)" (Secretaria/Administrador; não muda nada).
+
+**Filtro por igreja (2026-11-29):** lista de escolha com cada igreja e "Todas as igrejas" (começa na igreja em uso); a coluna **Igreja** aparece sempre ("Sem igreja (Sede)" nos pedidos sem igreja), para a lista não mudar de forma ao trocar o filtro. "Enviar todos ao Vaso de Oração" vale para a igreja escolhida ou, em "Todas as igrejas", para todas as do alcance (a lista sai com a igreja em cada pedido). Textos: sempre "Vaso de Oração" por extenso ("Enviar ao Vaso de Oração", aba "Vaso de Oração", "Imprimir a lista de novo").
+
+**Cabeçalho e rodapé padrão dos relatórios (2026-11-29):** decidido não usar o `letterheader-mockup.png` (72 dpi, faixas verdes até a borda gastam tinta e saem cortadas, verde e arte antigos). No lugar, desenhado no próprio modelo, no padrão das páginas públicas: logo redonda, "Igreja Missionária **Deus é Fiel**", título do relatório, igreja e "Impresso em", filete verde fino; rodapé com contato e "Página X de Y". Os próximos relatórios copiam esse cabeçalho e rodapé (`pedidos-oracao.jrxml`).
+
 **A fazer:**
-- **"Marcar no vaso" deve imprimir:** ao marcar (selecionados ou todos), gerar a impressão dos pedidos para o vaso de oração (por igreja, respeitando a igreja em uso). Depende dos relatórios (FEAT-5 no TASKS); hoje a marcação é só de situação e a impressão é feita por fora.
-- **App mobile da comunidade:** usar o envio público (`POST /api/v1/public/prayer-requests` e `GET /api/v1/public/churches`). Já existe, mas **desligado** (`echurch.public-prayer-requests.enabled=false`; ligado só no perfil dev). Antes de ligar em produção, avaliar proteção extra contra spam (captcha ou verificação no app), além do limite de 5 envios por IP a cada 15 minutos.
+- **App mobile da comunidade — decidido (2026-11-29): os pedidos do app chegam sempre como da Sede** (o app não pergunta a igreja; a Sede distribui se precisar). Ao fazer o app, o envio público deve ignorar a igreja e gravar o pedido como da Sede (hoje `POST /api/v1/public/prayer-requests` aceita `churchId` opcional).
+- **App mobile da comunidade (envio):** usar o envio público (`POST /api/v1/public/prayer-requests` e `GET /api/v1/public/churches`). Já existe, mas **desligado** (`echurch.public-prayer-requests.enabled=false`; ligado só no perfil dev). Antes de ligar em produção, avaliar proteção extra contra spam (captcha ou verificação no app), além do limite de 5 envios por IP a cada 15 minutos.
 - Limpar os 1.817 registros antigos do site (spam) quando não precisar mais deles para testar o layout.
 
 ---

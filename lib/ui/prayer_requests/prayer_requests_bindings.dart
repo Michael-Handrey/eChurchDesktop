@@ -9,7 +9,7 @@ class const PrayerRequestsBindings({super.key, required final WidgetBuilder scre
     return MultiProvider(
       providers: [
         ChangeNotifierProvider(
-          create: (context) => PrayerRequestsViewModel(repository: context.read(), churchContext: context.read(), session: context.read()).initialized(),
+          create: (context) => PrayerRequestsViewModel(repository: context.read(), churchContext: context.read(), session: context.read(), documents: context.read()).initialized(),
         ),
       ],
       builder: (context, child) => screenBuilder(context),

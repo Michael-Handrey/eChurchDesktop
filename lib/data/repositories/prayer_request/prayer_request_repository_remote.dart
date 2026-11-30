@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:dio/dio.dart';
 import 'package:echurch_desktop/core/result.dart';
 import 'package:echurch_desktop/data/repositories/prayer_request/prayer_request_repository.dart';
@@ -25,7 +27,7 @@ class PrayerRequestRepositoryRemote({required final PrayerRequestApi _api}) impl
   Future<Result<List<PrayerRequest>>> markInVase(Set<int> ids) => _guard(() async => _list(await _api.markInVase(PrayerRequestIds(ids: ids.toList()))));
 
   @override
-  Future<Result<List<PrayerRequest>>> markAllNewInVase(int churchId) => _guard(() async => _list(await _api.markAllNewInVase(PrayerRequestChurch(churchId: churchId))));
+  Future<Result<List<PrayerRequest>>> markAllNewInVase(int? churchId) => _guard(() async => _list(await _api.markAllNewInVase(PrayerRequestChurch(churchId: churchId, allChurches: churchId == null ? true : null))));
 
   @override
   Future<Result<PrayerRequest>> reject(int id, {String? reason}) => _guard(() async {
@@ -41,6 +43,15 @@ class PrayerRequestRepositoryRemote({required final PrayerRequestApi _api}) impl
 
   @override
   Future<Result<PrayerRequest>> restore(int id) => _guard(() async => (await _api.restore(id)).toDomain());
+
+  @override
+  Future<Result<Uint8List>> printForVase(Set<int> ids) async {
+    try {
+      return Result.ok(Uint8List.fromList(await _api.printForVase(PrayerRequestIds(ids: ids.toList()))));
+    } on DioException catch (e, st) {
+      return Result.error(e.withJsonBody().toAppException(st));
+    }
+  }
 
   static List<PrayerRequest> _list(List<PrayerRequestApiModel> items) => [for (final item in items) item.toDomain()];
 

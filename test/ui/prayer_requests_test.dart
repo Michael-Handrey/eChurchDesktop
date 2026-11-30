@@ -1,7 +1,11 @@
 import 'package:echurch_desktop/core/church/church_context_notifier.dart';
 import 'package:echurch_desktop/core/exceptions/app_exception.dart';
 import 'package:echurch_desktop/core/result.dart';
+
+import 'dart:typed_data';
+
 import 'package:echurch_desktop/data/repositories/prayer_request/prayer_request_repository.dart';
+import 'package:echurch_desktop/data/services/local/document_files.dart';
 import 'package:echurch_desktop/domain/models/auth/auth_session.dart';
 import 'package:echurch_desktop/domain/models/church/church_summary.dart';
 import 'package:echurch_desktop/domain/models/prayer/prayer_request.dart';
@@ -30,7 +34,7 @@ class _FakePrayerRequestRepository implements PrayerRequestRepository {
   final searches = <({int? churchId, PrayerRequestStatus? status, String? text, bool excluded})>[];
   final created = <PrayerRequestDraft>[];
   final inVase = <Set<int>>[];
-  final allInVase = <int>[];
+  final allInVase = <int?>[];
   final rejected = <({int id, String? reason})>[];
   final excluded = <int>[];
   AppException? error;
@@ -82,7 +86,7 @@ class _FakePrayerRequestRepository implements PrayerRequestRepository {
   }
 
   @override
-  Future<Result<List<PrayerRequest>>> markAllNewInVase(int churchId) async {
+  Future<Result<List<PrayerRequest>>> markAllNewInVase(int? churchId) async {
     allInVase.add(churchId);
     final ids = {
       for (final item in stored)
@@ -108,6 +112,27 @@ class _FakePrayerRequestRepository implements PrayerRequestRepository {
 
   @override
   Future<Result<PrayerRequest>> restore(int id) async => Result.ok(stored.firstWhere((item) => item.id == id));
+
+  final printed = <Set<int>>[];
+  AppException? printError;
+
+  @override
+  Future<Result<Uint8List>> printForVase(Set<int> ids) async {
+    printed.add(ids);
+    if (printError case final error?) return Result.error(error);
+    return Result.ok(Uint8List.fromList([37, 80, 68, 70]));
+  }
+}
+
+/// Grava "de mentira": guarda o que seria gravado.
+class _FakeDocuments implements DocumentFiles {
+  final saved = <({String folder, String name})>[];
+
+  @override
+  Future<Result<String>> saveAndOpen({required String folder, required String name, required Uint8List bytes}) async {
+    saved.add((folder: folder, name: name));
+    return Result.ok('C:/Users/x/Documents/eChurch/$folder/$name');
+  }
 }
 
 const _consulta = AuthSessionUser(login: 'joao', name: 'João', firstAccess: false, churchId: 1, roles: ['ROLE_USER']);
@@ -116,6 +141,7 @@ const _admin = AuthSessionUser(login: 'admin', name: 'Admin', firstAccess: false
 
 void main() {
   late _FakePrayerRequestRepository repository;
+  late _FakeDocuments documents;
 
   /// ViewModel já carregado na igreja do usuário (sede).
   late ChurchContextNotifier churchContext;
@@ -125,7 +151,14 @@ void main() {
     repository = _FakePrayerRequestRepository(canManage: user.canManage);
     final session = sessionSignedInAs(user);
     churchContext = ChurchContextNotifier(churchRepository: FakeChurchRepository(reachable ?? [churches.first]), sessionNotifier: session);
-    final viewModel = PrayerRequestsViewModel(repository: repository, churchContext: churchContext, session: session)..init();
+    documents = _FakeDocuments();
+    final viewModel = PrayerRequestsViewModel(
+      repository: repository,
+      churchContext: churchContext,
+      session: session,
+      documents: documents,
+      now: () => DateTime(2026, 11, 29, 20, 15, 30),
+    )..init();
     Future<void> settle() async {
       await pumpEventQueue();
       await pumpEventQueue();
@@ -186,7 +219,9 @@ void main() {
 
       await viewModel.markAllInVase.execute();
       expect(repository.allInVase, [1]);
-      expect(viewModel.markAllInVase.result, isA<Ok<int>>());
+      expect((viewModel.markAllInVase.result! as Ok<VaseOutcome>).value.count, 2);
+      expect(repository.printed.single, {1, 2}, reason: 'marcou no vaso: a lista sai junto');
+      expect(documents.saved.single, (folder: 'Pedidos de oração', name: 'pedidos-de-oracao-20261129-201530.pdf'));
 
       viewModel.setText('ana');
       expect(viewModel.canMarkAll, isFalse);
@@ -200,13 +235,26 @@ void main() {
       viewModel.setAllChurches(true);
       await pumpEventQueue();
       expect(repository.searches.last.churchId, isNull);
-      expect(viewModel.canMarkAll, isFalse, reason: '"marcar todos" é por igreja');
+      expect(viewModel.canMarkAll, isTrue, reason: '"enviar todos" também com todas as igrejas');
       expect(viewModel.showChurchColumn, isTrue);
 
       churchContext.select(2);
       await pumpEventQueue();
       expect(viewModel.allChurches, isFalse);
       expect(repository.searches.last.churchId, 2);
+    });
+
+    test('filtro por uma igreja: busca só nela e "enviar todos" vale para ela', () async {
+      final viewModel = await viewModelFor(_secretaria, reachable: churches);
+      expect(viewModel.churchFilter, 1, reason: 'começa na igreja em uso');
+      expect(viewModel.churches.map((church) => church.id), [1, 2, 3]);
+
+      viewModel.setChurchFilter(2);
+      await pumpEventQueue();
+      expect(repository.searches.last.churchId, 2);
+      expect(viewModel.churchName, 'Filial - Londrina');
+      expect(viewModel.canMarkAll, isTrue);
+      expect(viewModel.showChurchColumn, isTrue, reason: 'a coluna Igreja aparece sempre');
     });
 
     test('quem alcança só uma igreja não tem o "Todas as igrejas"', () async {
@@ -223,17 +271,22 @@ void main() {
   });
 
   group('Tela', () {
-    testWidgets('"Todas as igrejas" mostra a coluna Igreja (traço nos sem igreja)', (tester) async {
+    testWidgets('a coluna Igreja aparece sempre; o filtro lista as igrejas e "Todas as igrejas"', (tester) async {
       await pumpScreen(tester, _secretaria, reachable: churches);
-      expect(find.text('Igreja'), findsNothing);
+      expect(find.text('Igreja'), findsNWidgets(2), reason: 'título fixo e a cópia de altura zero que mede a coluna');
+      expect(find.text('Sem igreja (Sede)'), findsOneWidget, reason: 'o Visitante (sem igreja) fica com a Sede');
 
-      await tester.tap(find.text('Todas as igrejas'));
+      await tester.tap(find.byKey(const ValueKey('prayer-church-1')));
+      await tester.pumpAndSettle();
+      expect(find.text('Filial - Londrina').last, findsOneWidget);
+      expect(find.text('Filial - Maringá').last, findsOneWidget);
+      await tester.tap(find.text('Todas as igrejas').last);
       await tester.runAsync(pumpEventQueue);
       await tester.pumpAndSettle();
 
-      expect(find.text('Igreja'), findsNWidgets(2), reason: 'título fixo e a cópia de altura zero que mede a coluna');
-      expect(find.text('Sede - Rolândia'), findsOneWidget, reason: 'Ana; o Visitante (sem igreja) fica com traço');
-      expect(find.textContaining('Marcar todos'), findsNothing);
+      expect(repository.searches.last.churchId, isNull);
+      expect(find.text('Igreja'), findsNWidgets(2), reason: 'a lista não muda de forma');
+      expect(find.textContaining('Enviar todos ao Vaso de Oração'), findsOneWidget, reason: 'também com todas as igrejas');
     });
 
     testWidgets('ao rolar a lista, os títulos das colunas ficam no lugar', (tester) async {
@@ -258,7 +311,7 @@ void main() {
       await pumpScreen(tester, _secretaria, reachable: churches);
       tester.view.physicalSize = const Size(1000, 900);
       await tester.pumpAndSettle();
-      expect(tester.getTopLeft(find.text('Todas as igrejas')).dy, greaterThan(tester.getTopLeft(find.text('Novos')).dy + 20));
+      expect(tester.getTopLeft(find.byKey(const ValueKey('prayer-church-1'))).dy, greaterThan(tester.getTopLeft(find.text('Novos')).dy + 20));
       expect(find.text('Ana Souza'), findsOneWidget);
     });
 
@@ -270,14 +323,14 @@ void main() {
       expect(find.widgetWithText(OutlinedButton, 'Rejeitar'), findsNWidgets(2));
       expect(find.text('Sem igreja'), findsNothing, reason: 'só nos detalhes; a coluna "Registrado por" já mostra a origem');
       expect(find.text('Comunidade (app)'), findsOneWidget);
-      expect(find.widgetWithText(OutlinedButton, 'Marcar todos no vaso (2)'), findsOneWidget);
+      expect(find.widgetWithText(OutlinedButton, 'Enviar todos ao Vaso de Oração (2)'), findsOneWidget);
     });
 
     testWidgets('sem nada para selecionar, a coluna de seleção some', (tester) async {
       final viewModel = await pumpScreen(tester, _secretaria);
-      viewModel.setTab(PrayerRequestTab.inVase);
+      viewModel.setTab(PrayerRequestTab.rejected);
       await tester.pumpAndSettle();
-      expect(find.text('Pedro Lima'), findsOneWidget);
+      expect(find.text('Ofensa'), findsOneWidget);
       expect(find.byType(Checkbox), findsNothing);
     });
 
@@ -312,23 +365,54 @@ void main() {
       await pumpScreen(tester, _secretaria);
       await tester.tap(find.byType(Checkbox).at(1)); // Ana
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(FilledButton, 'Marcar 1 no vaso'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Enviar 1 ao Vaso de Oração'));
       await tester.pumpAndSettle();
 
       expect(repository.inVase.single, {1});
-      expect(find.text('1 pedido no vaso.'), findsOneWidget);
+      expect(repository.printed.single, {1});
+      expect(find.text('1 pedido enviado ao Vaso de Oração. A lista está aberta para imprimir.'), findsOneWidget);
     });
 
     testWidgets('marcar todos no vaso pede confirmação', (tester) async {
       await pumpScreen(tester, _secretaria);
-      await tester.tap(find.widgetWithText(OutlinedButton, 'Marcar todos no vaso (2)'));
+      await tester.tap(find.widgetWithText(OutlinedButton, 'Enviar todos ao Vaso de Oração (2)'));
       await tester.pumpAndSettle();
-      expect(find.text('Marcar todos no vaso?'), findsOneWidget);
+      expect(find.text('Enviar todos ao Vaso de Oração?'), findsOneWidget);
 
-      await tester.tap(find.widgetWithText(FilledButton, 'Marcar todos'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Enviar todos'));
       await tester.pumpAndSettle();
       expect(repository.allInVase, [1]);
-      expect(find.text('2 pedidos no vaso.'), findsOneWidget);
+      expect(find.text('2 pedidos enviados ao Vaso de Oração. A lista está aberta para imprimir.'), findsOneWidget);
+    });
+
+    testWidgets('se a lista falhar, os pedidos continuam no vaso e o aviso diz como reimprimir', (tester) async {
+      await pumpScreen(tester, _secretaria);
+      repository.printError = const ServerException();
+      await tester.tap(find.byType(Checkbox).at(1)); // Ana
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'Enviar 1 ao Vaso de Oração'));
+      await tester.pumpAndSettle();
+
+      expect(repository.inVase.single, {1});
+      expect(find.textContaining('1 pedido enviado ao Vaso de Oração, mas a lista não foi gerada'), findsOneWidget);
+      expect(find.textContaining('use a aba "Vaso de Oração"'), findsOneWidget);
+    });
+
+    testWidgets('aba "No vaso": escolher e reimprimir a lista', (tester) async {
+      final viewModel = await pumpScreen(tester, _secretaria);
+      viewModel.setTab(PrayerRequestTab.inVase);
+      await tester.runAsync(pumpEventQueue);
+      await tester.pumpAndSettle();
+      expect(find.text('Pedro Lima'), findsOneWidget);
+
+      await tester.tap(find.byType(Checkbox).at(1)); // Pedro (no vaso)
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'Imprimir a lista de novo (1)'));
+      await tester.pumpAndSettle();
+
+      expect(repository.printed.single, {3});
+      expect(repository.inVase, isEmpty, reason: 'reimprimir não marca nada');
+      expect(find.textContaining('Lista do Vaso de Oração aberta para imprimir'), findsOneWidget);
     });
 
     testWidgets('rejeitar com motivo', (tester) async {
