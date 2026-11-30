@@ -76,7 +76,8 @@ class _DeactivateMemberDialogState extends State<DeactivateMemberDialog> {
           children: [
             Text(widget.member.name, style: const TextStyle(fontWeight: FontWeight.w600)),
             const Text(
-              'O membro sai da lista de ativos, mas o cadastro continua guardado e pode ser reativado depois.',
+              'O membro sai da lista de ativos, mas o cadastro continua guardado e pode ser reativado depois. '
+              'Se ele tiver usuário no sistema, o usuário também é desativado (reativar o membro não reativa o usuário).',
               style: TextStyle(color: AppColors.textSecondary, fontSize: 13, height: 1.4),
             ),
             DropdownButtonFormField<DeactivationReason>(

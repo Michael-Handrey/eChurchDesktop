@@ -92,7 +92,7 @@ As telas de **Membros** e **Pedidos de Oração** já seguem a igreja escolhida.
 - **Feito:** botão **"Novo usuário"** na tela Usuários (só **Administrador**; a API confere, `POST /api/v1/users`, FEAT-23 no TASKS): login, nome, igreja (a sede vem sugerida), membro ligado (opcional; escolher o membro preenche o nome) e pelo menos um grupo. A senha provisória é gerada ou definida (pela `PasswordPolicy`), aparece uma única vez para copiar, e o usuário troca no primeiro acesso, como na redefinição. O usuário nasce ativo.
 - **Decidido:** o login não se repete, sem diferenciar maiúsculas (o login já era procurado assim); de 3 a 50 caracteres, só letras sem acento, números, ponto, hífen ou sublinhado. O login fica como foi digitado.
 - **Editar login e nome (feito em 2026-11-29):** o botão "Acesso" virou **"Editar"** (login, nome, igreja, membro e grupos, num diálogo só). Trocar o login encerra as sessões abertas do usuário: ele entra de novo com o login novo e a mesma senha (o diálogo avisa). O login novo segue as regras do cadastro; o Administrador não troca o próprio login (o campo fica bloqueado), só o nome. Os registros antigos do log de auditoria continuam com o login antigo.
-- **Para depois:** o que acontece com o usuário quando o membro ligado é desativado (hoje nada muda sozinho).
+- **Membro desativado → usuário desativado (decidido e feito em 2026-11-29):** ao desativar um membro, os usuários ativos ligados a ele também são desativados e as sessões deles encerradas (o diálogo de desativar avisa). Exceção: quem está desativando não perde o próprio acesso (fica no log). Reativar o membro **não** reativa o usuário: o Administrador decide em Usuários.
 
 ### Grupos futuros
 
