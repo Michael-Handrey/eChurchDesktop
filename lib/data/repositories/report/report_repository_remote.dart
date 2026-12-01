@@ -16,6 +16,9 @@ class ReportRepositoryRemote({required final ReportApi _api}) implements ReportR
     () => _api.children(ChildrenReportRequest(churchId: churchId, minAge: minAge, maxAge: maxAge, referenceDate: referenceDate == null ? null : isoDate(referenceDate))),
   );
 
+  @override
+  Future<Result<Uint8List>> birthdays({int? churchId, required int month, required int year}) => _pdf(() => _api.birthdays(BirthdaysReportRequest(churchId: churchId, month: month, year: year)));
+
   /// `yyyy-MM-dd` (LocalDate da API).
   static String isoDate(DateTime date) => '${date.year.toString().padLeft(4, '0')}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
 

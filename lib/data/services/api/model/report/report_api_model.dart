@@ -25,3 +25,15 @@ class const ChildrenReportRequest({final int? churchId, final int? minAge, final
   @override
   List<Object?> get props => [churchId, minAge, maxAge, referenceDate];
 }
+
+/// Corpo de `POST /api/v1/reports/birthdays` (BirthdaysReportDTO). [churchId] nulo = todas; [month] de 1 a 12; [year] = o
+/// ano da idade que completam.
+@JsonSerializable()
+class const BirthdaysReportRequest({final int? churchId, required final int month, required final int year}) extends Equatable {
+  factory BirthdaysReportRequest.fromJson(Map<String, dynamic> json) => _$BirthdaysReportRequestFromJson(json);
+
+  Map<String, dynamic> toJson() => _$BirthdaysReportRequestToJson(this);
+
+  @override
+  List<Object?> get props => [churchId, month, year];
+}

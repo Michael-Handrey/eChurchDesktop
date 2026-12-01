@@ -37,3 +37,19 @@ Map<String, dynamic> _$ChildrenReportRequestToJson(
   'maxAge': instance.maxAge,
   'referenceDate': instance.referenceDate,
 };
+
+BirthdaysReportRequest _$BirthdaysReportRequestFromJson(
+  Map<String, dynamic> json,
+) => BirthdaysReportRequest(
+  churchId: (json['churchId'] as num?)?.toInt(),
+  month: (json['month'] as num).toInt(),
+  year: (json['year'] as num).toInt(),
+);
+
+Map<String, dynamic> _$BirthdaysReportRequestToJson(
+  BirthdaysReportRequest instance,
+) => <String, dynamic>{
+  'churchId': instance.churchId,
+  'month': instance.month,
+  'year': instance.year,
+};

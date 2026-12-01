@@ -150,8 +150,9 @@ O sino da barra superior (com o número) abre a tela **Notificações**: cada av
 
 - **Ministérios** (FEAT-28 no TASKS): filtros igreja (começa na igreja em uso; ou todas) e ministério (ou todos os ativos). A4 retrato, um ministério por página: no topo, líder e vice-líder; por pessoa, nº, nome e cargo/função (cargo eclesiástico, Líder, Vice-líder); total no fim. Só membros: as crianças do cadastro próprio ficam para um relatório delas (com a idade numa data, ex.: Dia das Crianças).
 - **Crianças e Adolescentes** (FEAT-29 no TASKS, 2026-11-30): os menores de **todos os cadastros** (Crianças e Adolescentes e membros com menos de 18; os adolescentes que já viraram membro também contam). Filtros: igreja, **idade de/até** (padrão 0 a 17) e **idade calculada em** (abre o calendário). Decidido em 2026-11-30: **sem ministérios** (sem filtro, sem separar por ministério) e sem os atalhos Hoje/Dia das Crianças. A4 deitado, uma lista por igreja (uma por página), em ordem de nome: nº, nome, idade na data, nascimento, origem (Criança/Membro), responsáveis e telefone; no fim, o total e a contagem por idade (para os kits).
+- **Aniversariantes do mês** (FEAT-30 no TASKS, 2026-11-30): membros e crianças/adolescentes do cadastro; filtros igreja e mês (os 12 a partir do atual; em dezembro, janeiro já é do ano seguinte). A4 deitado, em ordem de dia e nome: dia, nome, idade que completa, nascimento, origem, cargo, igreja e telefone (da criança, o de um responsável); total no fim.
 - **Calendário** do app (2026-11-30): diálogo próprio (`AppDatePickerDialog`), em português, fundo branco como os outros diálogos, título inteiro, data por extenso e Cancelar/Confirmar (vale também para Membros e Pedido de Oração).
-- **Próximos candidatos:** aniversariantes do mês, membros por igreja/cargo, lista de presença.
+- **Próximos candidatos:** membros por igreja/cargo, lista de presença.
 
 ### Credenciais (carteirinhas) de membro (feito em 2026-11-29)
 

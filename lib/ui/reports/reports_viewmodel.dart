@@ -46,6 +46,9 @@ class ReportsViewModel({
   int _minAge = 0;
   int? _maxAge;
 
+  /// Aniversariantes: o mês (dia 1), começando no mês atual.
+  late DateTime _birthdayMonth = DateTime(_now().year, _now().month);
+
   @override
   void init() => loadMinistries.execute();
 
@@ -159,6 +162,23 @@ class ReportsViewModel({
     }
   }
 
+  // ---- Aniversariantes do mês ----
+
+  DateTime get birthdayMonth => _birthdayMonth;
+
+  /// Os 12 meses da escolha, a partir do atual (em dezembro, janeiro já é do ano seguinte).
+  List<DateTime> get birthdayMonths {
+    final now = _now();
+    return [for (var i = 0; i < 12; i++) DateTime(now.year, now.month + i)];
+  }
+
+  void setBirthdayMonth(DateTime month) {
+    final first = DateTime(month.year, month.month);
+    if (first == _birthdayMonth) return;
+    _birthdayMonth = first;
+    notifyListeners();
+  }
+
   // ---- Gerar ----
 
   Future<Result<String>> _generate() async {
@@ -171,6 +191,7 @@ class ReportsViewModel({
         maxAge: maxAge,
         referenceDate: _referenceDate,
       ),
+      ReportCatalog.birthdays => await _reports.birthdays(churchId: _churchId, month: _birthdayMonth.month, year: _birthdayMonth.year),
       _ => throw StateError('Relatório sem geração: ${report.id}'),
     };
     switch (pdf) {

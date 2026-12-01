@@ -190,6 +190,7 @@ class const _ReportPanel({required final ReportsViewModel viewModel}) extends St
                 switch (report.id) {
                   ReportCatalog.ministries => _MinistriesFilters(viewModel: viewModel),
                   ReportCatalog.children => _ChildrenFilters(viewModel: viewModel),
+                  ReportCatalog.birthdays => _BirthdayFilters(viewModel: viewModel),
                   _ => const SizedBox.shrink(),
                 },
                 Align(
@@ -368,6 +369,48 @@ class const _AgeRangeField({required final ReportsViewModel viewModel}) extends 
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Aniversariantes do mês: igreja e mês.
+class const _BirthdayFilters({required final ReportsViewModel viewModel}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: .stretch,
+    spacing: 16,
+    children: [
+      if (viewModel.canFilterChurch) _ChurchFilter(viewModel: viewModel),
+      _MonthField(viewModel: viewModel),
+    ],
+  );
+}
+
+/// O mês dos aniversariantes: os 12 a partir do atual ("Dezembro de 2026", "Janeiro de 2027"...).
+class const _MonthField({required final ReportsViewModel viewModel}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final localizations = MaterialLocalizations.of(context);
+    String label(DateTime month) {
+      final text = localizations.formatMonthYear(month);
+      return text.isEmpty ? text : text[0].toUpperCase() + text.substring(1);
+    }
+
+    return Align(
+      alignment: .centerLeft,
+      child: SizedBox(
+        width: 392,
+        child: DropdownButtonFormField<DateTime>(
+          key: ValueKey('reports-birthday-month-${viewModel.birthdayMonth}'),
+          initialValue: viewModel.birthdayMonth,
+          isExpanded: true,
+          decoration: _decoration('Mês', Icons.cake_outlined),
+          items: [
+            for (final month in viewModel.birthdayMonths) DropdownMenuItem(value: month, child: Text(label(month))),
+          ],
+          onChanged: viewModel.generate.running ? null : (month) => viewModel.setBirthdayMonth(month ?? viewModel.birthdayMonth),
+        ),
+      ),
     );
   }
 }

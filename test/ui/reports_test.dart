@@ -35,6 +35,14 @@ class _FakeReports implements ReportRepository {
   AppException? error;
 
   final childCalls = <({int? churchId, int minAge, int maxAge, DateTime? referenceDate})>[];
+  final birthdayCalls = <({int? churchId, int month, int year})>[];
+
+  @override
+  Future<Result<Uint8List>> birthdays({int? churchId, required int month, required int year}) async {
+    birthdayCalls.add((churchId: churchId, month: month, year: year));
+    if (error case final error?) return Result.error(error);
+    return Result.ok(Uint8List.fromList([37, 80, 68, 70]));
+  }
 
   @override
   Future<Result<Uint8List>> ministries({int? churchId, int? ministryId}) async {
@@ -88,9 +96,9 @@ void main() {
 
     test('busca na lista sem acento e sem maiúsculas; sem resultado, nenhum grupo', () async {
       final vm = await viewModel();
-      vm.setSearch('CRIANCAS');
+      vm.setSearch('ADOLESCENTES');
       expect(vm.groups.keys, ['Crianças e Adolescentes']);
-      vm.setSearch('aniversário');
+      vm.setSearch('presença');
       expect(vm.groups, isEmpty);
     });
 
@@ -131,6 +139,21 @@ void main() {
       expect(documents.saved.single.name, 'criancas-20261130-091507.pdf');
     });
 
+    test('aniversariantes: os 12 meses a partir do atual; gera com mês e ano', () async {
+      final vm = await viewModel();
+      vm.select(ReportCatalog.birthdays);
+      expect(vm.birthdayMonth, DateTime(2026, 11));
+      expect(vm.birthdayMonths.first, DateTime(2026, 11));
+      expect(vm.birthdayMonths[2], DateTime(2027, 1), reason: 'janeiro já é do ano seguinte');
+      expect(vm.birthdayMonths, hasLength(12));
+
+      vm.setBirthdayMonth(DateTime(2027, 1, 20));
+      await vm.generate.execute();
+
+      expect(reports.birthdayCalls.single, (churchId: vm.churchId, month: 1, year: 2027));
+      expect(documents.saved.single.name, 'aniversariantes-20261130-091507.pdf');
+    });
+
     test('faixa de idade: a inicial nunca passa da final (e vice-versa)', () async {
       final vm = await viewModel();
       vm.setMaxAge(5);
@@ -158,6 +181,9 @@ void main() {
       await tester.runAsync(() async => vm = await viewModel());
       await tester.pumpWidget(
         MaterialApp(
+          locale: const Locale('pt', 'BR'),
+          supportedLocales: const [Locale('pt', 'BR')],
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
           home: Scaffold(body: ReportsScreen(viewModel: vm)),
         ),
       );
@@ -194,6 +220,11 @@ void main() {
       expect(reports.childCalls.single.referenceDate, DateTime(2026, 11, 12));
       ScaffoldMessenger.of(tester.element(find.byType(ReportsScreen))).clearSnackBars();
       await tester.pumpAndSettle();
+
+      await tester.tap(find.widgetWithText(ListTile, 'Aniversariantes do mês'));
+      await tester.pumpAndSettle();
+      expect(find.text('Mês'), findsOneWidget);
+      expect(find.text('Novembro de 2026'), findsOneWidget);
 
       await tester.tap(find.widgetWithText(ListTile, 'Ministérios'));
       await tester.pumpAndSettle();

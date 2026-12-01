@@ -18,4 +18,9 @@ abstract class ReportApi {
   @POST('/v1/reports/children')
   @DioResponseType(ResponseType.bytes)
   Future<List<int>> children(@Body() ChildrenReportRequest request);
+
+  /// Aniversariantes do mês: o PDF (bytes). Erro 400 (ninguém no mês): JSON com a mensagem, também em bytes.
+  @POST('/v1/reports/birthdays')
+  @DioResponseType(ResponseType.bytes)
+  Future<List<int>> birthdays(@Body() BirthdaysReportRequest request);
 }

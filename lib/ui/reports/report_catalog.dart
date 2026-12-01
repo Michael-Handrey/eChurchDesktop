@@ -32,6 +32,7 @@ class const ReportDefinition({
 abstract final class ReportCatalog {
   static const ministries = 'ministerios';
   static const children = 'criancas';
+  static const birthdays = 'aniversariantes';
 
   static const all = [
     ReportDefinition(
@@ -49,6 +50,15 @@ abstract final class ReportCatalog {
           'Os menores numa faixa de idade (cadastro de Crianças e Adolescentes e membros), uma lista por igreja, com a idade '
           'numa data (ex.: Dia das Crianças), nascimento, origem, responsáveis e telefone. No fim, o total e a contagem por idade.',
       icon: Icons.child_care_outlined,
+    ),
+    ReportDefinition(
+      id: birthdays,
+      group: 'Membros',
+      title: 'Aniversariantes do mês',
+      description:
+          'Membros e crianças que fazem aniversário no mês, em ordem de dia, com a idade que completam, nascimento, origem, '
+          'cargo, igreja e telefone.',
+      icon: Icons.cake_outlined,
     ),
   ];
 }
