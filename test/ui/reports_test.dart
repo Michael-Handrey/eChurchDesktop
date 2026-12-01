@@ -24,6 +24,7 @@ class _FakeMinistries extends Fake implements MinistryRepository {
     searches.add(churchId);
     return const Result.ok([
       Ministry(id: 2, type: 'Ministério de Louvor', name: 'Adoração', churchId: 1, churchName: 'Sede - Rolândia'),
+      Ministry(id: 5, type: 'Ministério Infantil', name: 'Soldadinhos de Cristo', churchId: 1, minAge: 3, maxAge: 10),
       Ministry(id: 6, type: 'Ministério X', name: 'Parado', churchId: 1, active: false),
     ]);
   }
@@ -33,9 +34,18 @@ class _FakeReports implements ReportRepository {
   final calls = <({int? churchId, int? ministryId})>[];
   AppException? error;
 
+  final childCalls = <({int? churchId, int minAge, int maxAge, DateTime? referenceDate})>[];
+
   @override
   Future<Result<Uint8List>> ministries({int? churchId, int? ministryId}) async {
     calls.add((churchId: churchId, ministryId: ministryId));
+    if (error case final error?) return Result.error(error);
+    return Result.ok(Uint8List.fromList([37, 80, 68, 70]));
+  }
+
+  @override
+  Future<Result<Uint8List>> children({int? churchId, required int minAge, required int maxAge, DateTime? referenceDate}) async {
+    childCalls.add((churchId: churchId, minAge: minAge, maxAge: maxAge, referenceDate: referenceDate));
     if (error case final error?) return Result.error(error);
     return Result.ok(Uint8List.fromList([37, 80, 68, 70]));
   }
@@ -73,13 +83,13 @@ void main() {
       expect(vm.selected.id, ReportCatalog.ministries);
       expect(vm.churchId, isNotNull);
       expect(ministries.searches.single, vm.churchId);
-      expect(vm.ministries.map((ministry) => ministry.id), [2], reason: 'o desativado fica fora');
+      expect(vm.ministries.map((ministry) => ministry.id), [2, 5], reason: 'o desativado fica fora');
     });
 
     test('busca na lista sem acento e sem maiúsculas; sem resultado, nenhum grupo', () async {
       final vm = await viewModel();
-      vm.setSearch('MINISTERIO');
-      expect(vm.groups.keys, ['Ministérios']);
+      vm.setSearch('CRIANCAS');
+      expect(vm.groups.keys, ['Crianças e Adolescentes']);
       vm.setSearch('aniversário');
       expect(vm.groups, isEmpty);
     });
@@ -103,6 +113,31 @@ void main() {
       expect(reports.calls.single, (churchId: vm.churchId, ministryId: 2));
       expect(documents.saved.single, (folder: 'Relatórios', name: 'ministerios-20261130-091507.pdf'));
       expect((vm.generate.result! as Ok<String>).value, endsWith('.pdf'));
+    });
+
+    test('crianças: igreja, faixa 0–17 e a data da idade (sem ministério)', () async {
+      final vm = await viewModel();
+      vm.select(ReportCatalog.children);
+      expect((vm.minAge, vm.maxAge), (0, 17), reason: 'sem regras carregadas: idade adulta 18');
+      expect(vm.referenceDate, DateTime(2026, 11, 30));
+      expect(vm.referenceIsToday, isTrue);
+
+      vm.setReferenceDate(DateTime(2027, 10, 12, 18));
+      vm.setMinAge(3);
+      vm.setMaxAge(10);
+      await vm.generate.execute();
+
+      expect(reports.childCalls.single, (churchId: vm.churchId, minAge: 3, maxAge: 10, referenceDate: DateTime(2027, 10, 12)));
+      expect(documents.saved.single.name, 'criancas-20261130-091507.pdf');
+    });
+
+    test('faixa de idade: a inicial nunca passa da final (e vice-versa)', () async {
+      final vm = await viewModel();
+      vm.setMaxAge(5);
+      vm.setMinAge(12);
+      expect((vm.minAge, vm.maxAge), (12, 12));
+      vm.setMaxAge(4);
+      expect((vm.minAge, vm.maxAge), (4, 4));
     });
 
     test('erro da API (ninguém para listar) não grava nada', () async {
@@ -136,6 +171,32 @@ void main() {
       await tester.enterText(find.byKey(const ValueKey('reports-search')), 'presença');
       await tester.pump();
       expect(find.text('Nenhum relatório encontrado.'), findsOneWidget);
+      await tester.enterText(find.byKey(const ValueKey('reports-search')), '');
+      await tester.pump();
+
+      await tester.tap(find.widgetWithText(ListTile, 'Crianças e Adolescentes'));
+      await tester.pumpAndSettle();
+      expect(find.text('Ministério'), findsNothing, reason: 'sem filtro de ministério');
+      expect(find.text('Separar por ministério'), findsNothing);
+      expect(find.text('Hoje'), findsNothing, reason: 'sem os atalhos de data');
+      expect(find.text('30/11/2026 (hoje)'), findsOneWidget);
+
+      await tester.tap(find.byKey(const ValueKey('reports-reference-date')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.descendant(of: find.byType(CalendarDatePicker), matching: find.text('12')));
+      await tester.pump();
+      await tester.tap(find.text('Confirmar'));
+      await tester.pumpAndSettle();
+      expect(find.text('12/11/2026'), findsOneWidget);
+
+      await tester.tap(find.widgetWithText(FilledButton, 'Gerar PDF'));
+      await tester.pumpAndSettle();
+      expect(reports.childCalls.single.referenceDate, DateTime(2026, 11, 12));
+      ScaffoldMessenger.of(tester.element(find.byType(ReportsScreen))).clearSnackBars();
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.widgetWithText(ListTile, 'Ministérios'));
+      await tester.pumpAndSettle();
       expect(find.text('Gerar PDF'), findsOneWidget, reason: 'o relatório aberto continua à direita');
 
       await tester.tap(find.widgetWithText(FilledButton, 'Gerar PDF'));
@@ -145,7 +206,11 @@ void main() {
     });
   });
 
-  testWidgets('calendário em português e maior que o padrão', (tester) async {
+  testWidgets('calendário do app: em português, título inteiro, data por extenso; Confirmar devolve a data', (tester) async {
+    tester.view.physicalSize = const Size(1400, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    DateTime? picked;
     await tester.pumpWidget(
       MaterialApp(
         locale: const Locale('pt', 'BR'),
@@ -153,7 +218,7 @@ void main() {
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         home: Builder(
           builder: (context) => TextButton(
-            onPressed: () => showAppDatePicker(context: context, initialDate: DateTime(2026, 11, 30), firstDate: DateTime(2000), lastDate: DateTime(2100)),
+            onPressed: () async => picked = await showAppDatePicker(context: context, initialDate: DateTime(2026, 11, 30), firstDate: DateTime(2000), lastDate: DateTime(2100), helpText: 'Idade calculada em'),
             child: const Text('abrir'),
           ),
         ),
@@ -162,9 +227,16 @@ void main() {
     await tester.tap(find.text('abrir'));
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('novembro'), findsWidgets);
-    expect(find.text('Cancelar'), findsOneWidget);
-    final scale = tester.widget<Transform>(find.ancestor(of: find.byType(DatePickerDialog), matching: find.byType(Transform)).first);
-    expect(scale.transform.getMaxScaleOnAxis(), closeTo(appDatePickerScale, 0.001));
+    expect(find.text('Idade calculada em'), findsOneWidget);
+    expect(find.text('segunda-feira, 30 de novembro de 2026'), findsOneWidget);
+    expect(find.text('novembro de 2026'), findsOneWidget);
+    expect(tester.getSize(find.byType(CalendarDatePicker)).width, AppDatePickerDialog.width - 24, reason: 'janela de 420, margem de 12 de cada lado');
+
+    await tester.tap(find.text('12'));
+    await tester.pump();
+    expect(find.text('quinta-feira, 12 de novembro de 2026'), findsOneWidget);
+    await tester.tap(find.text('Confirmar'));
+    await tester.pumpAndSettle();
+    expect(picked, DateTime(2026, 11, 12));
   });
 }

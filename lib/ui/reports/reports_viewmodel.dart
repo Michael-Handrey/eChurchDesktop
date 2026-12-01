@@ -2,6 +2,7 @@ import 'package:echurch_desktop/core/church/church_context_notifier.dart';
 import 'package:echurch_desktop/core/command.dart';
 import 'package:echurch_desktop/core/logging/app_logger.dart';
 import 'package:echurch_desktop/core/result.dart';
+import 'package:echurch_desktop/core/system/system_rules_notifier.dart';
 import 'package:echurch_desktop/core/view_model_initializable.dart';
 import 'package:echurch_desktop/data/repositories/ministry/ministry_repository.dart';
 import 'package:echurch_desktop/data/repositories/report/report_repository.dart';
@@ -19,6 +20,9 @@ class ReportsViewModel({
   required final MinistryRepository _ministryRepository,
   required final DocumentFiles _documents,
   required final ChurchContextNotifier _churchContext,
+
+  /// Regras de idade (idade adulta): sem elas (testes), os valores padrão.
+  final SystemRulesNotifier? _systemRules,
   final DateTime Function() _now = DateTime.now,
 }) extends ChangeNotifier implements ViewModelInitializable {
   final _log = AppLogger('ReportsViewModel');
@@ -36,6 +40,11 @@ class ReportsViewModel({
   late int? _churchId = _churchContext.selected?.id;
   int? _ministryId;
   var _ministries = const <Ministry>[];
+
+  /// Crianças e Adolescentes: faixa de idade e a data em que ela é calculada.
+  late DateTime _referenceDate = _today;
+  int _minAge = 0;
+  int? _maxAge;
 
   @override
   void init() => loadMinistries.execute();
@@ -93,6 +102,44 @@ class ReportsViewModel({
     notifyListeners();
   }
 
+  // ---- Crianças e Adolescentes ----
+
+  /// A maior idade do filtro: a idade adulta menos 1 (regras do sistema; hoje 17).
+  int get maxChildAge => (_systemRules?.rules.adultAge ?? 18) - 1;
+
+  /// Faixa de idade na data de referência (padrão: de 0 até [maxChildAge]).
+  int get minAge => _minAge;
+  int get maxAge => _maxAge ?? maxChildAge;
+
+  void setMinAge(int age) {
+    if (age == _minAge) return;
+    _minAge = age;
+    if (maxAge < age) _maxAge = age;
+    notifyListeners();
+  }
+
+  void setMaxAge(int age) {
+    if (age == maxAge) return;
+    _maxAge = age;
+    if (_minAge > age) _minAge = age;
+    notifyListeners();
+  }
+
+  DateTime get _today {
+    final now = _now();
+    return DateTime(now.year, now.month, now.day);
+  }
+
+  DateTime get referenceDate => _referenceDate;
+  bool get referenceIsToday => _referenceDate == _today;
+
+  void setReferenceDate(DateTime date) {
+    final day = DateTime(date.year, date.month, date.day);
+    if (day == _referenceDate) return;
+    _referenceDate = day;
+    notifyListeners();
+  }
+
   Future<Result<void>> _loadMinistries() async {
     try {
       switch (await _ministryRepository.list(churchId: _churchId)) {
@@ -118,6 +165,12 @@ class ReportsViewModel({
     final report = selected;
     final pdf = switch (report.id) {
       ReportCatalog.ministries => await _reports.ministries(churchId: _churchId, ministryId: _ministryId),
+      ReportCatalog.children => await _reports.children(
+        churchId: _churchId,
+        minAge: minAge,
+        maxAge: maxAge,
+        referenceDate: _referenceDate,
+      ),
       _ => throw StateError('Relatório sem geração: ${report.id}'),
     };
     switch (pdf) {

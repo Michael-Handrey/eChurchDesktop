@@ -19,3 +19,21 @@ Map<String, dynamic> _$MinistriesReportRequestToJson(
   'churchId': instance.churchId,
   'ministryId': instance.ministryId,
 };
+
+ChildrenReportRequest _$ChildrenReportRequestFromJson(
+  Map<String, dynamic> json,
+) => ChildrenReportRequest(
+  churchId: (json['churchId'] as num?)?.toInt(),
+  minAge: (json['minAge'] as num?)?.toInt(),
+  maxAge: (json['maxAge'] as num?)?.toInt(),
+  referenceDate: json['referenceDate'] as String?,
+);
+
+Map<String, dynamic> _$ChildrenReportRequestToJson(
+  ChildrenReportRequest instance,
+) => <String, dynamic>{
+  'churchId': instance.churchId,
+  'minAge': instance.minAge,
+  'maxAge': instance.maxAge,
+  'referenceDate': instance.referenceDate,
+};

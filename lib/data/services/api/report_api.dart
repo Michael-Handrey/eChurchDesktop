@@ -13,4 +13,9 @@ abstract class ReportApi {
   @POST('/v1/reports/ministries')
   @DioResponseType(ResponseType.bytes)
   Future<List<int>> ministries(@Body() MinistriesReportRequest request);
+
+  /// Crianças e Adolescentes: o PDF (bytes). Erro 400 (ninguém para listar): JSON com a mensagem, também em bytes.
+  @POST('/v1/reports/children')
+  @DioResponseType(ResponseType.bytes)
+  Future<List<int>> children(@Body() ChildrenReportRequest request);
 }

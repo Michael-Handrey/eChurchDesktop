@@ -31,6 +31,7 @@ class const ReportDefinition({
 /// `reports_screen.dart` e o que ele gera no `ReportsViewModel`.
 abstract final class ReportCatalog {
   static const ministries = 'ministerios';
+  static const children = 'criancas';
 
   static const all = [
     ReportDefinition(
@@ -39,6 +40,15 @@ abstract final class ReportCatalog {
       title: 'Ministérios',
       description: 'Os membros de cada ministério, com o cargo/função. Líder e vice-líder no topo; um ministério por página.',
       icon: Icons.diversity_3_outlined,
+    ),
+    ReportDefinition(
+      id: children,
+      group: 'Crianças e Adolescentes',
+      title: 'Crianças e Adolescentes',
+      description:
+          'Os menores numa faixa de idade (cadastro de Crianças e Adolescentes e membros), uma lista por igreja, com a idade '
+          'numa data (ex.: Dia das Crianças), nascimento, origem, responsáveis e telefone. No fim, o total e a contagem por idade.',
+      icon: Icons.child_care_outlined,
     ),
   ];
 }

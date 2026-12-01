@@ -1,5 +1,6 @@
 import 'package:echurch_desktop/core/result.dart';
 import 'package:echurch_desktop/core/view_model_initializable.dart';
+import 'package:echurch_desktop/ui/core/share/app_date_picker.dart';
 import 'package:echurch_desktop/ui/core/share/error_messages.dart';
 import 'package:echurch_desktop/ui/core/theme/theme.dart';
 import 'package:echurch_desktop/ui/reports/report_catalog.dart';
@@ -10,7 +11,13 @@ import 'package:provider/provider.dart';
 class const ReportsBindings({super.key, required final WidgetBuilder screenBuilder}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ChangeNotifierProvider(
-    create: (context) => ReportsViewModel(reports: context.read(), ministryRepository: context.read(), documents: context.read(), churchContext: context.read()).initialized(),
+    create: (context) => ReportsViewModel(
+      reports: context.read(),
+      ministryRepository: context.read(),
+      documents: context.read(),
+      churchContext: context.read(),
+      systemRules: context.read(),
+    ).initialized(),
     builder: (context, child) => screenBuilder(context),
   );
 }
@@ -59,12 +66,6 @@ class const ReportsScreen({super.key, required final ReportsViewModel viewModel}
     );
   }
 }
-
-BoxDecoration get _cardDecoration => BoxDecoration(
-  color: AppColors.surface,
-  borderRadius: BorderRadius.circular(12),
-  border: Border.all(color: AppColors.border),
-);
 
 OutlineInputBorder get _border => OutlineInputBorder(
   borderRadius: BorderRadius.circular(8),
@@ -167,10 +168,15 @@ class const _ReportPanel({required final ReportsViewModel viewModel}) extends St
   Widget build(BuildContext context) {
     final report = viewModel.selected;
     final running = viewModel.generate.running;
-    return Container(
-      decoration: _cardDecoration,
-      padding: const .all(24),
+    // Material (não Container colorido): os itens com ListTile (ex.: Separar por ministério) pintam nele.
+    return Material(
+      color: AppColors.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: const BorderSide(color: AppColors.border),
+      ),
       child: SingleChildScrollView(
+        padding: const .all(24),
         child: Align(
           alignment: .topLeft,
           child: ConstrainedBox(
@@ -179,34 +185,12 @@ class const _ReportPanel({required final ReportsViewModel viewModel}) extends St
               crossAxisAlignment: .stretch,
               spacing: 16,
               children: [
-                Row(
-                  crossAxisAlignment: .start,
-                  spacing: 12,
-                  children: [
-                    Container(
-                      padding: const .all(10),
-                      decoration: BoxDecoration(color: AppColors.surfaceSubtle, borderRadius: BorderRadius.circular(10)),
-                      child: Icon(report.icon, color: AppColors.primary),
-                    ),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: .start,
-                        spacing: 4,
-                        children: [
-                          Text(
-                            report.title,
-                            style: const TextStyle(color: AppColors.textPrimary, fontSize: 18, fontWeight: FontWeight.w700),
-                          ),
-                          Text(report.description, style: const TextStyle(color: AppColors.textSecondary, fontSize: 13)),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
+                _ReportHeader(report: report),
                 const Divider(height: 8, color: AppColors.border),
-                ...switch (report.id) {
-                  ReportCatalog.ministries => _ministriesFilters(running),
-                  _ => const <Widget>[],
+                switch (report.id) {
+                  ReportCatalog.ministries => _MinistriesFilters(viewModel: viewModel),
+                  ReportCatalog.children => _ChildrenFilters(viewModel: viewModel),
+                  _ => const SizedBox.shrink(),
                 },
                 Align(
                   alignment: .centerRight,
@@ -223,35 +207,50 @@ class const _ReportPanel({required final ReportsViewModel viewModel}) extends St
       ),
     );
   }
+}
 
-  /// Ministérios: igreja (com mais de uma) e ministério.
-  List<Widget> _ministriesFilters(bool running) {
-    final ministriesError = switch (viewModel.loadMinistries.result) {
-      Error(:final error) => ErrorMessages.of(error),
-      _ => null,
-    };
-    return [
-      if (viewModel.canFilterChurch)
-        DropdownButtonFormField<int?>(
-          key: ValueKey('reports-church-${viewModel.churchId ?? 'todas'}'),
-          initialValue: viewModel.churchId,
-          isExpanded: true,
-          decoration: _decoration('Igreja', Icons.church_outlined),
-          items: [
-            const DropdownMenuItem<int?>(value: null, child: Text('Todas as igrejas')),
-            for (final church in viewModel.churches)
-              DropdownMenuItem<int?>(
-                value: church.id,
-                child: Text(church.name, overflow: .ellipsis),
-              ),
+/// Ícone, título e descrição do relatório escolhido.
+class const _ReportHeader({required final ReportDefinition report}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => Row(
+    crossAxisAlignment: .start,
+    spacing: 12,
+    children: [
+      Container(
+        padding: const .all(10),
+        decoration: BoxDecoration(color: AppColors.surfaceSubtle, borderRadius: BorderRadius.circular(10)),
+        child: Icon(report.icon, color: AppColors.primary),
+      ),
+      Expanded(
+        child: Column(
+          crossAxisAlignment: .start,
+          spacing: 4,
+          children: [
+            Text(
+              report.title,
+              style: const TextStyle(color: AppColors.textPrimary, fontSize: 18, fontWeight: FontWeight.w700),
+            ),
+            Text(report.description, style: const TextStyle(color: AppColors.textSecondary, fontSize: 13)),
           ],
-          onChanged: running ? null : viewModel.setChurch,
         ),
+      ),
+    ],
+  );
+}
+
+/// Ministérios: igreja (com mais de uma) e ministério.
+class const _MinistriesFilters({required final ReportsViewModel viewModel}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: .stretch,
+    spacing: 16,
+    children: [
+      if (viewModel.canFilterChurch) _ChurchFilter(viewModel: viewModel),
       DropdownButtonFormField<int?>(
         key: ValueKey('reports-ministry-${viewModel.churchId ?? 'todas'}-${viewModel.ministryId ?? 'todos'}-${viewModel.ministries.length}'),
         initialValue: viewModel.ministryId,
         isExpanded: true,
-        decoration: _decoration('Ministério', Icons.diversity_3_outlined).copyWith(errorText: ministriesError, errorMaxLines: 2),
+        decoration: _decoration('Ministério', Icons.diversity_3_outlined).copyWith(errorText: _ministriesError(viewModel), errorMaxLines: 2),
         items: [
           const DropdownMenuItem<int?>(value: null, child: Text('Todos os ministérios')),
           for (final ministry in viewModel.ministries)
@@ -266,8 +265,115 @@ class const _ReportPanel({required final ReportsViewModel viewModel}) extends St
               ),
             ),
         ],
-        onChanged: running || viewModel.loadMinistries.running ? null : viewModel.setMinistry,
+        onChanged: viewModel.generate.running || viewModel.loadMinistries.running ? null : viewModel.setMinistry,
       ),
-    ];
+    ],
+  );
+}
+
+/// Crianças e Adolescentes: igreja, faixa de idade e a data em que a idade é calculada.
+class const _ChildrenFilters({required final ReportsViewModel viewModel}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: .stretch,
+    spacing: 16,
+    children: [
+      if (viewModel.canFilterChurch) _ChurchFilter(viewModel: viewModel),
+      _AgeRangeField(viewModel: viewModel),
+      _ReferenceDateField(viewModel: viewModel),
+    ],
+  );
+}
+
+/// Igreja (só com mais de uma no alcance); trocar recarrega os ministérios.
+class const _ChurchFilter({required final ReportsViewModel viewModel}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => DropdownButtonFormField<int?>(
+    key: ValueKey('reports-church-${viewModel.churchId ?? 'todas'}'),
+    initialValue: viewModel.churchId,
+    isExpanded: true,
+    decoration: _decoration('Igreja', Icons.church_outlined),
+    items: [
+      const DropdownMenuItem<int?>(value: null, child: Text('Todas as igrejas')),
+      for (final church in viewModel.churches)
+        DropdownMenuItem<int?>(
+          value: church.id,
+          child: Text(church.name, overflow: .ellipsis),
+        ),
+    ],
+    onChanged: viewModel.generate.running ? null : viewModel.setChurch,
+  );
+}
+
+/// "Idade calculada em": o campo abre o calendário do app.
+class const _ReferenceDateField({required final ReportsViewModel viewModel}) extends StatelessWidget {
+  static String _date(DateTime date) => '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}';
+
+  Future<void> _pick(BuildContext context) async {
+    final picked = await showAppDatePicker(context: context, initialDate: viewModel.referenceDate, firstDate: DateTime(2000), lastDate: DateTime(2100), helpText: 'Idade calculada em');
+    if (picked != null) viewModel.setReferenceDate(picked);
+  }
+
+  @override
+  Widget build(BuildContext context) => Align(
+    alignment: .centerLeft,
+    child: SizedBox(
+      width: 392,
+      child: InkWell(
+        key: const ValueKey('reports-reference-date'),
+        borderRadius: BorderRadius.circular(8),
+        onTap: viewModel.generate.running ? null : () => _pick(context),
+        child: InputDecorator(
+          decoration: _decoration('Idade calculada em', Icons.event_outlined),
+          child: Text(_date(viewModel.referenceDate) + (viewModel.referenceIsToday ? ' (hoje)' : '')),
+        ),
+      ),
+    ),
+  );
+}
+
+/// Faixa de idade ("De" e "até", em anos completos na data de referência), de 0 até a idade adulta menos 1.
+class const _AgeRangeField({required final ReportsViewModel viewModel}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final running = viewModel.generate.running;
+    final ages = [for (var age = 0; age <= viewModel.maxChildAge; age++) age];
+    return Row(
+      spacing: 12,
+      children: [
+        SizedBox(
+          width: 190,
+          child: DropdownButtonFormField<int>(
+            isExpanded: true,
+            key: ValueKey('reports-min-age-${viewModel.minAge}'),
+            initialValue: viewModel.minAge,
+            decoration: _decoration('Idade de', Icons.child_care_outlined),
+            items: [
+              for (final age in ages) DropdownMenuItem(value: age, child: Text(age == 1 ? '1 ano' : '$age anos')),
+            ],
+            onChanged: running ? null : (age) => viewModel.setMinAge(age ?? 0),
+          ),
+        ),
+        SizedBox(
+          width: 190,
+          child: DropdownButtonFormField<int>(
+            isExpanded: true,
+            key: ValueKey('reports-max-age-${viewModel.maxAge}'),
+            initialValue: viewModel.maxAge,
+            decoration: _decoration('até', Icons.arrow_forward),
+            items: [
+              for (final age in ages) DropdownMenuItem(value: age, child: Text(age == 1 ? '1 ano' : '$age anos')),
+            ],
+            onChanged: running ? null : (age) => viewModel.setMaxAge(age ?? viewModel.maxChildAge),
+          ),
+        ),
+      ],
+    );
   }
 }
+
+/// Erro ao carregar os ministérios (aparece no campo Ministério).
+String? _ministriesError(ReportsViewModel viewModel) => switch (viewModel.loadMinistries.result) {
+  Error(:final error) => ErrorMessages.of(error),
+  _ => null,
+};

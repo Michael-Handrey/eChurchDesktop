@@ -11,6 +11,14 @@ class ReportRepositoryRemote({required final ReportApi _api}) implements ReportR
   @override
   Future<Result<Uint8List>> ministries({int? churchId, int? ministryId}) => _pdf(() => _api.ministries(MinistriesReportRequest(churchId: churchId, ministryId: ministryId)));
 
+  @override
+  Future<Result<Uint8List>> children({int? churchId, required int minAge, required int maxAge, DateTime? referenceDate}) => _pdf(
+    () => _api.children(ChildrenReportRequest(churchId: churchId, minAge: minAge, maxAge: maxAge, referenceDate: referenceDate == null ? null : isoDate(referenceDate))),
+  );
+
+  /// `yyyy-MM-dd` (LocalDate da API).
+  static String isoDate(DateTime date) => '${date.year.toString().padLeft(4, '0')}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
+
   Future<Result<Uint8List>> _pdf(Future<List<int>> Function() call) async {
     try {
       return Result.ok(Uint8List.fromList(await call()));
