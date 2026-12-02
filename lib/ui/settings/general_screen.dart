@@ -12,12 +12,12 @@ import 'package:provider/provider.dart';
 class const GeneralBindings({super.key, required final WidgetBuilder screenBuilder}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ChangeNotifierProvider(
-    create: (context) => GeneralViewModel(repository: context.read(), systemRules: context.read(), session: context.read()).initialized(),
+    create: (context) => GeneralViewModel(repository: context.read(), systemRules: context.read(), session: context.read(), folder: context.read()).initialized(),
     builder: (context, child) => screenBuilder(context),
   );
 }
 
-/// Configurações > Geral: "Sobre o sistema" (versão e autoria) e "Regras do sistema".
+/// Configurações > Geral: "Sobre o sistema" (versão e autoria), "Regras do sistema" e "Pasta dos documentos".
 class const GeneralScreen({super.key, required final GeneralViewModel viewModel}) extends StatelessWidget {
   static const developedBy = 'Desenvolvido por MHCodes - Michael Handrey dos Santos Augusto';
 
@@ -41,7 +41,7 @@ class const GeneralScreen({super.key, required final GeneralViewModel viewModel}
                     'Geral',
                     style: TextStyle(color: AppColors.textPrimary, fontSize: 24, fontWeight: FontWeight.w800, letterSpacing: -0.3),
                   ),
-                  Text('Sobre o sistema e as regras de idade usadas nos cadastros.', style: TextStyle(color: AppColors.textSecondary, fontSize: 13.5)),
+                  Text('Sobre o sistema, as regras de idade usadas nos cadastros e a pasta dos documentos.', style: TextStyle(color: AppColors.textSecondary, fontSize: 13.5)),
                 ],
               ),
               _Card(
@@ -59,6 +59,7 @@ class const GeneralScreen({super.key, required final GeneralViewModel viewModel}
                 ),
               ),
               _Rules(viewModel: viewModel),
+              if (viewModel.showFolder) _FolderCard(viewModel: viewModel),
             ],
           ),
         ),
@@ -195,6 +196,107 @@ class _RulesState extends State<_Rules> {
                 },
               ),
             ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Pasta dos documentos (este computador): onde os PDFs são gravados, com escolher outra, abrir e voltar à padrão.
+class const _FolderCard({required final GeneralViewModel viewModel}) extends StatelessWidget {
+  static void _show(BuildContext context, String message) {
+    if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  Future<void> _choose(BuildContext context) async {
+    final picked = await viewModel.pickFolder();
+    if (picked == null || !context.mounted) return;
+    await _apply(context, picked);
+  }
+
+  Future<void> _apply(BuildContext context, String? path) async {
+    await viewModel.chooseFolder.execute(path);
+    final result = viewModel.chooseFolder.result;
+    viewModel.chooseFolder.clearResult();
+    if (!context.mounted) return;
+    _show(context, switch (result) {
+      Ok(:final value) => path == null ? 'Voltou à pasta padrão: $value' : 'Os documentos passam a ser gravados em: $value',
+      Error(:final error) => ErrorMessages.of(error),
+      null => '',
+    });
+  }
+
+  Future<void> _open(BuildContext context) async {
+    await viewModel.openFolder.execute();
+    final result = viewModel.openFolder.result;
+    viewModel.openFolder.clearResult();
+    if (result case Error(:final error) when context.mounted) _show(context, ErrorMessages.of(error));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final path = viewModel.folderPath;
+    final busy = viewModel.chooseFolder.running;
+    return _Card(
+      title: 'Pasta dos documentos',
+      child: Column(
+        crossAxisAlignment: .start,
+        spacing: 10,
+        children: [
+          const Text(
+            'Onde os PDFs (credenciais, relatórios, fichas, cartas e listas do Vaso de Oração) são gravados neste computador, '
+            'cada tipo numa subpasta. A escolha vale só para este computador.',
+            style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
+          ),
+          Row(
+            spacing: 8,
+            children: [
+              const Icon(Icons.folder_outlined, size: 20, color: AppColors.primary),
+              Expanded(
+                child: SelectableText(
+                  path ?? 'Carregando…',
+                  key: const ValueKey('documents-folder-path'),
+                  style: const TextStyle(color: AppColors.textPrimary, fontSize: 14, fontWeight: FontWeight.w600),
+                ),
+              ),
+              if (path != null)
+                Container(
+                  padding: const .symmetric(horizontal: 8, vertical: 3),
+                  decoration: BoxDecoration(color: viewModel.isCustomFolder ? AppColors.infoBg : AppColors.primarySubtle, borderRadius: BorderRadius.circular(6)),
+                  child: Text(
+                    viewModel.isCustomFolder ? 'Escolhida' : 'Padrão',
+                    style: TextStyle(color: viewModel.isCustomFolder ? AppColors.info : AppColors.primary, fontSize: 11.5, fontWeight: FontWeight.w700),
+                  ),
+                ),
+            ],
+          ),
+          Row(
+            spacing: 8,
+            children: [
+              FilledButton.tonalIcon(
+                key: const ValueKey('documents-folder-choose'),
+                onPressed: busy ? null : () => _choose(context),
+                icon: const Icon(Icons.drive_folder_upload_outlined, size: 18),
+                label: const Text('Escolher pasta…'),
+              ),
+              OutlinedButton.icon(
+                key: const ValueKey('documents-folder-open'),
+                onPressed: path == null ? null : () => _open(context),
+                icon: const Icon(Icons.folder_open_outlined, size: 18),
+                label: const Text('Abrir pasta'),
+              ),
+              if (viewModel.isCustomFolder)
+                Tooltip(
+                  message: 'A padrão: ${viewModel.standardFolder ?? ''}',
+                  child: TextButton.icon(
+                    key: const ValueKey('documents-folder-reset'),
+                    onPressed: busy ? null : () => _apply(context, null),
+                    icon: const Icon(Icons.restore, size: 18),
+                    label: const Text('Voltar à padrão'),
+                  ),
+                ),
+            ],
+          ),
         ],
       ),
     );

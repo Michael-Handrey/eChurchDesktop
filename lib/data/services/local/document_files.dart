@@ -3,20 +3,21 @@ import 'dart:typed_data';
 
 import 'package:echurch_desktop/core/exceptions/app_exception.dart';
 import 'package:echurch_desktop/core/result.dart';
+import 'package:echurch_desktop/data/services/local/document_folder.dart';
 
 /// Documentos gerados pelo app (PDFs de carteirinhas e relatórios): grava e abre no programa padrão do Windows.
 abstract interface class DocumentFiles {
-  /// Grava em `Documentos\eChurch\[folder]\[name]` e abre. Devolve o caminho gravado.
+  /// Grava em `<pasta dos documentos>\[folder]\[name]` e abre. Devolve o caminho gravado.
   Future<Result<String>> saveAndOpen({required String folder, required String name, required Uint8List bytes});
 }
 
-/// Windows: a pasta Documentos do usuário e o "abrir com o programa padrão" do Explorer.
-class DocumentFilesWindows implements DocumentFiles {
+/// Windows: a pasta dos documentos ([DocumentFolder]: a padrão, `<Documentos>\eChurch`, ou a escolhida nas
+/// Configurações) e o "abrir com o programa padrão" do Explorer.
+class DocumentFilesWindows({required final DocumentFolder _folder}) implements DocumentFiles {
   @override
   Future<Result<String>> saveAndOpen({required String folder, required String name, required Uint8List bytes}) async {
     try {
-      final home = Platform.environment['USERPROFILE'] ?? Directory.systemTemp.path;
-      final directory = Directory('$home\\Documents\\eChurch\\$folder');
+      final directory = Directory('${await _folder.current()}\\$folder');
       await directory.create(recursive: true);
       final file = File('${directory.path}\\$name');
       await file.writeAsBytes(bytes, flush: true);

@@ -168,6 +168,12 @@ Decidido em 2026-12-01 (FEAT-35 no TASKS): **culto regular, culto especial e eve
 - **Calendário** do app (2026-11-30): diálogo próprio (`AppDatePickerDialog`), em português, fundo branco como os outros diálogos, título inteiro, data por extenso e Cancelar/Confirmar (vale também para Membros e Pedido de Oração).
 - **Próximos candidatos:** lista de presença.
 
+### Pasta dos documentos (feito em 2026-12-01)
+
+- Os PDFs ficam na **pasta dos documentos**, cada tipo numa subpasta (Credenciais, Relatórios, Documentos, Pedidos de oração). **Padrão:** `<Documentos do Windows>\eChurch`, a pasta Documentos de verdade (o Windows pode levá-la para o OneDrive; antes o app gravava em `%USERPROFILE%\Documents\eChurch`, que fica fora do atalho Documentos nesse caso).
+- **Ícone de pasta na barra superior** (Secretaria/Administrador): abre a pasta no Explorador.
+- **Configurações > Geral > Pasta dos documentos** (Secretaria/Administrador): mostra a pasta em uso (Padrão ou Escolhida), **Escolher pasta…** (janela do Windows), **Abrir pasta** e **Voltar à padrão**. A escolha vale para este computador (`%APPDATA%\eChurch\preferencias.json`).
+
 ### Documentos de membro (feito em 2026-12-01)
 
 - **Ficha do membro** (FEAT-32 no TASKS): ícone de impressão no cadastro do membro (na edição) e em cada linha da lista de membros (Secretaria/Administrador). PDF com o cadastro completo por seções (dados pessoais, responsáveis do menor, contato, endereço, vida na igreja, observações), do que está salvo.

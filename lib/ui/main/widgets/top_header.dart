@@ -1,5 +1,8 @@
 import 'package:echurch_desktop/core/auth/auth_session_notifier.dart';
 import 'package:echurch_desktop/core/church/church_context_notifier.dart';
+import 'package:echurch_desktop/core/result.dart';
+import 'package:echurch_desktop/data/services/local/document_folder.dart';
+import 'package:echurch_desktop/ui/core/share/error_messages.dart';
 import 'package:echurch_desktop/ui/core/theme/theme.dart';
 import 'package:echurch_desktop/ui/dashboard/dashboard_viewmodel.dart';
 import 'package:echurch_desktop/ui/notifications/notifications_viewmodel.dart';
@@ -30,6 +33,7 @@ class TopHeaderWidget extends StatelessWidget {
             children: [
               Expanded(child: canSeeMembers ? const MemberQuickSearchWidget() : const SizedBox.shrink()),
               SizedBox(width: compact ? 12 : 24),
+              const DocumentsFolderButtonWidget(),
               const NotificationBadgeWidget(),
               SizedBox(width: compact ? 8 : 20),
               // Largura máxima (o nome corta com "…"); sem Flexible, para não dividir a sobra com a busca
@@ -46,6 +50,31 @@ class TopHeaderWidget extends StatelessWidget {
           );
         },
       ),
+    );
+  }
+}
+
+/// Abre a pasta dos documentos (os PDFs gerados pelo app) no Explorador; só para quem gera documentos
+/// (Secretaria e Administrador). A pasta é a padrão ou a escolhida em Configurações > Geral.
+class DocumentsFolderButtonWidget extends StatelessWidget {
+  const DocumentsFolderButtonWidget({super.key});
+
+  Future<void> _open(BuildContext context, DocumentFolder folder) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final result = await folder.open();
+    if (result case Error(:final error)) messenger.showSnackBar(SnackBar(content: Text(ErrorMessages.of(error))));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final canManage = context.watch<AuthSessionNotifier>().user?.canManage ?? false;
+    final folder = context.read<DocumentFolder?>();
+    if (!canManage || folder == null) return const SizedBox.shrink();
+    return IconButton(
+      key: const ValueKey('documents-folder-button'),
+      tooltip: 'Abrir a pasta dos documentos (PDFs gerados)',
+      onPressed: () => _open(context, folder),
+      icon: const Icon(Icons.folder_open_outlined, color: AppColors.textOnPrimary, size: 22),
     );
   }
 }

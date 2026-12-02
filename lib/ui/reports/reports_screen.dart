@@ -46,7 +46,7 @@ class const ReportsScreen({super.key, required final ReportsViewModel viewModel}
                   style: TextStyle(color: AppColors.textPrimary, fontSize: 24, fontWeight: FontWeight.w800, letterSpacing: -0.3),
                 ),
                 Text(
-                  'Escolha o relatório na lista, ajuste os filtros e gere o PDF. Ele fica em Documentos\\eChurch\\Relatórios.',
+                  'Escolha o relatório na lista, ajuste os filtros e gere o PDF. Ele fica na pasta dos documentos, em Relatórios.',
                   style: TextStyle(color: AppColors.textSecondary, fontSize: 13.5),
                 ),
               ],

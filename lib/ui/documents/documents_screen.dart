@@ -38,7 +38,7 @@ class const DocumentsScreen({super.key, required final DocumentsViewModel viewMo
                   style: TextStyle(color: AppColors.textPrimary, fontSize: 24, fontWeight: FontWeight.w800, letterSpacing: -0.3),
                 ),
                 Text(
-                  'Escolha o documento, o membro e gere o PDF (com a assinatura da credencial). Ele fica em Documentos\\eChurch\\Documentos.',
+                  'Escolha o documento e o membro e gere o PDF (a pastora assina na linha). Ele fica na pasta dos documentos, em Documentos.',
                   style: TextStyle(color: AppColors.textSecondary, fontSize: 13.5),
                 ),
               ],

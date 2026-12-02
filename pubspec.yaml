@@ -21,6 +21,7 @@ dependencies:
   flutter_secure_storage: ^11.2.0
   window_manager: ^0.7.0
   nativeapi: ^0.6.1
+  file_selector: ^1.1.0
 
 
 dev_dependencies:
