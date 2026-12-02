@@ -1,3 +1,7 @@
+import 'dart:typed_data';
+
+import 'package:echurch_desktop/data/repositories/report/report_repository.dart';
+import 'package:echurch_desktop/data/services/local/document_files.dart';
 import 'package:echurch_desktop/core/church/church_context_notifier.dart';
 import 'package:echurch_desktop/core/exceptions/app_exception.dart';
 import 'package:echurch_desktop/core/result.dart';
@@ -96,6 +100,26 @@ class _FakeMemberRepository implements MemberRepository {
   Future<Result<void>> dismissSpouse(int personId, {int? candidateId}) => throw UnimplementedError();
 }
 
+class _FakeReports extends Fake implements ReportRepository {
+  final records = <int>[];
+
+  @override
+  Future<Result<Uint8List>> memberRecord(int personId) async {
+    records.add(personId);
+    return Result.ok(Uint8List.fromList([37, 80, 68, 70]));
+  }
+}
+
+class _FakeDocuments implements DocumentFiles {
+  final saved = <({String folder, String name})>[];
+
+  @override
+  Future<Result<String>> saveAndOpen({required String folder, required String name, required Uint8List bytes}) async {
+    saved.add((folder: folder, name: name));
+    return Result.ok('C:/Users/x/Documents/eChurch/$folder/$name');
+  }
+}
+
 const _consulta = AuthSessionUser(login: 'joao', name: 'João', firstAccess: false, churchId: 1, roles: ['ROLE_USER']);
 const _secretaria = AuthSessionUser(login: 'maria', name: 'Maria', firstAccess: false, churchId: 1, roles: ['ROLE_SECRETARIA']);
 
@@ -134,6 +158,29 @@ void main() {
   }
 
   group('ViewModel', () {
+    test('ficha pela lista: só Secretaria/Administrador; grava em Documentos', () async {
+      final reports = _FakeReports();
+      final documents = _FakeDocuments();
+      MembersViewModel vm(AuthSessionUser user) {
+        final session = sessionSignedInAs(user);
+        return MembersViewModel(
+          repository: _FakeMemberRepository(),
+          churchContext: ChurchContextNotifier(churchRepository: FakeChurchRepository([churches.first]), sessionNotifier: session),
+          session: session,
+          reports: reports,
+          documents: documents,
+          now: () => DateTime(2026, 12, 1, 10, 5, 9),
+        );
+      }
+
+      expect(vm(_consulta).canPrintRecord, isFalse);
+      final secretaria = vm(_secretaria);
+      expect(secretaria.canPrintRecord, isTrue);
+      await secretaria.printRecord.execute(const MemberRow(id: 7, name: 'Ana', status: MemberStatus.active));
+      expect(reports.records, [7]);
+      expect(documents.saved.single, (folder: 'Documentos', name: 'ficha-membro-7-20261201-100509.pdf'));
+    });
+
     test('carrega os ativos da igreja em uso e os cargos para o filtro', () async {
       final viewModel = await viewModelFor(_secretaria);
       expect(repository.searches.single, (churchId: 1, status: MemberStatus.active, text: '', roleId: null, page: 0));

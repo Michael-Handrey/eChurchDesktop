@@ -15,6 +15,8 @@ class DashboardViewModel extends ChangeNotifier {
   static const generalNavItem = 'configuracoes';
   static const credentialsNavItem = 'credenciais';
   static const reportsNavItem = 'relatorios';
+  static const documentsNavItem = 'documentos';
+  static const eventsNavItem = 'eventos';
   static const membersNavItem = 'membros';
   static const ministriesNavItem = 'ministerios';
   static const childrenNavItem = 'criancas';

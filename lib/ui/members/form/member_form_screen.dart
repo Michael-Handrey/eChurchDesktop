@@ -75,6 +75,21 @@ class _MemberFormScreenState extends State<MemberFormScreen> {
     }
   }
 
+  /// Ficha do membro em PDF (o que está salvo; com alterações, avisa).
+  Future<void> _printRecord() async {
+    final messenger = ScaffoldMessenger.of(context);
+    await _viewModel.printRecord.execute();
+    final result = _viewModel.printRecord.result;
+    _viewModel.printRecord.clearResult();
+    if (!mounted) return;
+    final message = switch (result) {
+      Ok(:final value) => _viewModel.hasChanges ? 'Ficha gerada com o que está salvo (as alterações ainda não salvas ficaram de fora). Arquivo: $value' : 'Ficha gerada. Arquivo: $value',
+      Error(:final error) => ErrorMessages.of(error),
+      null => null,
+    };
+    if (message != null) messenger.showSnackBar(SnackBar(content: Text(message), duration: const Duration(seconds: 6)));
+  }
+
   Future<void> _cancel() async {
     if (_viewModel.hasChanges) {
       final discard = await ConfirmDialog.show(
@@ -96,14 +111,14 @@ class _MemberFormScreenState extends State<MemberFormScreen> {
       color: AppColors.background,
       padding: const .symmetric(horizontal: 28, vertical: 24),
       child: ListenableBuilder(
-        listenable: Listenable.merge([_viewModel, _viewModel.load, _viewModel.save]),
+        listenable: Listenable.merge([_viewModel, _viewModel.load, _viewModel.save, _viewModel.printRecord]),
         builder: (context, _) {
           final load = _viewModel.load;
           return Column(
             crossAxisAlignment: .stretch,
             spacing: 16,
             children: [
-              _Header(viewModel: _viewModel, onCancel: _cancel, onSave: _save),
+              _Header(viewModel: _viewModel, onCancel: _cancel, onSave: _save, onPrint: _printRecord),
               Expanded(
                 child: switch (load.result) {
                   Error(:final error) => _LoadError(message: ErrorMessages.of(error), onRetry: load.execute, onBack: () => widget.onClose(null)),
@@ -146,7 +161,12 @@ class _MemberFormScreenState extends State<MemberFormScreen> {
   }
 }
 
-class const _Header({required final MemberFormViewModel viewModel, required final VoidCallback onCancel, required final VoidCallback onSave}) extends StatelessWidget {
+class const _Header({
+  required final MemberFormViewModel viewModel,
+  required final VoidCallback onCancel,
+  required final VoidCallback onSave,
+  required final VoidCallback onPrint,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final saving = viewModel.save.running;
@@ -174,6 +194,13 @@ class const _Header({required final MemberFormViewModel viewModel, required fina
             ],
           ),
         ),
+        if (viewModel.showPrintRecord)
+          IconButton(
+            key: const ValueKey('member-print-record'),
+            tooltip: 'Imprimir ficha do membro',
+            onPressed: saving || viewModel.load.running || viewModel.printRecord.running ? null : onPrint,
+            icon: viewModel.printRecord.running ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.print_outlined),
+          ),
         OutlinedButton(onPressed: saving ? null : onCancel, child: const Text('Cancelar')),
         FilledButton.icon(
           onPressed: saving || viewModel.load.running ? null : onSave,

@@ -49,6 +49,22 @@ class const MembersScreen({super.key, required final MembersViewModel viewModel}
     }
   }
 
+  /// Ficha do membro em PDF, pela linha da lista.
+  Future<void> _printRecord(BuildContext context, MemberRow member) async {
+    await viewModel.printRecord.execute(member);
+    final result = viewModel.printRecord.result;
+    viewModel.printRecord.clearResult();
+    if (!context.mounted) return;
+    switch (result) {
+      case Ok(:final value) when value.isNotEmpty:
+        _show(context, 'Ficha de ${member.name} gerada. Arquivo: $value');
+      case Error(:final error):
+        _show(context, ErrorMessages.of(error));
+      case _:
+        break;
+    }
+  }
+
   void _closeForm(BuildContext context, {required bool wasNew, int? savedId}) {
     viewModel.closeForm(savedId: savedId);
     if (savedId != null) _show(context, wasNew ? 'Membro cadastrado.' : 'Alterações salvas.');
@@ -110,6 +126,7 @@ class const MembersScreen({super.key, required final MembersViewModel viewModel}
               child: _Content(
                 viewModel: viewModel,
                 onDeactivate: (member) => _deactivate(context, member),
+                onPrint: viewModel.canPrintRecord ? (member) => _printRecord(context, member) : null,
                 onReactivate: (member) => _reactivate(context, member),
               ),
             ),
@@ -284,7 +301,12 @@ class const _MinorsChip({required final int adultAge, required final bool select
   }
 }
 
-class const _Content({required final MembersViewModel viewModel, required final ValueChanged<MemberRow> onDeactivate, required final ValueChanged<MemberRow> onReactivate}) extends StatelessWidget {
+class const _Content({
+  required final MembersViewModel viewModel,
+  required final ValueChanged<MemberRow> onDeactivate,
+  required final ValueChanged<MemberRow> onReactivate,
+  final ValueChanged<MemberRow>? onPrint,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final load = viewModel.load;
@@ -323,6 +345,7 @@ class const _Content({required final MembersViewModel viewModel, required final 
       onDeactivate: onDeactivate,
       onReactivate: onReactivate,
       onEdit: (member) => viewModel.openEdit(member.id),
+      onPrint: onPrint,
     );
   }
 }

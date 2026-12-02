@@ -14,6 +14,7 @@ class const ReportsBindings({super.key, required final WidgetBuilder screenBuild
     create: (context) => ReportsViewModel(
       reports: context.read(),
       ministryRepository: context.read(),
+      memberRepository: context.read(),
       documents: context.read(),
       churchContext: context.read(),
       systemRules: context.read(),
@@ -31,7 +32,7 @@ class const ReportsScreen({super.key, required final ReportsViewModel viewModel}
       color: AppColors.background,
       padding: const .symmetric(horizontal: 28, vertical: 24),
       child: ListenableBuilder(
-        listenable: Listenable.merge([viewModel, viewModel.loadMinistries, viewModel.generate]),
+        listenable: Listenable.merge([viewModel, viewModel.loadMinistries, viewModel.loadRoles, viewModel.generate]),
         builder: (context, _) => Column(
           crossAxisAlignment: .stretch,
           spacing: 16,
@@ -191,6 +192,8 @@ class const _ReportPanel({required final ReportsViewModel viewModel}) extends St
                   ReportCatalog.ministries => _MinistriesFilters(viewModel: viewModel),
                   ReportCatalog.children => _ChildrenFilters(viewModel: viewModel),
                   ReportCatalog.birthdays => _BirthdayFilters(viewModel: viewModel),
+                  ReportCatalog.members => _MembersFilters(viewModel: viewModel),
+                  ReportCatalog.churchSummary => _ChurchSummaryFilters(viewModel: viewModel),
                   _ => const SizedBox.shrink(),
                 },
                 Align(
@@ -231,7 +234,12 @@ class const _ReportHeader({required final ReportDefinition report}) extends Stat
               report.title,
               style: const TextStyle(color: AppColors.textPrimary, fontSize: 18, fontWeight: FontWeight.w700),
             ),
-            Text(report.description, style: const TextStyle(color: AppColors.textSecondary, fontSize: 13)),
+            Text(
+              report.description,
+              maxLines: 1,
+              overflow: .ellipsis,
+              style: const TextStyle(color: AppColors.textSecondary, fontSize: 13),
+            ),
           ],
         ),
       ),
@@ -281,7 +289,6 @@ class const _ChildrenFilters({required final ReportsViewModel viewModel}) extend
     children: [
       if (viewModel.canFilterChurch) _ChurchFilter(viewModel: viewModel),
       _AgeRangeField(viewModel: viewModel),
-      _ReferenceDateField(viewModel: viewModel),
     ],
   );
 }
@@ -306,34 +313,34 @@ class const _ChurchFilter({required final ReportsViewModel viewModel}) extends S
   );
 }
 
-/// "Idade calculada em": o campo abre o calendário do app.
+/// "Data" (em que a idade é calculada): o campo abre o calendário do app.
 class const _ReferenceDateField({required final ReportsViewModel viewModel}) extends StatelessWidget {
   static String _date(DateTime date) => '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}';
 
   Future<void> _pick(BuildContext context) async {
-    final picked = await showAppDatePicker(context: context, initialDate: viewModel.referenceDate, firstDate: DateTime(2000), lastDate: DateTime(2100), helpText: 'Idade calculada em');
+    final picked = await showAppDatePicker(context: context, initialDate: viewModel.referenceDate, firstDate: DateTime(2000), lastDate: DateTime(2100), helpText: 'Data');
     if (picked != null) viewModel.setReferenceDate(picked);
   }
 
   @override
-  Widget build(BuildContext context) => Align(
-    alignment: .centerLeft,
-    child: SizedBox(
-      width: 392,
-      child: InkWell(
-        key: const ValueKey('reports-reference-date'),
-        borderRadius: BorderRadius.circular(8),
-        onTap: viewModel.generate.running ? null : () => _pick(context),
-        child: InputDecorator(
-          decoration: _decoration('Idade calculada em', Icons.event_outlined),
-          child: Text(_date(viewModel.referenceDate) + (viewModel.referenceIsToday ? ' (hoje)' : '')),
-        ),
+  Widget build(BuildContext context) => InkWell(
+    key: const ValueKey('reports-reference-date'),
+    borderRadius: BorderRadius.circular(8),
+    onTap: viewModel.generate.running ? null : () => _pick(context),
+    child: InputDecorator(
+      decoration: _decoration('Data', Icons.event_outlined),
+      // Mesmo texto dos campos de idade ao lado (o padrão das listas de escolha).
+      child: Text(
+        _date(viewModel.referenceDate) + (viewModel.referenceIsToday ? ' (hoje)' : ''),
+        maxLines: 1,
+        overflow: .ellipsis,
+        style: Theme.of(context).textTheme.titleMedium,
       ),
     ),
   );
 }
 
-/// Faixa de idade ("De" e "até", em anos completos na data de referência), de 0 até a idade adulta menos 1.
+/// Faixa de idade ("De" e "até", em anos completos na data), de 0 até a idade adulta menos 1, e a data ao lado.
 class const _AgeRangeField({required final ReportsViewModel viewModel}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
@@ -342,8 +349,7 @@ class const _AgeRangeField({required final ReportsViewModel viewModel}) extends 
     return Row(
       spacing: 12,
       children: [
-        SizedBox(
-          width: 190,
+        Expanded(
           child: DropdownButtonFormField<int>(
             isExpanded: true,
             key: ValueKey('reports-min-age-${viewModel.minAge}'),
@@ -355,8 +361,7 @@ class const _AgeRangeField({required final ReportsViewModel viewModel}) extends 
             onChanged: running ? null : (age) => viewModel.setMinAge(age ?? 0),
           ),
         ),
-        SizedBox(
-          width: 190,
+        Expanded(
           child: DropdownButtonFormField<int>(
             isExpanded: true,
             key: ValueKey('reports-max-age-${viewModel.maxAge}'),
@@ -368,12 +373,13 @@ class const _AgeRangeField({required final ReportsViewModel viewModel}) extends 
             onChanged: running ? null : (age) => viewModel.setMaxAge(age ?? viewModel.maxChildAge),
           ),
         ),
+        Expanded(child: _ReferenceDateField(viewModel: viewModel)),
       ],
     );
   }
 }
 
-/// Aniversariantes do mês: igreja e mês.
+/// Aniversariantes: igreja e mês.
 class const _BirthdayFilters({required final ReportsViewModel viewModel}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Column(
@@ -396,10 +402,11 @@ class const _MonthField({required final ReportsViewModel viewModel}) extends Sta
       return text.isEmpty ? text : text[0].toUpperCase() + text.substring(1);
     }
 
+    // Metade da largura do campo Igreja.
     return Align(
       alignment: .centerLeft,
-      child: SizedBox(
-        width: 392,
+      child: FractionallySizedBox(
+        widthFactor: 0.5,
         child: DropdownButtonFormField<DateTime>(
           key: ValueKey('reports-birthday-month-${viewModel.birthdayMonth}'),
           initialValue: viewModel.birthdayMonth,
@@ -413,6 +420,109 @@ class const _MonthField({required final ReportsViewModel viewModel}) extends Sta
       ),
     );
   }
+}
+
+/// Membros: igreja, cargo (ou "Sem cargo"), ordem e situação (ativos, todos ou inativos).
+class const _MembersFilters({required final ReportsViewModel viewModel}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: .stretch,
+    spacing: 16,
+    children: [
+      if (viewModel.canFilterChurch) _ChurchFilter(viewModel: viewModel),
+      _RoleField(viewModel: viewModel),
+      _OrderField(viewModel: viewModel),
+      _SituationField(viewModel: viewModel),
+    ],
+  );
+}
+
+/// Cargo eclesiástico: todos, um cargo ou "Sem cargo".
+class const _RoleField({required final ReportsViewModel viewModel}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final error = switch (viewModel.loadRoles.result) {
+      Error(:final error) => ErrorMessages.of(error),
+      _ => null,
+    };
+    return DropdownButtonFormField<int?>(
+      key: ValueKey('reports-role-${viewModel.roleId ?? 'todos'}-${viewModel.roles.length}'),
+      initialValue: viewModel.roleId,
+      isExpanded: true,
+      decoration: _decoration('Cargo', Icons.badge_outlined).copyWith(errorText: error, errorMaxLines: 2),
+      items: [
+        const DropdownMenuItem<int?>(value: null, child: Text('Todos os cargos')),
+        for (final role in viewModel.roles)
+          DropdownMenuItem<int?>(
+            value: role.id,
+            child: Text(role.name, overflow: .ellipsis),
+          ),
+        const DropdownMenuItem<int?>(value: ReportsViewModel.withoutRole, child: Text('Sem cargo')),
+      ],
+      onChanged: viewModel.generate.running || viewModel.loadRoles.running ? null : viewModel.setRole,
+    );
+  }
+}
+
+/// Ordem do relatório Membros: alfabética ou por cargo (por nome dentro do cargo).
+class const _OrderField({required final ReportsViewModel viewModel}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => Row(
+    spacing: 12,
+    children: [
+      const SizedBox(
+        width: 72,
+        child: Text(
+          'Ordem',
+          style: TextStyle(color: AppColors.textSecondary, fontWeight: FontWeight.w600),
+        ),
+      ),
+      SegmentedButton<bool>(
+        key: const ValueKey('reports-order'),
+        showSelectedIcon: false,
+        segments: const [
+          ButtonSegment(value: false, icon: Icon(Icons.sort_by_alpha, size: 18), label: Text('Alfabética')),
+          ButtonSegment(value: true, icon: Icon(Icons.badge_outlined, size: 18), label: Text('Por cargo')),
+        ],
+        selected: {viewModel.byRole},
+        onSelectionChanged: viewModel.generate.running ? null : (selection) => viewModel.setByRole(selection.first),
+      ),
+    ],
+  );
+}
+
+/// Situação do relatório Membros: só os ativos, todos ou só os inativos (no PDF, com o ícone de pessoa bloqueada).
+class const _SituationField({required final ReportsViewModel viewModel}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => Row(
+    spacing: 12,
+    children: [
+      const SizedBox(
+        width: 72,
+        child: Text(
+          'Situação',
+          style: TextStyle(color: AppColors.textSecondary, fontWeight: FontWeight.w600),
+        ),
+      ),
+      SegmentedButton<MemberSituation>(
+        key: const ValueKey('reports-situation'),
+        showSelectedIcon: false,
+        segments: const [
+          ButtonSegment(value: MemberSituation.active, icon: Icon(Icons.person_outline, size: 18), label: Text('Ativos')),
+          ButtonSegment(value: MemberSituation.all, icon: Icon(Icons.people_outline, size: 18), label: Text('Todos')),
+          ButtonSegment(value: MemberSituation.inactive, icon: Icon(Icons.person_off_outlined, size: 18), label: Text('Inativos')),
+        ],
+        selected: {viewModel.situation},
+        onSelectionChanged: viewModel.generate.running ? null : (selection) => viewModel.setSituation(selection.first),
+      ),
+    ],
+  );
+}
+
+/// Resumo da igreja: só a igreja ("Todas as igrejas": uma página cada e o total geral no fim).
+class const _ChurchSummaryFilters({required final ReportsViewModel viewModel}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => viewModel.canFilterChurch ? _ChurchFilter(viewModel: viewModel) : const Text('Resumo da sua igreja.', style: TextStyle(color: AppColors.textSecondary, fontSize: 13));
 }
 
 /// Erro ao carregar os ministérios (aparece no campo Ministério).

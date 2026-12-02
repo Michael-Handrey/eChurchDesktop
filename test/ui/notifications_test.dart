@@ -121,6 +121,50 @@ void main() {
     expect(navigation.takeMembersStart().view, MembersView.spouseReview);
   });
 
+  for (final admin in [true, false]) {
+    testWidgets('alvará: "Abrir" leva às Igrejas só para o Administrador (admin: $admin)', (tester) async {
+      tester.view.physicalSize = const Size(1600, 1000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final viewModel = viewModelFor(_secretaria);
+      repository.items = [
+        AppNotification(
+          key: 'CHURCH_PERMIT:1:2019-01-11',
+          kind: NotificationKind.churchPermitExpired,
+          title: 'Alvará da Sede - Rolândia venceu em 11/01/2019',
+          date: DateTime(2019, 1, 11),
+          churchName: 'Sede - Rolândia',
+          target: NotificationTarget.church,
+          targetId: 1,
+          dismissable: true,
+        ),
+      ];
+      await tester.runAsync(pumpEventQueue);
+      await tester.pumpWidget(
+        ChangeNotifierProvider.value(
+          value: navigation,
+          child: MaterialApp(
+            home: Scaffold(
+              body: NotificationsScreen(viewModel: viewModel, canOpenChurches: admin),
+            ),
+          ),
+        ),
+      );
+      await tester.runAsync(viewModel.load.execute);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Alvará da Sede - Rolândia venceu em 11/01/2019'), findsOneWidget);
+      expect(find.text('Dispensar'), findsOneWidget);
+      if (!admin) {
+        expect(find.text('Abrir'), findsNothing, reason: 'a secretaria não edita igrejas');
+        return;
+      }
+      await tester.tap(find.text('Abrir'));
+      await tester.pumpAndSettle();
+      expect(navigation.selectedNavItem, DashboardViewModel.churchesNavItem);
+    });
+  }
+
   testWidgets('sem notificações: aviso', (tester) async {
     final viewModel = viewModelFor(_secretaria);
     repository.items = [];

@@ -11,6 +11,8 @@ import 'package:echurch_desktop/core/result.dart';
 import 'package:echurch_desktop/core/view_model_initializable.dart';
 import 'package:echurch_desktop/data/repositories/member/lookup_repository.dart';
 import 'package:echurch_desktop/data/repositories/member/member_repository.dart';
+import 'package:echurch_desktop/data/repositories/report/report_repository.dart';
+import 'package:echurch_desktop/data/services/local/document_files.dart';
 import 'package:echurch_desktop/domain/models/church/church_summary.dart';
 import 'package:echurch_desktop/domain/models/member/member_form.dart';
 import 'package:flutter/foundation.dart';
@@ -47,6 +49,12 @@ class MemberFormViewModel({
   final SystemRulesNotifier? _systemRules,
   final int? memberId,
 
+  /// Ficha do membro em PDF (ícone de impressão na edição): só para quem pode (Secretaria/Administrador).
+  final ReportRepository? _reports,
+  final DocumentFiles? _documents,
+  final bool canPrintRecord = false,
+  final DateTime Function() _now = DateTime.now,
+
   /// Cadastro novo já preenchido (ex.: "Tornar membro" a partir do cadastro de criança).
   final MemberDraft? initialDraft,
 }) extends ChangeNotifier implements ViewModelInitializable {
@@ -56,6 +64,9 @@ class MemberFormViewModel({
 
   late final load = Command0<void>(_load);
   late final save = Command0<int>(_save);
+
+  /// Gera a ficha do membro (o que está salvo) e abre; devolve o caminho do PDF.
+  late final printRecord = Command0<String>(_printRecord);
   late final lookupCep = Command0<CepAddress>(_lookupCep);
   late final createDistrict = Command1<NamedOption, String>(_createDistrict);
   late final createProfession = Command1<NamedOption, String>(_createProfession);
@@ -76,6 +87,29 @@ class MemberFormViewModel({
   void init() => load.execute();
 
   bool get isNew => memberId == null;
+
+  /// Mostra o ícone de imprimir a ficha: membro já salvo, quem pode e com o que imprimir.
+  bool get showPrintRecord => !isNew && canPrintRecord && _reports != null && _documents != null;
+
+  Future<Result<String>> _printRecord() async {
+    final id = memberId;
+    final reports = _reports;
+    final documents = _documents;
+    if (id == null || reports == null || documents == null) return Result.error(const ValidationException('Ficha indisponível.'));
+    switch (await reports.memberRecord(id)) {
+      case Ok(:final value):
+        final now = _now();
+        String two(int n) => n.toString().padLeft(2, '0');
+        final name = 'ficha-membro-$id-${now.year}${two(now.month)}${two(now.day)}-${two(now.hour)}${two(now.minute)}${two(now.second)}.pdf';
+        final saved = await documents.saveAndOpen(folder: 'Documentos', name: name, bytes: value);
+        if (saved case Error(:final error)) _log.error('Falha ao gravar a ficha do membro', error: error, stackTrace: error.stackTrace);
+        return saved;
+      case Error(:final error):
+        _log.error('Falha ao gerar a ficha do membro', error: error, stackTrace: error.stackTrace);
+        return Result.error(error);
+    }
+  }
+
   MemberDraft get draft => _draft;
   MemberFormOptions get options => _options;
   List<NamedOption> get districts => _districts;
@@ -363,6 +397,7 @@ class MemberFormViewModel({
   void dispose() {
     load.dispose();
     save.dispose();
+    printRecord.dispose();
     lookupCep.dispose();
     createDistrict.dispose();
     createProfession.dispose();

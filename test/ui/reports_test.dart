@@ -3,9 +3,11 @@ import 'dart:typed_data';
 import 'package:echurch_desktop/core/church/church_context_notifier.dart';
 import 'package:echurch_desktop/core/exceptions/app_exception.dart';
 import 'package:echurch_desktop/core/result.dart';
+import 'package:echurch_desktop/data/repositories/member/member_repository.dart';
 import 'package:echurch_desktop/data/repositories/ministry/ministry_repository.dart';
 import 'package:echurch_desktop/data/repositories/report/report_repository.dart';
 import 'package:echurch_desktop/data/services/local/document_files.dart';
+import 'package:echurch_desktop/domain/models/member/member.dart';
 import 'package:echurch_desktop/domain/models/ministry/ministry.dart';
 import 'package:echurch_desktop/ui/core/share/app_date_picker.dart';
 import 'package:echurch_desktop/ui/reports/report_catalog.dart';
@@ -30,12 +32,36 @@ class _FakeMinistries extends Fake implements MinistryRepository {
   }
 }
 
-class _FakeReports implements ReportRepository {
+class _FakeMembers extends Fake implements MemberRepository {
+  @override
+  Future<Result<List<EcclesiasticalRoleOption>>> roles() async => const Result.ok([
+    EcclesiasticalRoleOption(id: 1, name: 'PASTOR'),
+    EcclesiasticalRoleOption(id: 7, name: 'DIÁCONO'),
+  ]);
+}
+
+class _FakeReports extends Fake implements ReportRepository {
+  final memberCalls = <({int? churchId, int? roleId, bool withoutRole, bool includeInactive, bool onlyInactive, bool byRole})>[];
+
+  @override
+  Future<Result<Uint8List>> members({int? churchId, int? roleId, bool withoutRole = false, bool includeInactive = false, bool onlyInactive = false, bool byRole = false}) async {
+    memberCalls.add((churchId: churchId, roleId: roleId, withoutRole: withoutRole, includeInactive: includeInactive, onlyInactive: onlyInactive, byRole: byRole));
+    if (error case final error?) return Result.error(error);
+    return Result.ok(Uint8List.fromList([37, 80, 68, 70]));
+  }
+
   final calls = <({int? churchId, int? ministryId})>[];
   AppException? error;
 
   final childCalls = <({int? churchId, int minAge, int maxAge, DateTime? referenceDate})>[];
   final birthdayCalls = <({int? churchId, int month, int year})>[];
+  final summaryCalls = <int?>[];
+
+  @override
+  Future<Result<Uint8List>> churchSummary({int? churchId}) async {
+    summaryCalls.add(churchId);
+    return Result.ok(Uint8List.fromList([37, 80, 68, 70]));
+  }
 
   @override
   Future<Result<Uint8List>> birthdays({int? churchId, required int month, required int year}) async {
@@ -80,7 +106,7 @@ void main() {
     documents = _FakeDocuments();
     final churchContext = ChurchContextNotifier(churchRepository: FakeChurchRepository(), sessionNotifier: sessionSignedInAs(secretary));
     await pumpEventQueue();
-    final vm = ReportsViewModel(reports: reports, ministryRepository: ministries, documents: documents, churchContext: churchContext, now: () => DateTime(2026, 11, 30, 9, 15, 7));
+    final vm = ReportsViewModel(reports: reports, ministryRepository: ministries, memberRepository: _FakeMembers(), documents: documents, churchContext: churchContext, now: () => DateTime(2026, 11, 30, 9, 15, 7));
     await vm.loadMinistries.execute();
     return vm;
   }
@@ -154,6 +180,41 @@ void main() {
       expect(documents.saved.single.name, 'aniversariantes-20261130-091507.pdf');
     });
 
+    test('membros por cargo: cargos carregados; todos, um cargo ou "Sem cargo"; inativos', () async {
+      final vm = await viewModel();
+      await vm.loadRoles.execute();
+      vm.select(ReportCatalog.members);
+      expect(vm.roles.map((role) => role.name), ['PASTOR', 'DIÁCONO']);
+
+      await vm.generate.execute();
+      expect(reports.memberCalls.single, (churchId: vm.churchId, roleId: null, withoutRole: false, includeInactive: false, onlyInactive: false, byRole: false));
+      expect(documents.saved.single.name, 'membros-cargo-20261130-091507.pdf');
+
+      vm.setRole(ReportsViewModel.withoutRole);
+      vm.setSituation(MemberSituation.all);
+      vm.setByRole(true);
+      await vm.generate.execute();
+      expect(reports.memberCalls.last, (churchId: vm.churchId, roleId: null, withoutRole: true, includeInactive: true, onlyInactive: false, byRole: true));
+
+      vm.setRole(7);
+      await vm.generate.execute();
+      expect(reports.memberCalls.last, (churchId: vm.churchId, roleId: 7, withoutRole: false, includeInactive: true, onlyInactive: false, byRole: true));
+
+      vm.setSituation(MemberSituation.inactive);
+      await vm.generate.execute();
+      expect(reports.memberCalls.last, (churchId: vm.churchId, roleId: 7, withoutRole: false, includeInactive: false, onlyInactive: true, byRole: true));
+    });
+
+    test('resumo da igreja: só a igreja; grava em Relatórios', () async {
+      final vm = await viewModel();
+      vm.select(ReportCatalog.churchSummary);
+      vm.setChurch(null);
+      await pumpEventQueue();
+      await vm.generate.execute();
+      expect(reports.summaryCalls.single, isNull, reason: 'todas as igrejas');
+      expect(documents.saved.single.name, 'resumo-igreja-20261130-091507.pdf');
+    });
+
     test('faixa de idade: a inicial nunca passa da final (e vice-versa)', () async {
       final vm = await viewModel();
       vm.setMaxAge(5);
@@ -221,10 +282,18 @@ void main() {
       ScaffoldMessenger.of(tester.element(find.byType(ReportsScreen))).clearSnackBars();
       await tester.pumpAndSettle();
 
-      await tester.tap(find.widgetWithText(ListTile, 'Aniversariantes do mês'));
+      await tester.tap(find.widgetWithText(ListTile, 'Aniversariantes'));
       await tester.pumpAndSettle();
       expect(find.text('Mês'), findsOneWidget);
       expect(find.text('Novembro de 2026'), findsOneWidget);
+
+      await tester.tap(find.widgetWithText(ListTile, 'Membros'));
+      await tester.pumpAndSettle();
+      expect(find.text('Todos os cargos'), findsOneWidget);
+      expect(find.text('Situação'), findsOneWidget);
+      expect(find.text('Inativos'), findsOneWidget);
+      expect(find.text('Alfabética'), findsOneWidget);
+      expect(find.text('Por cargo'), findsOneWidget);
 
       await tester.tap(find.widgetWithText(ListTile, 'Ministérios'));
       await tester.pumpAndSettle();

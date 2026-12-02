@@ -140,7 +140,18 @@ O sino da barra superior (com o número) abre a tela **Notificações**: cada av
 - **Quem vê:** Secretaria e Administrador, nas igrejas do alcance.
 - **Dispensar:** a secretaria pode dispensar (fica registrado quem e quando).
 - **Primeiras:** criança fez 3 anos sem ministério; fez 11 no Soldadinhos de Cristo; fez 18 sem virar membro; cadastros duplicados a juntar; cônjuges a revisar.
+- **Alvará das igrejas** (2026-12-01, FEAT-34 no TASKS): avisa 60 dias antes do fim do alvará e depois de vencido (em vermelho), até a data ser atualizada no cadastro da igreja. "Abrir" leva às Igrejas só para o Administrador; a secretaria vê o aviso e pode dispensar (o aviso do próximo alvará volta).
 - **Ideia para depois:** push (notificação do Windows ou do app mobile).
+
+## Eventos (feito em 2026-12-01)
+
+Decidido em 2026-12-01 (FEAT-35 no TASKS): **culto regular, culto especial e evento ficam no mesmo cadastro** (o tipo diferencia). Os cultos se repetem até mudarem.
+- **Repetição personalizada** (2026-12-01, como na agenda do celular): não repete, ou **a cada N** dias, semanas (marcando os dias: S T Q Q S S D), meses (**no dia 15** ou **no 3º domingo**/"na última sexta", escolhidos livremente) ou anos (dia e mês da data). **Termina:** nunca, numa data ou depois de N vezes.
+- **Links das postagens** do evento no Instagram e no Facebook (opcionais); na lista, os ícones copiam o link.
+- **Mesmo dia e horário:** ao cadastrar, o app avisa os encontros com os eventos da mesma igreja e diz quem fica em destaque. **Os dois aparecem** na agenda; fica em **destaque** (estrela) o de maior **prioridade** (Normal, Alta, Máxima); empate: especial/evento antes do culto, o que não se repete antes do que se repete.
+- **Tela Eventos** (todos veem; Secretaria e Administrador cadastram): abas **Agenda** (a semana, seg a dom, com setas e "Esta semana"; hoje em destaque) e **Eventos cadastrados** (o quando por extenso, a próxima data, editar, encerrar/reativar; "Mostrar encerrados"). Nada é apagado: encerrar tira da agenda.
+- Os **7 cultos semanais da Sede** (tabela "Horários dos cultos", Rua Europa, 1098) e a **Santa Ceia** (culto especial, **todo 3º domingo do mês**, 19h00, prioridade Alta: fica em destaque junto do Culto da Família) entram pelo script `2026-12-01-eventos.sql`.
+- **Depois:** cancelar uma data só (ex.: feriado), eventos no app mobile e no site, lista de presença por evento.
 
 ## Relatórios & Documentos
 
@@ -150,9 +161,18 @@ O sino da barra superior (com o número) abre a tela **Notificações**: cada av
 
 - **Ministérios** (FEAT-28 no TASKS): filtros igreja (começa na igreja em uso; ou todas) e ministério (ou todos os ativos). A4 retrato, um ministério por página: no topo, líder e vice-líder; por pessoa, nº, nome e cargo/função (cargo eclesiástico, Líder, Vice-líder); total no fim. Só membros: as crianças do cadastro próprio ficam para um relatório delas (com a idade numa data, ex.: Dia das Crianças).
 - **Crianças e Adolescentes** (FEAT-29 no TASKS, 2026-11-30): os menores de **todos os cadastros** (Crianças e Adolescentes e membros com menos de 18; os adolescentes que já viraram membro também contam). Filtros: igreja, **idade de/até** (padrão 0 a 17) e **idade calculada em** (abre o calendário). Decidido em 2026-11-30: **sem ministérios** (sem filtro, sem separar por ministério) e sem os atalhos Hoje/Dia das Crianças. A4 deitado, uma lista por igreja (uma por página), em ordem de nome: nº, nome, idade na data, nascimento, origem (Criança/Membro), responsáveis e telefone; no fim, o total e a contagem por idade (para os kits).
-- **Aniversariantes do mês** (FEAT-30 no TASKS, 2026-11-30): membros e crianças/adolescentes do cadastro; filtros igreja e mês (os 12 a partir do atual; em dezembro, janeiro já é do ano seguinte). A4 deitado, em ordem de dia e nome: dia, nome, idade que completa, nascimento, origem, cargo, igreja e telefone (da criança, o de um responsável); total no fim.
+- **Aniversariantes** (FEAT-30 no TASKS, 2026-11-30): membros e crianças/adolescentes do cadastro; filtros igreja e mês (os 12 a partir do atual; em dezembro, janeiro já é do ano seguinte). A4 deitado, em ordem de dia e nome: dia, nome, idade que completa, nascimento, origem, cargo, igreja e telefone (da criança, o de um responsável); total no fim.
+- **Membros** (FEAT-31 no TASKS, 2026-11-30; ajustado em 2026-12-01): filtros igreja, cargo (todos, um cargo ou "Sem cargo"), **ordem** (Alfabética ou Por cargo, com nome dentro do cargo) e **situação** (Ativos, Todos ou só Inativos). A4 deitado, uma igreja por página: nome, cargo (coluna), nascimento, idade, telefone e ministérios; inativos com o ícone de pessoa bloqueada e o nome sem negrito; no fim da igreja, o resumo por cargo.
+- **Ajustes de 2026-12-01:** descrição de cada relatório em uma linha só; no cabeçalho do PDF, "Relatório: <nome>"; em Crianças e Adolescentes, o campo **Data** (a data da idade) fica na mesma linha de "Idade de / até", os três com a mesma largura; em Aniversariantes, o Mês ocupa metade da largura da Igreja.
+- **Resumo da igreja** (FEAT-33 no TASKS, 2026-12-01; grupo Estatística): filtro igreja. A4 retrato, uma página por igreja (e o total geral em "Todas as igrejas"): membros ativos, inativos e crianças do cadastro; dos ativos, sexo, faixa etária, estado civil, cargo, batismo e participação em ministérios, com quantidade, porcentagem e barra.
 - **Calendário** do app (2026-11-30): diálogo próprio (`AppDatePickerDialog`), em português, fundo branco como os outros diálogos, título inteiro, data por extenso e Cancelar/Confirmar (vale também para Membros e Pedido de Oração).
-- **Próximos candidatos:** membros por igreja/cargo, lista de presença.
+- **Próximos candidatos:** lista de presença.
+
+### Documentos de membro (feito em 2026-12-01)
+
+- **Ficha do membro** (FEAT-32 no TASKS): ícone de impressão no cadastro do membro (na edição) e em cada linha da lista de membros (Secretaria/Administrador). PDF com o cadastro completo por seções (dados pessoais, responsáveis do menor, contato, endereço, vida na igreja, observações), do que está salvo.
+- **Relatórios & Documentos > Documentos** (só Secretaria/Administrador): lista com **Declaração de membro**, **Carta de recomendação** (válida por 90 dias) e **Carta de transferência**; busca do membro ativo pelo nome; nas cartas, a igreja de destino (obrigatória) e a cidade. Texto padrão no masculino ou feminino pelo sexo do cadastro, com a linha de assinatura da pastora presidente (Joana Pereira dos Santos), que assina à mão: sem a imagem da assinatura (decidido em 2026-12-01). PDFs em Documentos\eChurch\Documentos.
+- A carta de transferência **não desativa** o membro: isso continua no cadastro, com o motivo "Transferido para outra igreja".
 
 ### Credenciais (carteirinhas) de membro (feito em 2026-11-29)
 
@@ -205,7 +225,7 @@ Tela **Configurações > Geral** (FEAT-25 no TASKS), para todos os usuários:
    - **Maioridade** (18): o cadastro de Crianças e Adolescentes vai até um ano antes (e as faixas de ministério), o filtro "Menores de N", líder/vice de ministério com N anos ou mais, o aviso "fez N anos" e o nome da mãe obrigatório.
    Coerência: criança até < Tornar membro ≤ maioridade, com a maioridade de 16 a 21. As faixas próprias de cada ministério (Soldadinhos 3–10, Aviva 11–17) continuam no cadastro de Ministérios. Script `scripts/sql/2026-11-29-regras-do-sistema.sql` (tabela `system_rules`, uma linha; vazia = os valores de antes), também no `dump_en.sql`.
 
-Menu (2026-11-29): Igrejas fica em Secretaria, acima de Pedido de Oração; Eventos aparece como "Em breve" (como Financeiro e Pastoral).
+Menu (2026-11-29): Igrejas fica em Secretaria, acima de Pedido de Oração; Eventos aparece como "Em breve" (como Financeiro e Pastoral). Em 2026-12-01 Eventos saiu do "Em breve" (ver Eventos).
 
 ---
 

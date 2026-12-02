@@ -13,15 +13,26 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 /// Tela "Notificações" (sino da barra superior): os avisos para a secretaria decidir, mais recentes primeiro.
-/// "Abrir" leva ao cadastro (criança) ou direto à revisão em Membros (duplicados, cônjuges); "Dispensar" tira o caso.
-class const NotificationsScreen({super.key, required final NotificationsViewModel viewModel}) extends StatelessWidget {
+/// "Abrir" leva ao cadastro (criança), direto à revisão em Membros (duplicados, cônjuges) ou às Igrejas (alvará; só para
+/// o Administrador, [canOpenChurches]); "Dispensar" tira o caso.
+class const NotificationsScreen({super.key, required final NotificationsViewModel viewModel, final bool canOpenChurches = false}) extends StatelessWidget {
   static IconData iconOf(NotificationKind kind) => switch (kind) {
     NotificationKind.childNoMinistry => Icons.diversity_3_outlined,
     NotificationKind.childOutOfRange => Icons.swap_horiz,
     NotificationKind.childAdult => Icons.cake_outlined,
     NotificationKind.duplicates => Icons.content_copy_outlined,
     NotificationKind.spouseReview => Icons.favorite_border,
+    NotificationKind.churchPermitExpiring => Icons.event_note_outlined,
+    NotificationKind.churchPermitExpired => Icons.gpp_maybe_outlined,
     NotificationKind.other => Icons.notifications_none_outlined,
+  };
+
+  /// Tem para onde abrir (o alvará só abre para o Administrador, que edita as igrejas).
+  bool _canOpen(AppNotification notification) => switch (notification.target) {
+    NotificationTarget.child => notification.targetId != null,
+    NotificationTarget.duplicates || NotificationTarget.spouseReview => true,
+    NotificationTarget.church => canOpenChurches,
+    NotificationTarget.none => false,
   };
 
   Future<void> _open(BuildContext context, AppNotification notification) async {
@@ -43,6 +54,8 @@ class const NotificationsScreen({super.key, required final NotificationsViewMode
         context.read<DashboardViewModel>().openMembers(MembersView.duplicates);
       case NotificationTarget.spouseReview:
         context.read<DashboardViewModel>().openMembers(MembersView.spouseReview);
+      case NotificationTarget.church when canOpenChurches:
+        context.read<DashboardViewModel>().selectNavItem(DashboardViewModel.churchesNavItem);
       default:
     }
   }
@@ -131,7 +144,7 @@ class const NotificationsScreen({super.key, required final NotificationsViewMode
                     separatorBuilder: (_, _) => const SizedBox(height: 10),
                     itemBuilder: (context, index) => _NotificationCard(
                       notification: items[index],
-                      onOpen: () => _open(context, items[index]),
+                      onOpen: _canOpen(items[index]) ? () => _open(context, items[index]) : null,
                       onDismiss: items[index].dismissable ? () => _dismiss(context, items[index]) : null,
                     ),
                   ),
@@ -145,7 +158,7 @@ class const NotificationsScreen({super.key, required final NotificationsViewMode
   }
 }
 
-class const _NotificationCard({required final AppNotification notification, required final VoidCallback onOpen, final VoidCallback? onDismiss}) extends StatelessWidget {
+class const _NotificationCard({required final AppNotification notification, final VoidCallback? onOpen, final VoidCallback? onDismiss}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final details = [
@@ -165,8 +178,13 @@ class const _NotificationCard({required final AppNotification notification, requ
           children: [
             CircleAvatar(
               radius: 20,
-              backgroundColor: AppColors.primarySubtle,
-              child: Icon(NotificationsScreen.iconOf(notification.kind), color: AppColors.primary, size: 20),
+              // Alvará vencido em destaque (vermelho); os demais na cor da igreja.
+              backgroundColor: notification.kind == NotificationKind.churchPermitExpired ? AppColors.errorBg : AppColors.primarySubtle,
+              child: Icon(
+                NotificationsScreen.iconOf(notification.kind),
+                color: notification.kind == NotificationKind.churchPermitExpired ? AppColors.error : AppColors.primary,
+                size: 20,
+              ),
             ),
             Expanded(
               child: Column(
@@ -183,7 +201,7 @@ class const _NotificationCard({required final AppNotification notification, requ
               ),
             ),
             if (onDismiss != null) TextButton(onPressed: onDismiss, child: const Text('Dispensar')),
-            FilledButton.tonal(onPressed: onOpen, child: const Text('Abrir')),
+            if (onOpen != null) FilledButton.tonal(onPressed: onOpen, child: const Text('Abrir')),
           ],
         ),
       ),

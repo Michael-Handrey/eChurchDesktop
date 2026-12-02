@@ -7,6 +7,12 @@ enum NotificationKind {
   childAdult('CHILD_ADULT'),
   duplicates('DUPLICATES'),
   spouseReview('SPOUSE_REVIEW'),
+
+  /// Alvará da igreja vence em breve (60 dias antes).
+  churchPermitExpiring('CHURCH_PERMIT_EXPIRING'),
+
+  /// Alvará da igreja vencido.
+  churchPermitExpired('CHURCH_PERMIT_EXPIRED'),
   other('');
 
   const NotificationKind(this.apiValue);
@@ -21,6 +27,9 @@ enum NotificationTarget {
   child('CHILD'),
   duplicates('DUPLICATES'),
   spouseReview('SPOUSE_REVIEW'),
+
+  /// O cadastro da igreja (Secretaria > Igrejas; só o Administrador).
+  church('CHURCH'),
   none('');
 
   const NotificationTarget(this.apiValue);

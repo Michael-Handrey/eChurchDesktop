@@ -1,3 +1,6 @@
+import 'package:echurch_desktop/data/repositories/event/event_repository.dart';
+import 'package:echurch_desktop/data/repositories/event/event_repository_remote.dart';
+import 'package:echurch_desktop/data/services/api/event_api.dart';
 import 'package:echurch_desktop/data/repositories/report/report_repository.dart';
 import 'package:echurch_desktop/data/repositories/report/report_repository_remote.dart';
 import 'package:echurch_desktop/data/services/api/report_api.dart';
@@ -117,6 +120,8 @@ class const ApplicationBindings({super.key, required final Widget child}) extend
         Provider<CredentialRepository>(create: (context) => CredentialRepositoryRemote(api: context.read())),
         Provider<DocumentFiles>(create: (_) => DocumentFilesWindows()),
         Provider(create: (context) => ReportApi(context.read())),
+        Provider(create: (context) => EventApi(context.read())),
+        Provider<EventRepository>(create: (context) => EventRepositoryRemote(api: context.read())),
         Provider<ReportRepository>(create: (context) => ReportRepositoryRemote(api: context.read())),
 
         Provider(create: (context) => DashboardApi(context.read())),

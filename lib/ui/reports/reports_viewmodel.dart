@@ -4,13 +4,18 @@ import 'package:echurch_desktop/core/logging/app_logger.dart';
 import 'package:echurch_desktop/core/result.dart';
 import 'package:echurch_desktop/core/system/system_rules_notifier.dart';
 import 'package:echurch_desktop/core/view_model_initializable.dart';
+import 'package:echurch_desktop/data/repositories/member/member_repository.dart';
 import 'package:echurch_desktop/data/repositories/ministry/ministry_repository.dart';
 import 'package:echurch_desktop/data/repositories/report/report_repository.dart';
 import 'package:echurch_desktop/data/services/local/document_files.dart';
 import 'package:echurch_desktop/domain/models/church/church_summary.dart';
+import 'package:echurch_desktop/domain/models/member/member.dart';
 import 'package:echurch_desktop/domain/models/ministry/ministry.dart';
 import 'package:echurch_desktop/ui/reports/report_catalog.dart';
 import 'package:flutter/foundation.dart';
+
+/// Situação dos membros no relatório Membros: só os ativos, todos (ativos e inativos) ou só os inativos.
+enum MemberSituation { active, all, inactive }
 
 /// Central de relatórios (Relatórios & Documentos > Relatórios; Secretaria e Administrador): a lista da esquerda
 /// (agrupada, com busca) escolhe o relatório; o painel da direita tem os filtros dele e "Gerar PDF".
@@ -18,6 +23,7 @@ import 'package:flutter/foundation.dart';
 class ReportsViewModel({
   required final ReportRepository _reports,
   required final MinistryRepository _ministryRepository,
+  required final MemberRepository _memberRepository,
   required final DocumentFiles _documents,
   required final ChurchContextNotifier _churchContext,
 
@@ -29,6 +35,9 @@ class ReportsViewModel({
 
   /// Os ministérios ativos da igreja do filtro (relatório Ministérios).
   late final loadMinistries = Command0<void>(_loadMinistries);
+
+  /// Os cargos eclesiásticos (relatório Membros por igreja e cargo).
+  late final loadRoles = Command0<void>(_loadRoles);
 
   /// Gera o PDF do relatório escolhido; devolve o caminho do arquivo gravado.
   late final generate = Command0<String>(_generate);
@@ -49,8 +58,20 @@ class ReportsViewModel({
   /// Aniversariantes: o mês (dia 1), começando no mês atual.
   late DateTime _birthdayMonth = DateTime(_now().year, _now().month);
 
+  /// Membros por igreja e cargo: cargo (nulo = todos; [withoutRole] = só os sem cargo) e se traz os inativos.
+  var _roles = const <EcclesiasticalRoleOption>[];
+  int? _roleId;
+  var _situation = MemberSituation.active;
+  var _byRole = false;
+
+  /// Valor do filtro de cargo para "Sem cargo".
+  static const withoutRole = -1;
+
   @override
-  void init() => loadMinistries.execute();
+  void init() {
+    loadMinistries.execute();
+    loadRoles.execute();
+  }
 
   // ---- Lista de relatórios ----
 
@@ -179,6 +200,50 @@ class ReportsViewModel({
     notifyListeners();
   }
 
+  // ---- Membros por igreja e cargo ----
+
+  List<EcclesiasticalRoleOption> get roles => _roles;
+
+  /// Cargo escolhido: nulo = todos; [withoutRole] = só os sem cargo.
+  int? get roleId => _roleId;
+  MemberSituation get situation => _situation;
+
+  /// Ordem: por cargo (e por nome dentro dele); falso = alfabética.
+  bool get byRole => _byRole;
+
+  void setByRole(bool value) {
+    if (value == _byRole) return;
+    _byRole = value;
+    notifyListeners();
+  }
+
+  void setRole(int? roleId) {
+    if (roleId == _roleId) return;
+    _roleId = roleId;
+    notifyListeners();
+  }
+
+  void setSituation(MemberSituation value) {
+    if (value == _situation) return;
+    _situation = value;
+    notifyListeners();
+  }
+
+  Future<Result<void>> _loadRoles() async {
+    try {
+      switch (await _memberRepository.roles()) {
+        case Ok(:final value):
+          _roles = value;
+          return Result.done;
+        case Error(:final error):
+          _log.error('Falha ao carregar os cargos', error: error, stackTrace: error.stackTrace);
+          return Result.error(error);
+      }
+    } finally {
+      notifyListeners();
+    }
+  }
+
   // ---- Gerar ----
 
   Future<Result<String>> _generate() async {
@@ -192,6 +257,15 @@ class ReportsViewModel({
         referenceDate: _referenceDate,
       ),
       ReportCatalog.birthdays => await _reports.birthdays(churchId: _churchId, month: _birthdayMonth.month, year: _birthdayMonth.year),
+      ReportCatalog.members => await _reports.members(
+        churchId: _churchId,
+        roleId: _roleId == withoutRole ? null : _roleId,
+        withoutRole: _roleId == withoutRole,
+        includeInactive: _situation == MemberSituation.all,
+        onlyInactive: _situation == MemberSituation.inactive,
+        byRole: _byRole,
+      ),
+      ReportCatalog.churchSummary => await _reports.churchSummary(churchId: _churchId),
       _ => throw StateError('Relatório sem geração: ${report.id}'),
     };
     switch (pdf) {
@@ -211,6 +285,7 @@ class ReportsViewModel({
   @override
   void dispose() {
     loadMinistries.dispose();
+    loadRoles.dispose();
     generate.dispose();
     super.dispose();
   }

@@ -33,32 +33,44 @@ abstract final class ReportCatalog {
   static const ministries = 'ministerios';
   static const children = 'criancas';
   static const birthdays = 'aniversariantes';
+  static const members = 'membros-cargo';
+  static const churchSummary = 'resumo-igreja';
 
   static const all = [
     ReportDefinition(
       id: ministries,
       group: 'Ministérios',
       title: 'Ministérios',
-      description: 'Os membros de cada ministério, com o cargo/função. Líder e vice-líder no topo; um ministério por página.',
+      description: 'Os membros de cada ministério, com o cargo/função, o líder e o vice.',
       icon: Icons.diversity_3_outlined,
     ),
     ReportDefinition(
       id: children,
       group: 'Crianças e Adolescentes',
       title: 'Crianças e Adolescentes',
-      description:
-          'Os menores numa faixa de idade (cadastro de Crianças e Adolescentes e membros), uma lista por igreja, com a idade '
-          'numa data (ex.: Dia das Crianças), nascimento, origem, responsáveis e telefone. No fim, o total e a contagem por idade.',
+      description: 'Os menores de cada igreja (crianças e membros), com a idade numa data.',
       icon: Icons.child_care_outlined,
     ),
     ReportDefinition(
       id: birthdays,
       group: 'Membros',
-      title: 'Aniversariantes do mês',
-      description:
-          'Membros e crianças que fazem aniversário no mês, em ordem de dia, com a idade que completam, nascimento, origem, '
-          'cargo, igreja e telefone.',
+      title: 'Aniversariantes',
+      description: 'Membros e crianças que fazem aniversário no mês escolhido.',
       icon: Icons.cake_outlined,
+    ),
+    ReportDefinition(
+      id: members,
+      group: 'Membros',
+      title: 'Membros',
+      description: 'Os membros de cada igreja, com cargo, idade, telefone e ministérios.',
+      icon: Icons.badge_outlined,
+    ),
+    ReportDefinition(
+      id: churchSummary,
+      group: 'Estatística',
+      title: 'Resumo da igreja',
+      description: 'Totais por sexo, idade, estado civil, cargo, batismo e ministérios.',
+      icon: Icons.insights_outlined,
     ),
   ];
 }

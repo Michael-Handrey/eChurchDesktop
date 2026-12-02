@@ -20,6 +20,9 @@ class const MembersTableWidget({
   required final ValueChanged<MemberRow> onDeactivate,
   required final ValueChanged<MemberRow> onReactivate,
   required final ValueChanged<MemberRow> onEdit,
+
+  /// Imprime a ficha do membro (nulo = sem o ícone).
+  final ValueChanged<MemberRow>? onPrint,
 }) extends StatelessWidget {
   static const _minWidth = 960.0;
 
@@ -70,7 +73,7 @@ class const MembersTableWidget({
       DataColumn(label: _heading('Telefone'), headingRowAlignment: .center, columnWidth: MaxColumnWidth(FixedColumnWidth(160), IntrinsicColumnWidth())),
       DataColumn(label: _heading('Aniversário'), headingRowAlignment: .center, columnWidth: MaxColumnWidth(FixedColumnWidth(120), IntrinsicColumnWidth())),
       DataColumn(label: _heading('Situação'), headingRowAlignment: .center, columnWidth: MaxColumnWidth(FixedColumnWidth(110), IntrinsicColumnWidth())),
-      if (canManage) DataColumn(label: _heading(''), columnWidth: MaxColumnWidth(FixedColumnWidth(290), IntrinsicColumnWidth())),
+      if (canManage) DataColumn(label: _heading(''), columnWidth: MaxColumnWidth(FixedColumnWidth(onPrint == null ? 290 : 340), IntrinsicColumnWidth())),
     ];
     return DataTable(
       columnSpacing: 24,
@@ -102,6 +105,13 @@ class const MembersTableWidget({
                           mainAxisAlignment: .end,
                           spacing: 8,
                           children: [
+                            if (onPrint case final print?)
+                              IconButton(
+                                key: ValueKey('member-print-${row.id}'),
+                                tooltip: 'Imprimir ficha do membro',
+                                onPressed: () => print(row),
+                                icon: const Icon(Icons.print_outlined, size: 20),
+                              ),
                             OutlinedButton.icon(
                               style: OutlinedButton.styleFrom(minimumSize: const Size(104, 36)),
                               onPressed: () => onEdit(row),

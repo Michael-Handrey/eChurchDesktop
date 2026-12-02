@@ -1,3 +1,5 @@
+import 'package:echurch_desktop/ui/documents/documents_screen.dart';
+import 'package:echurch_desktop/ui/events/events_screen.dart';
 import 'package:echurch_desktop/ui/reports/reports_screen.dart';
 import 'package:echurch_desktop/ui/members/credentials/credentials_screen.dart';
 import 'package:echurch_desktop/ui/settings/general_screen.dart';
@@ -63,6 +65,12 @@ class MainScreen extends StatelessWidget {
     if (selected == DashboardViewModel.reportsNavItem && (user?.canManage ?? false)) {
       return ReportsBindings(screenBuilder: (context) => ReportsScreen(viewModel: context.read()));
     }
+    if (selected == DashboardViewModel.eventsNavItem) {
+      return EventsBindings(screenBuilder: (context) => EventsScreen(viewModel: context.read()));
+    }
+    if (selected == DashboardViewModel.documentsNavItem && (user?.canManage ?? false)) {
+      return DocumentsBindings(screenBuilder: (context) => DocumentsScreen(viewModel: context.read()));
+    }
     if (selected == DashboardViewModel.generalNavItem) {
       return GeneralBindings(screenBuilder: (context) => GeneralScreen(viewModel: context.read()));
     }
@@ -76,7 +84,7 @@ class MainScreen extends StatelessWidget {
       );
     }
     if (selected == DashboardViewModel.notificationsNavItem && (user?.canManage ?? false)) {
-      return NotificationsScreen(viewModel: context.read());
+      return NotificationsScreen(viewModel: context.read(), canOpenChurches: isAdmin);
     }
     if (selected == DashboardViewModel.childrenNavItem && (user?.canManage ?? false)) {
       return ChildrenBindings(screenBuilder: (context) => ChildrenScreen(viewModel: context.read()));

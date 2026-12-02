@@ -1,3 +1,7 @@
+import 'dart:typed_data';
+
+import 'package:echurch_desktop/data/repositories/report/report_repository.dart';
+import 'package:echurch_desktop/data/services/local/document_files.dart';
 import 'package:echurch_desktop/core/church/church_context_notifier.dart';
 import 'package:echurch_desktop/core/exceptions/app_exception.dart';
 import 'package:echurch_desktop/core/result.dart';
@@ -150,6 +154,26 @@ class _FakeLookupRepository implements LookupRepository {
   Future<Result<CepAddress>> cep(String postalCode) async => cepResult == null ? Result.error(const NotFoundException()) : Result.ok(cepResult!);
 }
 
+class _FakeReports extends Fake implements ReportRepository {
+  final records = <int>[];
+
+  @override
+  Future<Result<Uint8List>> memberRecord(int personId) async {
+    records.add(personId);
+    return Result.ok(Uint8List.fromList([37, 80, 68, 70]));
+  }
+}
+
+class _FakeDocuments implements DocumentFiles {
+  final saved = <({String folder, String name})>[];
+
+  @override
+  Future<Result<String>> saveAndOpen({required String folder, required String name, required Uint8List bytes}) async {
+    saved.add((folder: folder, name: name));
+    return Result.ok('C:/Users/x/Documents/eChurch/$folder/$name');
+  }
+}
+
 const _secretaria = AuthSessionUser(login: 'maria', name: 'Maria', firstAccess: false, churchId: 1, roles: ['ROLE_SECRETARIA']);
 
 void main() {
@@ -173,6 +197,31 @@ void main() {
   }
 
   group('ViewModel', () {
+    test('ficha do membro: só na edição e para quem pode; grava em Documentos', () async {
+      final reports = _FakeReports();
+      final documents = _FakeDocuments();
+      final churchContext = ChurchContextNotifier(churchRepository: FakeChurchRepository(), sessionNotifier: sessionSignedInAs(_secretaria));
+      MemberFormViewModel vm({int? memberId, bool canPrint = true}) => MemberFormViewModel(
+        members: _FakeMemberRepository(),
+        lookup: _FakeLookupRepository(),
+        churchContext: churchContext,
+        memberId: memberId,
+        reports: reports,
+        documents: documents,
+        canPrintRecord: canPrint,
+        now: () => DateTime(2026, 12, 1, 10, 5, 9),
+      );
+      expect(vm().showPrintRecord, isFalse, reason: 'cadastro novo');
+      expect(vm(memberId: 10, canPrint: false).showPrintRecord, isFalse, reason: 'usuário de consulta');
+      final editing = vm(memberId: 10);
+      expect(editing.showPrintRecord, isTrue);
+
+      await editing.printRecord.execute();
+
+      expect(reports.records, [10]);
+      expect(documents.saved.single, (folder: 'Documentos', name: 'ficha-membro-10-20261201-100509.pdf'));
+    });
+
     test('novo: começa na igreja em uso; salvar vazio mostra os obrigatórios sem chamar a API', () async {
       final viewModel = await viewModelFor();
       expect(viewModel.isNew, isTrue);

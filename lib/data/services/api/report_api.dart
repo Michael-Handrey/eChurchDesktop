@@ -23,4 +23,24 @@ abstract class ReportApi {
   @POST('/v1/reports/birthdays')
   @DioResponseType(ResponseType.bytes)
   Future<List<int>> birthdays(@Body() BirthdaysReportRequest request);
+
+  /// Membros por igreja e cargo: o PDF (bytes). Erro 400 (ninguém para listar): JSON com a mensagem, também em bytes.
+  @POST('/v1/reports/members')
+  @DioResponseType(ResponseType.bytes)
+  Future<List<int>> members(@Body() MembersReportRequest request);
+
+  /// Ficha do membro: o PDF (bytes). Erro 400/403: JSON com a mensagem, também em bytes.
+  @POST('/v1/reports/member-record')
+  @DioResponseType(ResponseType.bytes)
+  Future<List<int>> memberRecord(@Body() MemberRecordRequest request);
+
+  /// Declaração de membro ou carta: o PDF (bytes). Erro 400 (inativo, carta sem destino): JSON com a mensagem, em bytes.
+  @POST('/v1/reports/member-document')
+  @DioResponseType(ResponseType.bytes)
+  Future<List<int>> memberDocument(@Body() MemberDocumentRequest request);
+
+  /// Resumo da igreja (estatística): o PDF (bytes).
+  @POST('/v1/reports/church-summary')
+  @DioResponseType(ResponseType.bytes)
+  Future<List<int>> churchSummary(@Body() ChurchSummaryRequest request);
 }

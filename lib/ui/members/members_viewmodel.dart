@@ -10,6 +10,8 @@ import 'package:echurch_desktop/core/logging/app_logger.dart';
 import 'package:echurch_desktop/core/result.dart';
 import 'package:echurch_desktop/core/view_model_initializable.dart';
 import 'package:echurch_desktop/data/repositories/member/member_repository.dart';
+import 'package:echurch_desktop/data/repositories/report/report_repository.dart';
+import 'package:echurch_desktop/data/services/local/document_files.dart';
 import 'package:echurch_desktop/domain/models/member/member_form.dart';
 import 'package:echurch_desktop/domain/models/member/member.dart';
 import 'package:flutter/foundation.dart';
@@ -28,6 +30,11 @@ class MembersViewModel({
   required final ChurchContextNotifier _churchContext,
   required final AuthSessionNotifier _session,
   final SystemRulesNotifier? _systemRules,
+
+  /// Ficha do membro em PDF (ícone de impressão na linha): só para quem pode (Secretaria/Administrador).
+  final ReportRepository? _reports,
+  final DocumentFiles? _documents,
+  final DateTime Function() _now = DateTime.now,
 }) extends ChangeNotifier implements ViewModelInitializable {
   static const pageSize = 20;
   static const maxDescription = 500;
@@ -39,6 +46,30 @@ class MembersViewModel({
   late final details = Command1<MemberDetails, int>(_details);
   late final deactivate = Command1<MemberDetails, MemberDeactivateArgs>(_deactivate);
   late final reactivate = Command1<MemberDetails, MemberRow>(_reactivate);
+
+  /// Gera a ficha do membro da linha e abre; devolve o caminho do PDF.
+  late final printRecord = Command1<String, MemberRow>(_printRecord);
+
+  /// Mostra o ícone de imprimir a ficha em cada linha.
+  bool get canPrintRecord => canManage && _reports != null && _documents != null;
+
+  Future<Result<String>> _printRecord(MemberRow member) async {
+    final reports = _reports;
+    final documents = _documents;
+    if (reports == null || documents == null) return Result.ok('');
+    switch (await reports.memberRecord(member.id)) {
+      case Ok(:final value):
+        final now = _now();
+        String two(int n) => n.toString().padLeft(2, '0');
+        final name = 'ficha-membro-${member.id}-${now.year}${two(now.month)}${two(now.day)}-${two(now.hour)}${two(now.minute)}${two(now.second)}.pdf';
+        final saved = await documents.saveAndOpen(folder: 'Documentos', name: name, bytes: value);
+        if (saved case Error(:final error)) _log.error('Falha ao gravar a ficha do membro', error: error, stackTrace: error.stackTrace);
+        return saved;
+      case Error(:final error):
+        _log.error('Falha ao gerar a ficha do membro', error: error, stackTrace: error.stackTrace);
+        return Result.error(error);
+    }
+  }
 
   MemberPage _page = const MemberPage(items: [], total: 0, page: 0, size: pageSize);
   var _roles = const <EcclesiasticalRoleOption>[];
@@ -347,6 +378,7 @@ class MembersViewModel({
     details.dispose();
     deactivate.dispose();
     reactivate.dispose();
+    printRecord.dispose();
     super.dispose();
   }
 }

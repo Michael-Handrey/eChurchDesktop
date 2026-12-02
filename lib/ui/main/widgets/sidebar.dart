@@ -157,10 +157,8 @@ class SidebarNavListWidget extends StatelessWidget {
                 SidebarSubmenuItemWidget(
                   icon: Icons.calendar_today_outlined,
                   label: 'Eventos',
-                  isSelected: false,
-                  badgeText: 'Em breve',
-                  isDisabled: true,
-                  onTap: () {},
+                  isSelected: viewModel.selectedNavItem == DashboardViewModel.eventsNavItem,
+                  onTap: () => viewModel.selectNavItem(DashboardViewModel.eventsNavItem),
                 ),
               ],
             ),
@@ -196,7 +194,7 @@ class SidebarNavListWidget extends StatelessWidget {
             padding: const EdgeInsets.only(left: 12, top: 4, bottom: 4),
             child: Column(
               children: [
-                // Relatórios e Credenciais (carteirinhas): só Secretaria e Administrador (a API também recusa).
+                // Relatórios, Credenciais (carteirinhas) e Documentos: só Secretaria e Administrador (a API também recusa).
                 if (user?.canManage ?? false) ...[
                   SidebarSubmenuItemWidget(
                     icon: Icons.summarize_outlined,
@@ -210,13 +208,13 @@ class SidebarNavListWidget extends StatelessWidget {
                     isSelected: viewModel.selectedNavItem == DashboardViewModel.credentialsNavItem,
                     onTap: () => viewModel.selectNavItem(DashboardViewModel.credentialsNavItem),
                   ),
+                  SidebarSubmenuItemWidget(
+                    icon: Icons.description_outlined,
+                    label: 'Documentos',
+                    isSelected: viewModel.selectedNavItem == DashboardViewModel.documentsNavItem,
+                    onTap: () => viewModel.selectNavItem(DashboardViewModel.documentsNavItem),
+                  ),
                 ],
-                SidebarSubmenuItemWidget(
-                  icon: Icons.description_outlined,
-                  label: 'Documentos',
-                  isSelected: viewModel.selectedNavItem == 'documentos',
-                  onTap: () => viewModel.selectNavItem('documentos'),
-                ),
               ],
             ),
           ),
