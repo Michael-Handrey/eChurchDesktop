@@ -35,7 +35,8 @@ Este documento define as diretrizes tecnológicas, arquiteturais e a estrutura d
 ## 📂 Estrutura de Pastas (por camada → feature)
 
 A organização segue o guia oficial de arquitetura do Flutter (MVVM em camadas `ui/`, `domain/`, `data/`),
-conforme definido em `../eChurchWorkspace/FLUTTER_GUIDE.md`. **Leia o guia antes de criar arquivos.**
+conforme o padrão genérico (skill `flutter-mvvm` do Claude Code) e as particularidades do eChurch em
+`../eChurchWorkspace/FLUTTER_PROJECT.md`. **Leia as particularidades antes de criar arquivos.**
 
 ```
 lib/
