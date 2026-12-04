@@ -4,9 +4,9 @@ Este documento define as diretrizes tecnológicas, arquiteturais e a estrutura d
 
 ## 🛠 Tech Stack
 
-* **Framework:** Flutter 3.47.5
+* **Framework:** Flutter 3.50.1 (fixado via FVM em `.fvmrc`)
 
-* **Linguagem:** Dart 3.13.1 (Restrição SDK: `>=3.13.1 <4.0.0`)
+* **Linguagem:** Dart 3.14.0 (Restrição SDK: `^3.14.0`)
 
 * **Arquitetura:** MVVM (Model-View-ViewModel) + Repository Pattern
 
