@@ -1,4 +1,4 @@
-import 'package:echurch_desktop/core/auth/auth_session_notifier.dart';
+import 'package:echurch_core/core/auth/auth_session_notifier.dart';
 import 'package:echurch_desktop/routing/routes.dart';
 import 'package:echurch_desktop/ui/auth/first_access/first_access_bindings.dart';
 import 'package:echurch_desktop/ui/auth/first_access/first_access_screen.dart';

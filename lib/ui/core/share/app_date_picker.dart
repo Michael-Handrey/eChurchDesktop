@@ -1,4 +1,4 @@
-import 'package:echurch_desktop/ui/core/theme/theme.dart';
+import 'package:echurch_core/ui/core/theme/theme.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Calendário do app (no lugar do `showDatePicker`): em português, no visual dos outros diálogos (fundo branco, título

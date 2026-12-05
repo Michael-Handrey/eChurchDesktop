@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
-import 'package:echurch_desktop/domain/models/prayer/prayer_request.dart';
-import 'package:echurch_desktop/ui/core/theme/theme.dart';
+import 'package:echurch_core/domain/models/prayer/prayer_request.dart';
+import 'package:echurch_core/ui/core/theme/theme.dart';
 import 'package:echurch_desktop/ui/prayer_requests/prayer_requests_viewmodel.dart';
 import 'package:echurch_desktop/ui/prayer_requests/widgets/prayer_request_status_chip.dart';
 import 'package:material_ui/material_ui.dart';

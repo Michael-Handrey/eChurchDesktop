@@ -34,43 +34,25 @@ Este documento define as diretrizes tecnológicas, arquiteturais e a estrutura d
 
 ## 📂 Estrutura de Pastas (por camada → feature)
 
-A organização segue o guia oficial de arquitetura do Flutter (MVVM em camadas `ui/`, `domain/`, `data/`),
-conforme o padrão genérico (skill `flutter-mvvm` do Claude Code) e as particularidades do eChurch em
+O que é comum aos apps — `core/`, `data/`,
+`domain/`, tema e `ErrorMessages` — fica no package `../eChurchCore` (`echurch_core`, imports `package:echurch_core/...`).
+Aqui ficam só as telas e o que é do Windows. Padrão: skill `flutter-mvvm` + particularidades em
 `../eChurchWorkspace/FLUTTER_PROJECT.md`. **Leia as particularidades antes de criar arquivos.**
 
 ```
 lib/
-│
-├── main.dart                       # Ponto de entrada: runApp(ApplicationBindings(child: MainApp()))
-│
+├── main.dart                       # runApp(ApplicationBindings(child: MainApp()))
 ├── config/
 │   ├── application_bindings.dart   # MultiProvider global (services, repositórios, notifiers, GoRouter)
-│   └── environment.dart            # BASE_URL via --dart-define (a criar)
-│
-├── core/                           # Infra genérica sem regra de negócio (a criar, copiar do guia)
-│   ├── command.dart / result.dart / view_model_initializable.dart
-│   ├── auth/auth_session_notifier.dart
-│   ├── exceptions/app_exception.dart
-│   └── logging/
-│
-├── data/                           # (a criar) repositórios + services (api retrofit, local storage, mappers)
-│
-├── domain/
-│   ├── models/<grupo>/             # Entidades puras (ex.: dashboard/quick_stat.dart)
-│   └── use_cases/                  # Só quando orquestra 2+ repositórios
-│
+│   └── environment.dart            # BASE_URL via --dart-define e versão do app
+├── data/services/local/            # document_folder / document_files (pasta dos documentos no Windows)
 ├── routing/
 │   ├── routes.dart                 # Constantes de path (Routes.login, Routes.dashboard...)
 │   └── router.dart                 # GoRouter com Bindings por rota
-│
 └── ui/
     ├── core/
-    │   ├── theme/                  # app_colors, app_theme, theme.dart (barrel)
-    │   └── share/                  # Widgets compartilhados entre features
+    │   ├── share/                  # Widgets compartilhados (AppErrorBanner, ConfirmDialog...)
+    │   └── window/                 # AppWindow, RouteWindowSizer (window_manager)
     ├── main/                       # Shell desktop: MainScreen, sidebar, top_header, MainBindings
-    ├── auth/login/                 # LoginBindings, LoginScreen, LoginViewModel, widgets/
-    ├── dashboard/                  # DashboardScreen, DashboardViewModel, widgets/
-    ├── members/                    # (futuro) list/, detail/, form/
-    ├── children/                   # (futuro)
-    └── prayer_requests/            # (futuro)
+    └── <feature>/                  # auth, dashboard, members, children, events, reports...
 ```

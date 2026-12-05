@@ -1,12 +1,12 @@
-import 'package:echurch_desktop/core/auth/auth_session_notifier.dart';
-import 'package:echurch_desktop/domain/models/auth/auth_session.dart';
+import 'package:echurch_core/core/auth/auth_session_notifier.dart';
+import 'package:echurch_core/domain/models/auth/auth_session.dart';
 import 'package:echurch_desktop/ui/dashboard/widgets/welcome_banner.dart';
 import 'package:echurch_desktop/ui/main/widgets/user_menu.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
-import '../support/user_admin_fakes.dart';
+import 'package:echurch_core/testing/user_admin_fakes.dart';
 
 void main() {
   test('saudação conforme a hora do dia', () {

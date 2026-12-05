@@ -1,10 +1,10 @@
-import 'package:echurch_desktop/core/exceptions/app_exception.dart';
-import 'package:echurch_desktop/core/result.dart';
-import 'package:echurch_desktop/domain/models/event/church_event.dart';
+import 'package:echurch_core/core/exceptions/app_exception.dart';
+import 'package:echurch_core/core/result.dart';
+import 'package:echurch_core/domain/models/event/church_event.dart';
 import 'package:echurch_desktop/ui/core/share/app_date_picker.dart';
 import 'package:echurch_desktop/ui/core/share/app_error_banner.dart';
-import 'package:echurch_desktop/ui/core/share/error_messages.dart';
-import 'package:echurch_desktop/ui/core/theme/theme.dart';
+import 'package:echurch_core/ui/core/share/error_messages.dart';
+import 'package:echurch_core/ui/core/theme/theme.dart';
 import 'package:echurch_desktop/ui/events/events_viewmodel.dart';
 import 'package:echurch_desktop/ui/members/form/widgets/form_fields.dart';
 import 'package:flutter/services.dart';

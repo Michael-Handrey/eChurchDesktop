@@ -1,20 +1,20 @@
-import 'package:echurch_desktop/core/church/church_context_notifier.dart';
-import 'package:echurch_desktop/core/exceptions/app_exception.dart';
-import 'package:echurch_desktop/core/result.dart';
+import 'package:echurch_core/core/church/church_context_notifier.dart';
+import 'package:echurch_core/core/exceptions/app_exception.dart';
+import 'package:echurch_core/core/result.dart';
 
 import 'dart:typed_data';
 
-import 'package:echurch_desktop/data/repositories/prayer_request/prayer_request_repository.dart';
+import 'package:echurch_core/data/repositories/prayer_request/prayer_request_repository.dart';
 import 'package:echurch_desktop/data/services/local/document_files.dart';
-import 'package:echurch_desktop/domain/models/auth/auth_session.dart';
-import 'package:echurch_desktop/domain/models/church/church_summary.dart';
-import 'package:echurch_desktop/domain/models/prayer/prayer_request.dart';
+import 'package:echurch_core/domain/models/auth/auth_session.dart';
+import 'package:echurch_core/domain/models/church/church_summary.dart';
+import 'package:echurch_core/domain/models/prayer/prayer_request.dart';
 import 'package:echurch_desktop/ui/prayer_requests/prayer_requests_screen.dart';
 import 'package:echurch_desktop/ui/prayer_requests/prayer_requests_viewmodel.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../support/user_admin_fakes.dart';
+import 'package:echurch_core/testing/user_admin_fakes.dart';
 
 const _newActions = {PrayerRequestAction.edit, PrayerRequestAction.inVase, PrayerRequestAction.reject};
 

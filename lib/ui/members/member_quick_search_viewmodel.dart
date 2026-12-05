@@ -1,13 +1,13 @@
 import 'dart:async';
 
-import 'package:echurch_desktop/core/auth/auth_session_notifier.dart';
-import 'package:echurch_desktop/core/command.dart';
-import 'package:echurch_desktop/core/logging/app_logger.dart';
-import 'package:echurch_desktop/core/result.dart';
-import 'package:echurch_desktop/data/repositories/child/child_repository.dart';
-import 'package:echurch_desktop/data/repositories/member/member_repository.dart';
-import 'package:echurch_desktop/domain/models/child/child.dart';
-import 'package:echurch_desktop/domain/models/member/member.dart';
+import 'package:echurch_core/core/auth/auth_session_notifier.dart';
+import 'package:echurch_core/core/command.dart';
+import 'package:echurch_core/core/logging/app_logger.dart';
+import 'package:echurch_core/core/result.dart';
+import 'package:echurch_core/data/repositories/child/child_repository.dart';
+import 'package:echurch_core/data/repositories/member/member_repository.dart';
+import 'package:echurch_core/domain/models/child/child.dart';
+import 'package:echurch_core/domain/models/member/member.dart';
 import 'package:flutter/foundation.dart';
 
 /// Busca rápida da barra superior: acha um membro pelo nome, telefone ou (Secretaria/Administrador)

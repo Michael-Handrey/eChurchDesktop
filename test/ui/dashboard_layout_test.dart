@@ -1,12 +1,12 @@
-import 'package:echurch_desktop/core/auth/auth_session_notifier.dart';
-import 'package:echurch_desktop/core/church/church_context_notifier.dart';
-import 'package:echurch_desktop/core/exceptions/app_exception.dart';
-import 'package:echurch_desktop/core/result.dart';
-import 'package:echurch_desktop/data/repositories/dashboard/dashboard_repository.dart';
-import 'package:echurch_desktop/domain/models/auth/auth_session.dart';
-import 'package:echurch_desktop/domain/models/dashboard/birthday.dart';
-import 'package:echurch_desktop/domain/models/dashboard/quick_stat.dart';
-import 'package:echurch_desktop/domain/models/dashboard/recent_activity.dart';
+import 'package:echurch_core/core/auth/auth_session_notifier.dart';
+import 'package:echurch_core/core/church/church_context_notifier.dart';
+import 'package:echurch_core/core/exceptions/app_exception.dart';
+import 'package:echurch_core/core/result.dart';
+import 'package:echurch_core/data/repositories/dashboard/dashboard_repository.dart';
+import 'package:echurch_core/domain/models/auth/auth_session.dart';
+import 'package:echurch_core/domain/models/dashboard/birthday.dart';
+import 'package:echurch_core/domain/models/dashboard/quick_stat.dart';
+import 'package:echurch_core/domain/models/dashboard/recent_activity.dart';
 import 'package:echurch_desktop/ui/dashboard/dashboard_screen.dart';
 import 'package:echurch_desktop/ui/dashboard/dashboard_viewmodel.dart';
 import 'package:echurch_desktop/ui/dashboard/home_viewmodel.dart';
@@ -17,7 +17,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
-import '../support/user_admin_fakes.dart';
+import 'package:echurch_core/testing/user_admin_fakes.dart';
 
 DateTime get _today {
   final now = DateTime.now();

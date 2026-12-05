@@ -1,8 +1,8 @@
 import 'package:echurch_desktop/config/application_bindings.dart';
 import 'package:echurch_desktop/config/environment.dart';
-import 'package:echurch_desktop/core/logging/app_logger.dart';
-import 'package:echurch_desktop/core/logging/log_output.dart';
-import 'package:echurch_desktop/ui/core/theme/theme.dart';
+import 'package:echurch_core/core/logging/app_logger.dart';
+import 'package:echurch_core/core/logging/log_output.dart';
+import 'package:echurch_core/ui/core/theme/theme.dart';
 import 'package:echurch_desktop/ui/core/window/app_window.dart';
 import 'package:echurch_desktop/ui/core/window/route_window_sizer.dart';
 import 'package:flutter/foundation.dart';

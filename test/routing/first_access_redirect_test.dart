@@ -1,10 +1,10 @@
-import 'package:echurch_desktop/core/auth/auth_session_notifier.dart';
-import 'package:echurch_desktop/core/result.dart';
-import 'package:echurch_desktop/data/repositories/account/account_repository.dart';
-import 'package:echurch_desktop/data/repositories/auth_session/auth_session_repository_local.dart';
-import 'package:echurch_desktop/domain/use_cases/auth/auth_logout_use_case.dart';
-import 'package:echurch_desktop/domain/use_cases/auth/auth_refresh_session_use_case.dart';
-import 'package:echurch_desktop/domain/use_cases/auth/auth_restore_session_use_case.dart';
+import 'package:echurch_core/core/auth/auth_session_notifier.dart';
+import 'package:echurch_core/core/result.dart';
+import 'package:echurch_core/data/repositories/account/account_repository.dart';
+import 'package:echurch_core/data/repositories/auth_session/auth_session_repository_local.dart';
+import 'package:echurch_core/domain/use_cases/auth/auth_logout_use_case.dart';
+import 'package:echurch_core/domain/use_cases/auth/auth_refresh_session_use_case.dart';
+import 'package:echurch_core/domain/use_cases/auth/auth_restore_session_use_case.dart';
 import 'package:echurch_desktop/routing/router.dart';
 import 'package:echurch_desktop/routing/routes.dart';
 import 'package:echurch_desktop/ui/auth/first_access/first_access_screen.dart';
@@ -12,7 +12,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 
-import '../support/auth_fakes.dart';
+import 'package:echurch_core/testing/auth_fakes.dart';
 
 class _NoopAccountRepository implements AccountRepository {
   @override

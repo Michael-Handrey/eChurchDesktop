@@ -1,5 +1,5 @@
-import 'package:echurch_desktop/core/auth/auth_session_notifier.dart';
-import 'package:echurch_desktop/domain/models/auth/auth_session.dart';
+import 'package:echurch_core/core/auth/auth_session_notifier.dart';
+import 'package:echurch_core/domain/models/auth/auth_session.dart';
 import 'package:echurch_desktop/ui/dashboard/dashboard_screen.dart';
 import 'package:echurch_desktop/ui/dashboard/dashboard_viewmodel.dart';
 import 'package:echurch_desktop/ui/dashboard/widgets/quick_action_cards.dart';
@@ -9,7 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
-import '../support/user_admin_fakes.dart';
+import 'package:echurch_core/testing/user_admin_fakes.dart';
 
 const _lider = AuthSessionUser(login: 'ana', name: 'Ana Souza', firstAccess: false, churchId: 1, roles: [AuthSessionUser.ministryLeaderRole]);
 const _liderQueConsulta = AuthSessionUser(login: 'ana', name: 'Ana Souza', firstAccess: false, churchId: 1, roles: [AuthSessionUser.ministryLeaderRole, AuthSessionUser.userRole]);

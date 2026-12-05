@@ -1,10 +1,10 @@
-import 'package:echurch_desktop/domain/models/child/child.dart';
-import 'package:echurch_desktop/domain/models/member/member.dart';
-import 'package:echurch_desktop/domain/models/member/member_form.dart';
+import 'package:echurch_core/domain/models/child/child.dart';
+import 'package:echurch_core/domain/models/member/member.dart';
+import 'package:echurch_core/domain/models/member/member_form.dart';
 import 'package:echurch_desktop/ui/children/children_screen.dart';
 import 'package:echurch_desktop/ui/children/widgets/child_form_dialog.dart';
 import 'package:echurch_desktop/ui/dashboard/dashboard_viewmodel.dart';
-import 'package:echurch_desktop/ui/core/theme/theme.dart';
+import 'package:echurch_core/ui/core/theme/theme.dart';
 import 'package:echurch_desktop/ui/members/member_quick_search_viewmodel.dart';
 import 'package:echurch_desktop/ui/members/members_viewmodel.dart';
 import 'package:echurch_desktop/ui/members/widgets/member_details_dialog.dart';

@@ -1,9 +1,9 @@
-import 'package:echurch_desktop/core/auth/auth_session_notifier.dart';
-import 'package:echurch_desktop/core/church/church_context_notifier.dart';
-import 'package:echurch_desktop/core/result.dart';
+import 'package:echurch_core/core/auth/auth_session_notifier.dart';
+import 'package:echurch_core/core/church/church_context_notifier.dart';
+import 'package:echurch_core/core/result.dart';
 import 'package:echurch_desktop/data/services/local/document_folder.dart';
-import 'package:echurch_desktop/ui/core/share/error_messages.dart';
-import 'package:echurch_desktop/ui/core/theme/theme.dart';
+import 'package:echurch_core/ui/core/share/error_messages.dart';
+import 'package:echurch_core/ui/core/theme/theme.dart';
 import 'package:echurch_desktop/ui/dashboard/dashboard_viewmodel.dart';
 import 'package:echurch_desktop/ui/notifications/notifications_viewmodel.dart';
 import 'package:echurch_desktop/ui/main/widgets/member_quick_search.dart';

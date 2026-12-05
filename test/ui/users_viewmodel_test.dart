@@ -1,10 +1,10 @@
-import 'package:echurch_desktop/core/exceptions/app_exception.dart';
-import 'package:echurch_desktop/core/result.dart';
-import 'package:echurch_desktop/domain/models/user/managed_user.dart';
+import 'package:echurch_core/core/exceptions/app_exception.dart';
+import 'package:echurch_core/core/result.dart';
+import 'package:echurch_core/domain/models/user/managed_user.dart';
 import 'package:echurch_desktop/ui/users/users_viewmodel.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../support/user_admin_fakes.dart';
+import 'package:echurch_core/testing/user_admin_fakes.dart';
 
 void main() {
   late FakeUserAdminRepository repository;

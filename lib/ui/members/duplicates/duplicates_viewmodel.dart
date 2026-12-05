@@ -1,10 +1,10 @@
-import 'package:echurch_desktop/core/command.dart';
-import 'package:echurch_desktop/core/logging/app_logger.dart';
-import 'package:echurch_desktop/core/result.dart';
-import 'package:echurch_desktop/core/view_model_initializable.dart';
-import 'package:echurch_desktop/data/repositories/member/member_repository.dart';
-import 'package:echurch_desktop/domain/models/member/duplicate.dart';
-import 'package:echurch_desktop/domain/models/member/member.dart';
+import 'package:echurch_core/core/command.dart';
+import 'package:echurch_core/core/logging/app_logger.dart';
+import 'package:echurch_core/core/result.dart';
+import 'package:echurch_core/core/view_model_initializable.dart';
+import 'package:echurch_core/data/repositories/member/member_repository.dart';
+import 'package:echurch_core/domain/models/member/duplicate.dart';
+import 'package:echurch_core/domain/models/member/member.dart';
 import 'package:flutter/foundation.dart';
 
 /// Cadastros duplicados, um caso por vez: a secretaria escolhe qual cadastro fica e, nos campos

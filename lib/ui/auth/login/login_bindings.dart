@@ -1,4 +1,4 @@
-import 'package:echurch_desktop/domain/use_cases/auth/auth_login_use_case.dart';
+import 'package:echurch_core/domain/use_cases/auth/auth_login_use_case.dart';
 import 'package:echurch_desktop/ui/auth/login/login_viewmodel.dart';
 import 'package:flutter/widgets.dart';
 import 'package:provider/provider.dart';

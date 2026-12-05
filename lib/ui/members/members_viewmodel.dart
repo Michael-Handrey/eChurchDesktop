@@ -1,19 +1,19 @@
-import 'package:echurch_desktop/core/system/system_rules_notifier.dart';
-import 'package:echurch_desktop/domain/models/system/system_info.dart';
+import 'package:echurch_core/core/system/system_rules_notifier.dart';
+import 'package:echurch_core/domain/models/system/system_info.dart';
 
 import 'dart:async';
 
-import 'package:echurch_desktop/core/auth/auth_session_notifier.dart';
-import 'package:echurch_desktop/core/church/church_context_notifier.dart';
-import 'package:echurch_desktop/core/command.dart';
-import 'package:echurch_desktop/core/logging/app_logger.dart';
-import 'package:echurch_desktop/core/result.dart';
-import 'package:echurch_desktop/core/view_model_initializable.dart';
-import 'package:echurch_desktop/data/repositories/member/member_repository.dart';
-import 'package:echurch_desktop/data/repositories/report/report_repository.dart';
+import 'package:echurch_core/core/auth/auth_session_notifier.dart';
+import 'package:echurch_core/core/church/church_context_notifier.dart';
+import 'package:echurch_core/core/command.dart';
+import 'package:echurch_core/core/logging/app_logger.dart';
+import 'package:echurch_core/core/result.dart';
+import 'package:echurch_core/core/view_model_initializable.dart';
+import 'package:echurch_core/data/repositories/member/member_repository.dart';
+import 'package:echurch_core/data/repositories/report/report_repository.dart';
 import 'package:echurch_desktop/data/services/local/document_files.dart';
-import 'package:echurch_desktop/domain/models/member/member_form.dart';
-import 'package:echurch_desktop/domain/models/member/member.dart';
+import 'package:echurch_core/domain/models/member/member_form.dart';
+import 'package:echurch_core/domain/models/member/member.dart';
 import 'package:flutter/foundation.dart';
 
 /// Aba da tela: ativos, inativos ou todos.

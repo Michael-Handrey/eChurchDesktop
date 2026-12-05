@@ -1,16 +1,16 @@
-import 'package:echurch_desktop/core/auth/auth_session_notifier.dart';
-import 'package:echurch_desktop/data/repositories/auth_session/auth_session_repository_local.dart';
-import 'package:echurch_desktop/domain/models/auth/auth_session.dart';
-import 'package:echurch_desktop/domain/use_cases/auth/auth_logout_use_case.dart';
-import 'package:echurch_desktop/domain/use_cases/auth/auth_refresh_session_use_case.dart';
-import 'package:echurch_desktop/domain/use_cases/auth/auth_restore_session_use_case.dart';
+import 'package:echurch_core/core/auth/auth_session_notifier.dart';
+import 'package:echurch_core/data/repositories/auth_session/auth_session_repository_local.dart';
+import 'package:echurch_core/domain/models/auth/auth_session.dart';
+import 'package:echurch_core/domain/use_cases/auth/auth_logout_use_case.dart';
+import 'package:echurch_core/domain/use_cases/auth/auth_refresh_session_use_case.dart';
+import 'package:echurch_core/domain/use_cases/auth/auth_restore_session_use_case.dart';
 import 'package:echurch_desktop/routing/routes.dart';
 import 'package:echurch_desktop/ui/splash/splash_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../support/auth_fakes.dart';
+import 'package:echurch_core/testing/auth_fakes.dart';
 
 const _boot = Duration(milliseconds: 1500);
 const _read = Duration(milliseconds: 1200);

@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
-import 'package:echurch_desktop/domain/models/user/managed_user.dart';
-import 'package:echurch_desktop/ui/core/theme/theme.dart';
+import 'package:echurch_core/domain/models/user/managed_user.dart';
+import 'package:echurch_core/ui/core/theme/theme.dart';
 import 'package:echurch_desktop/ui/users/users_viewmodel.dart';
 import 'package:echurch_desktop/ui/users/widgets/access_chip.dart';
 import 'package:material_ui/material_ui.dart';

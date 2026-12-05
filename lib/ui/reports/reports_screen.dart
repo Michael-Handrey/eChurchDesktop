@@ -1,8 +1,8 @@
-import 'package:echurch_desktop/core/result.dart';
-import 'package:echurch_desktop/core/view_model_initializable.dart';
+import 'package:echurch_core/core/result.dart';
+import 'package:echurch_core/core/view_model_initializable.dart';
 import 'package:echurch_desktop/ui/core/share/app_date_picker.dart';
-import 'package:echurch_desktop/ui/core/share/error_messages.dart';
-import 'package:echurch_desktop/ui/core/theme/theme.dart';
+import 'package:echurch_core/ui/core/share/error_messages.dart';
+import 'package:echurch_core/ui/core/theme/theme.dart';
 import 'package:echurch_desktop/ui/reports/report_catalog.dart';
 import 'package:echurch_desktop/ui/reports/reports_viewmodel.dart';
 import 'package:material_ui/material_ui.dart';

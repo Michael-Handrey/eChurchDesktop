@@ -1,16 +1,16 @@
 import 'dart:async';
 
-import 'package:echurch_desktop/core/command.dart';
-import 'package:echurch_desktop/core/exceptions/app_exception.dart';
-import 'package:echurch_desktop/core/logging/app_logger.dart';
-import 'package:echurch_desktop/core/result.dart';
-import 'package:echurch_desktop/core/view_model_initializable.dart';
-import 'package:echurch_desktop/data/repositories/church/church_admin_repository.dart';
-import 'package:echurch_desktop/data/repositories/member/lookup_repository.dart';
-import 'package:echurch_desktop/data/repositories/member/member_repository.dart';
-import 'package:echurch_desktop/domain/models/church/church_details.dart';
-import 'package:echurch_desktop/domain/models/member/member.dart';
-import 'package:echurch_desktop/domain/models/member/member_form.dart';
+import 'package:echurch_core/core/command.dart';
+import 'package:echurch_core/core/exceptions/app_exception.dart';
+import 'package:echurch_core/core/logging/app_logger.dart';
+import 'package:echurch_core/core/result.dart';
+import 'package:echurch_core/core/view_model_initializable.dart';
+import 'package:echurch_core/data/repositories/church/church_admin_repository.dart';
+import 'package:echurch_core/data/repositories/member/lookup_repository.dart';
+import 'package:echurch_core/data/repositories/member/member_repository.dart';
+import 'package:echurch_core/domain/models/church/church_details.dart';
+import 'package:echurch_core/domain/models/member/member.dart';
+import 'package:echurch_core/domain/models/member/member_form.dart';
 import 'package:flutter/foundation.dart';
 
 /// Cadastro ([church] nulo: filial da sede) ou edição de uma igreja: dados, endereço (com CEP), contato e

@@ -1,5 +1,5 @@
-import 'package:echurch_desktop/core/view_model_initializable.dart';
-import 'package:echurch_desktop/domain/models/church/church_details.dart';
+import 'package:echurch_core/core/view_model_initializable.dart';
+import 'package:echurch_core/domain/models/church/church_details.dart';
 import 'package:echurch_desktop/ui/churches/churches_viewmodel.dart';
 import 'package:echurch_desktop/ui/churches/form/church_form_viewmodel.dart';
 import 'package:flutter/widgets.dart';

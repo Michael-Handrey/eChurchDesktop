@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:echurch_desktop/core/auth/auth_session_notifier.dart';
+import 'package:echurch_core/core/auth/auth_session_notifier.dart';
 import 'package:echurch_desktop/routing/routes.dart';
 import 'package:echurch_desktop/ui/splash/widgets/splash_content.dart';
 import 'package:go_router/go_router.dart';

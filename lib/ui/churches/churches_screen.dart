@@ -1,11 +1,11 @@
-import 'package:echurch_desktop/core/result.dart';
-import 'package:echurch_desktop/domain/models/church/church_details.dart';
+import 'package:echurch_core/core/result.dart';
+import 'package:echurch_core/domain/models/church/church_details.dart';
 import 'package:echurch_desktop/ui/churches/churches_bindings.dart';
 import 'package:echurch_desktop/ui/churches/churches_viewmodel.dart';
 import 'package:echurch_desktop/ui/churches/form/church_form_screen.dart';
 import 'package:echurch_desktop/ui/core/share/confirm_dialog.dart';
-import 'package:echurch_desktop/ui/core/share/error_messages.dart';
-import 'package:echurch_desktop/ui/core/theme/theme.dart';
+import 'package:echurch_core/ui/core/share/error_messages.dart';
+import 'package:echurch_core/ui/core/theme/theme.dart';
 import 'package:echurch_desktop/ui/members/form/widgets/form_fields.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';

@@ -1,4 +1,4 @@
-import 'package:echurch_desktop/ui/core/theme/theme.dart';
+import 'package:echurch_core/ui/core/theme/theme.dart';
 import 'package:echurch_desktop/ui/dashboard/widgets/birthdays.dart';
 import 'package:echurch_desktop/ui/dashboard/widgets/mission_banner.dart';
 import 'package:echurch_desktop/ui/dashboard/widgets/quick_action_cards.dart';

@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:echurch_desktop/core/logging/app_logger.dart';
+import 'package:echurch_core/core/logging/app_logger.dart';
 import 'package:echurch_desktop/routing/routes.dart';
 import 'package:echurch_desktop/ui/core/window/app_window.dart';
 import 'package:flutter/widgets.dart';

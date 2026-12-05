@@ -1,7 +1,7 @@
-import 'package:echurch_desktop/core/result.dart';
-import 'package:echurch_desktop/domain/models/member/member_form.dart';
-import 'package:echurch_desktop/ui/core/share/error_messages.dart';
-import 'package:echurch_desktop/ui/core/theme/theme.dart';
+import 'package:echurch_core/core/result.dart';
+import 'package:echurch_core/domain/models/member/member_form.dart';
+import 'package:echurch_core/ui/core/share/error_messages.dart';
+import 'package:echurch_core/ui/core/theme/theme.dart';
 import 'package:echurch_desktop/ui/members/form/member_form_screen.dart';
 import 'package:echurch_desktop/ui/members/form/member_form_viewmodel.dart';
 import 'package:echurch_desktop/ui/members/form/widgets/form_fields.dart';

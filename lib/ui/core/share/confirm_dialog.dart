@@ -1,4 +1,4 @@
-import 'package:echurch_desktop/ui/core/theme/theme.dart';
+import 'package:echurch_core/ui/core/theme/theme.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Confirmação simples (sim/não). Devolve `true` quando confirmou.

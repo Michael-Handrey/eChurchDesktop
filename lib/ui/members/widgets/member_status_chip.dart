@@ -1,5 +1,5 @@
-import 'package:echurch_desktop/domain/models/member/member.dart';
-import 'package:echurch_desktop/ui/core/theme/theme.dart';
+import 'package:echurch_core/domain/models/member/member.dart';
+import 'package:echurch_core/ui/core/theme/theme.dart';
 import 'package:echurch_desktop/ui/members/members_viewmodel.dart';
 import 'package:material_ui/material_ui.dart';
 

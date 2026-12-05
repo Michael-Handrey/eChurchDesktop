@@ -1,8 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:echurch_desktop/core/exceptions/app_exception.dart';
-import 'package:echurch_desktop/core/result.dart';
+import 'package:echurch_core/core/exceptions/app_exception.dart';
+import 'package:echurch_core/core/result.dart';
 import 'package:file_selector/file_selector.dart';
 
 /// A pasta onde o app grava os PDFs (carteirinhas, relatórios, fichas, cartas, listas do Vaso de Oração), cada tipo numa

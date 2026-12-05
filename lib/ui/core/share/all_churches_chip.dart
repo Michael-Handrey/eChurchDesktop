@@ -1,4 +1,4 @@
-import 'package:echurch_desktop/ui/core/theme/theme.dart';
+import 'package:echurch_core/ui/core/theme/theme.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Liga/desliga "Todas as igrejas" nas listas: desligado, a lista é da igreja escolhida no seletor

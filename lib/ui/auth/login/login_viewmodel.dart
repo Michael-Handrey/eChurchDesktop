@@ -1,9 +1,9 @@
-import 'package:echurch_desktop/core/auth/auth_session_notifier.dart';
-import 'package:echurch_desktop/core/command.dart';
-import 'package:echurch_desktop/core/logging/app_logger.dart';
-import 'package:echurch_desktop/core/result.dart';
-import 'package:echurch_desktop/domain/models/auth/auth_session.dart';
-import 'package:echurch_desktop/domain/use_cases/auth/auth_login_use_case.dart';
+import 'package:echurch_core/core/auth/auth_session_notifier.dart';
+import 'package:echurch_core/core/command.dart';
+import 'package:echurch_core/core/logging/app_logger.dart';
+import 'package:echurch_core/core/result.dart';
+import 'package:echurch_core/domain/models/auth/auth_session.dart';
+import 'package:echurch_core/domain/use_cases/auth/auth_login_use_case.dart';
 import 'package:flutter/foundation.dart';
 
 typedef LoginCredentials = ({String login, String password});

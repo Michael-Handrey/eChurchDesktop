@@ -1,18 +1,18 @@
-import 'package:echurch_desktop/core/church/church_context_notifier.dart';
-import 'package:echurch_desktop/core/exceptions/app_exception.dart';
-import 'package:echurch_desktop/core/result.dart';
-import 'package:echurch_desktop/core/system/system_rules_notifier.dart';
-import 'package:echurch_desktop/data/repositories/system/system_repository.dart';
-import 'package:echurch_desktop/domain/models/auth/auth_session.dart';
-import 'package:echurch_desktop/domain/models/child/child.dart';
-import 'package:echurch_desktop/domain/models/system/system_info.dart';
+import 'package:echurch_core/core/church/church_context_notifier.dart';
+import 'package:echurch_core/core/exceptions/app_exception.dart';
+import 'package:echurch_core/core/result.dart';
+import 'package:echurch_core/core/system/system_rules_notifier.dart';
+import 'package:echurch_core/data/repositories/system/system_repository.dart';
+import 'package:echurch_core/domain/models/auth/auth_session.dart';
+import 'package:echurch_core/domain/models/child/child.dart';
+import 'package:echurch_core/domain/models/system/system_info.dart';
 import 'package:echurch_desktop/ui/members/members_viewmodel.dart';
 import 'package:echurch_desktop/ui/settings/general_screen.dart';
 import 'package:echurch_desktop/ui/settings/general_viewmodel.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../support/user_admin_fakes.dart';
+import 'package:echurch_core/testing/user_admin_fakes.dart';
 
 class _FakeSystem implements SystemRepository {
   SystemRules stored = SystemRules.defaults;

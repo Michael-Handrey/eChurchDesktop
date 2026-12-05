@@ -1,7 +1,7 @@
-import 'package:echurch_desktop/domain/models/dashboard/recent_activity.dart';
-import 'package:echurch_desktop/ui/core/theme/theme.dart';
+import 'package:echurch_core/domain/models/dashboard/recent_activity.dart';
+import 'package:echurch_core/ui/core/theme/theme.dart';
 import 'package:echurch_desktop/ui/dashboard/dashboard_screen.dart';
-import 'package:echurch_desktop/core/result.dart';
+import 'package:echurch_core/core/result.dart';
 import 'package:echurch_desktop/ui/dashboard/home_viewmodel.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';

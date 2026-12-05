@@ -1,9 +1,9 @@
-import 'package:echurch_desktop/core/result.dart';
+import 'package:echurch_core/core/result.dart';
 import 'package:echurch_desktop/ui/auth/first_access/first_access_viewmodel.dart';
 import 'package:echurch_desktop/ui/auth/first_access/widgets/first_access_form.dart';
 import 'package:echurch_desktop/ui/auth/login/widgets/brand_panel.dart';
-import 'package:echurch_desktop/ui/core/share/error_messages.dart';
-import 'package:echurch_desktop/ui/core/theme/theme.dart';
+import 'package:echurch_core/ui/core/share/error_messages.dart';
+import 'package:echurch_core/ui/core/theme/theme.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Troca obrigatória da senha provisória. Ao trocar, o redirect do router

@@ -1,10 +1,10 @@
-import 'package:echurch_desktop/core/command.dart';
-import 'package:echurch_desktop/core/result.dart';
-import 'package:echurch_desktop/domain/models/user/managed_user.dart';
-import 'package:echurch_desktop/domain/models/user/security_group.dart';
+import 'package:echurch_core/core/command.dart';
+import 'package:echurch_core/core/result.dart';
+import 'package:echurch_core/domain/models/user/managed_user.dart';
+import 'package:echurch_core/domain/models/user/security_group.dart';
 import 'package:echurch_desktop/ui/account/change_password/change_password_dialog.dart';
-import 'package:echurch_desktop/ui/core/share/error_messages.dart';
-import 'package:echurch_desktop/ui/core/theme/theme.dart';
+import 'package:echurch_core/ui/core/share/error_messages.dart';
+import 'package:echurch_core/ui/core/theme/theme.dart';
 import 'package:echurch_desktop/ui/users/groups_viewmodel.dart';
 import 'package:echurch_desktop/ui/users/users_viewmodel.dart';
 import 'package:echurch_desktop/ui/users/widgets/deactivate_user_dialog.dart';

@@ -1,9 +1,9 @@
-import 'package:echurch_desktop/core/command.dart';
-import 'package:echurch_desktop/core/logging/app_logger.dart';
-import 'package:echurch_desktop/core/result.dart';
-import 'package:echurch_desktop/core/view_model_initializable.dart';
-import 'package:echurch_desktop/data/repositories/group_admin/group_admin_repository.dart';
-import 'package:echurch_desktop/domain/models/user/security_group.dart';
+import 'package:echurch_core/core/command.dart';
+import 'package:echurch_core/core/logging/app_logger.dart';
+import 'package:echurch_core/core/result.dart';
+import 'package:echurch_core/core/view_model_initializable.dart';
+import 'package:echurch_core/data/repositories/group_admin/group_admin_repository.dart';
+import 'package:echurch_core/domain/models/user/security_group.dart';
 import 'package:echurch_desktop/ui/users/access_labels.dart';
 import 'package:flutter/foundation.dart';
 

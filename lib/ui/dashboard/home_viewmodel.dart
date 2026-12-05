@@ -1,12 +1,12 @@
-import 'package:echurch_desktop/core/church/church_context_notifier.dart';
-import 'package:echurch_desktop/core/command.dart';
-import 'package:echurch_desktop/core/logging/app_logger.dart';
-import 'package:echurch_desktop/core/result.dart';
-import 'package:echurch_desktop/core/view_model_initializable.dart';
-import 'package:echurch_desktop/data/repositories/dashboard/dashboard_repository.dart';
-import 'package:echurch_desktop/domain/models/dashboard/birthday.dart';
-import 'package:echurch_desktop/domain/models/dashboard/quick_stat.dart';
-import 'package:echurch_desktop/domain/models/dashboard/recent_activity.dart';
+import 'package:echurch_core/core/church/church_context_notifier.dart';
+import 'package:echurch_core/core/command.dart';
+import 'package:echurch_core/core/logging/app_logger.dart';
+import 'package:echurch_core/core/result.dart';
+import 'package:echurch_core/core/view_model_initializable.dart';
+import 'package:echurch_core/data/repositories/dashboard/dashboard_repository.dart';
+import 'package:echurch_core/domain/models/dashboard/birthday.dart';
+import 'package:echurch_core/domain/models/dashboard/quick_stat.dart';
+import 'package:echurch_core/domain/models/dashboard/recent_activity.dart';
 import 'package:flutter/foundation.dart';
 
 /// Dados da tela inicial da igreja em uso: números dos cards, aniversariantes (hoje e próximos 7 dias)

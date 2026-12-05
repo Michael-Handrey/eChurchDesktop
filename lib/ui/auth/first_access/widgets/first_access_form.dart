@@ -1,8 +1,8 @@
-import 'package:echurch_desktop/domain/models/auth/password_policy.dart';
+import 'package:echurch_core/domain/models/auth/password_policy.dart';
 import 'package:echurch_desktop/ui/core/share/app_error_banner.dart';
 import 'package:echurch_desktop/ui/core/share/app_password_field.dart';
-import 'package:echurch_desktop/ui/core/share/password_rules.dart';
-import 'package:echurch_desktop/ui/core/theme/theme.dart';
+import 'package:echurch_core/ui/core/share/password_rules.dart';
+import 'package:echurch_core/ui/core/theme/theme.dart';
 import 'package:material_ui/material_ui.dart';
 
 class const FirstAccessFormWidget({

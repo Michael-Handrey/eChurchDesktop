@@ -1,13 +1,13 @@
-import 'package:echurch_desktop/core/auth/auth_session_notifier.dart';
-import 'package:echurch_desktop/core/church/church_context_notifier.dart';
-import 'package:echurch_desktop/core/result.dart';
-import 'package:echurch_desktop/data/repositories/child/child_repository.dart';
-import 'package:echurch_desktop/data/repositories/member/member_repository.dart';
-import 'package:echurch_desktop/data/repositories/notification/notification_repository.dart';
-import 'package:echurch_desktop/domain/models/notification/app_notification.dart';
+import 'package:echurch_core/core/auth/auth_session_notifier.dart';
+import 'package:echurch_core/core/church/church_context_notifier.dart';
+import 'package:echurch_core/core/result.dart';
+import 'package:echurch_core/data/repositories/child/child_repository.dart';
+import 'package:echurch_core/data/repositories/member/member_repository.dart';
+import 'package:echurch_core/data/repositories/notification/notification_repository.dart';
+import 'package:echurch_core/domain/models/notification/app_notification.dart';
 import 'package:echurch_desktop/ui/dashboard/dashboard_viewmodel.dart';
 import 'package:echurch_desktop/ui/notifications/notifications_viewmodel.dart';
-import 'package:echurch_desktop/domain/models/auth/auth_session.dart';
+import 'package:echurch_core/domain/models/auth/auth_session.dart';
 import 'package:echurch_desktop/ui/main/widgets/top_header.dart';
 import 'package:echurch_desktop/ui/main/widgets/user_menu.dart';
 import 'package:echurch_desktop/ui/members/member_quick_search_viewmodel.dart';
@@ -15,7 +15,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
-import '../support/user_admin_fakes.dart';
+import 'package:echurch_core/testing/user_admin_fakes.dart';
 
 /// A busca rápida só consulta ao digitar; aqui ninguém digita.
 class _UnusedChildren implements ChildRepository {

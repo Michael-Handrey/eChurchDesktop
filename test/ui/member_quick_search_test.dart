@@ -1,15 +1,15 @@
-import 'package:echurch_desktop/core/result.dart';
-import 'package:echurch_desktop/data/repositories/child/child_repository.dart';
-import 'package:echurch_desktop/data/repositories/member/member_repository.dart';
-import 'package:echurch_desktop/domain/models/child/child.dart';
-import 'package:echurch_desktop/data/repositories/ministry/ministry_repository.dart';
-import 'package:echurch_desktop/core/church/church_context_notifier.dart';
-import 'package:echurch_desktop/domain/models/ministry/ministry.dart';
-import 'package:echurch_desktop/domain/models/auth/auth_session.dart';
-import 'package:echurch_desktop/domain/models/member/duplicate.dart';
-import 'package:echurch_desktop/domain/models/member/member.dart';
-import 'package:echurch_desktop/domain/models/member/spouse_review.dart';
-import 'package:echurch_desktop/domain/models/member/member_form.dart';
+import 'package:echurch_core/core/result.dart';
+import 'package:echurch_core/data/repositories/child/child_repository.dart';
+import 'package:echurch_core/data/repositories/member/member_repository.dart';
+import 'package:echurch_core/domain/models/child/child.dart';
+import 'package:echurch_core/data/repositories/ministry/ministry_repository.dart';
+import 'package:echurch_core/core/church/church_context_notifier.dart';
+import 'package:echurch_core/domain/models/ministry/ministry.dart';
+import 'package:echurch_core/domain/models/auth/auth_session.dart';
+import 'package:echurch_core/domain/models/member/duplicate.dart';
+import 'package:echurch_core/domain/models/member/member.dart';
+import 'package:echurch_core/domain/models/member/spouse_review.dart';
+import 'package:echurch_core/domain/models/member/member_form.dart';
 import 'package:echurch_desktop/ui/main/widgets/member_quick_search.dart';
 import 'package:echurch_desktop/ui/members/member_quick_search_viewmodel.dart';
 import 'package:flutter/services.dart';
@@ -17,7 +17,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
-import '../support/user_admin_fakes.dart';
+import 'package:echurch_core/testing/user_admin_fakes.dart';
 
 class _FakeMemberRepository implements MemberRepository {
   final searches = <({int? churchId, String? text, int size})>[];

@@ -1,8 +1,8 @@
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:echurch_desktop/core/exceptions/app_exception.dart';
-import 'package:echurch_desktop/core/result.dart';
+import 'package:echurch_core/core/exceptions/app_exception.dart';
+import 'package:echurch_core/core/result.dart';
 import 'package:echurch_desktop/data/services/local/document_folder.dart';
 
 /// Documentos gerados pelo app (PDFs de carteirinhas e relatórios): grava e abre no programa padrão do Windows.

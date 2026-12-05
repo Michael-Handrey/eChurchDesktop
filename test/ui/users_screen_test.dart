@@ -1,9 +1,9 @@
-import 'package:echurch_desktop/core/auth/auth_session_notifier.dart';
-import 'package:echurch_desktop/core/exceptions/app_exception.dart';
+import 'package:echurch_core/core/auth/auth_session_notifier.dart';
+import 'package:echurch_core/core/exceptions/app_exception.dart';
 import 'package:echurch_desktop/ui/dashboard/dashboard_viewmodel.dart';
 import 'package:echurch_desktop/ui/main/widgets/sidebar.dart';
-import 'package:echurch_desktop/domain/models/user/managed_user.dart';
-import 'package:echurch_desktop/domain/models/user/security_group.dart';
+import 'package:echurch_core/domain/models/user/managed_user.dart';
+import 'package:echurch_core/domain/models/user/security_group.dart';
 import 'package:echurch_desktop/ui/users/groups_viewmodel.dart';
 import 'package:echurch_desktop/ui/users/users_screen.dart';
 import 'package:echurch_desktop/ui/users/users_viewmodel.dart';
@@ -12,7 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
-import '../support/user_admin_fakes.dart';
+import 'package:echurch_core/testing/user_admin_fakes.dart';
 
 void main() {
   late FakeUserAdminRepository repository;

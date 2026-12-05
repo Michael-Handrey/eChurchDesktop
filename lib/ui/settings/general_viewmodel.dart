@@ -1,14 +1,14 @@
 import 'package:echurch_desktop/config/environment.dart';
-import 'package:echurch_desktop/core/auth/auth_session_notifier.dart';
-import 'package:echurch_desktop/core/command.dart';
-import 'package:echurch_desktop/core/exceptions/app_exception.dart';
-import 'package:echurch_desktop/core/logging/app_logger.dart';
-import 'package:echurch_desktop/core/result.dart';
-import 'package:echurch_desktop/core/system/system_rules_notifier.dart';
-import 'package:echurch_desktop/core/view_model_initializable.dart';
-import 'package:echurch_desktop/data/repositories/system/system_repository.dart';
+import 'package:echurch_core/core/auth/auth_session_notifier.dart';
+import 'package:echurch_core/core/command.dart';
+import 'package:echurch_core/core/exceptions/app_exception.dart';
+import 'package:echurch_core/core/logging/app_logger.dart';
+import 'package:echurch_core/core/result.dart';
+import 'package:echurch_core/core/system/system_rules_notifier.dart';
+import 'package:echurch_core/core/view_model_initializable.dart';
+import 'package:echurch_core/data/repositories/system/system_repository.dart';
 import 'package:echurch_desktop/data/services/local/document_folder.dart';
-import 'package:echurch_desktop/domain/models/system/system_info.dart';
+import 'package:echurch_core/domain/models/system/system_info.dart';
 import 'package:flutter/foundation.dart';
 
 /// Configurações > Geral: "Sobre o sistema" (versão do app), "Regras do sistema" (todos veem; só o Administrador altera)

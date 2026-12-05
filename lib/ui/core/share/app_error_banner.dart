@@ -1,4 +1,4 @@
-import 'package:echurch_desktop/ui/core/theme/theme.dart';
+import 'package:echurch_core/ui/core/theme/theme.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Aviso de erro de formulário (anunciado por leitores de tela).

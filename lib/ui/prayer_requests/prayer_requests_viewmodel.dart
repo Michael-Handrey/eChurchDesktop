@@ -1,16 +1,16 @@
-import 'package:echurch_desktop/domain/models/church/church_summary.dart';
+import 'package:echurch_core/domain/models/church/church_summary.dart';
 import 'package:echurch_desktop/data/services/local/document_files.dart';
 
 import 'dart:async';
 
-import 'package:echurch_desktop/core/auth/auth_session_notifier.dart';
-import 'package:echurch_desktop/core/church/church_context_notifier.dart';
-import 'package:echurch_desktop/core/command.dart';
-import 'package:echurch_desktop/core/logging/app_logger.dart';
-import 'package:echurch_desktop/core/result.dart';
-import 'package:echurch_desktop/core/view_model_initializable.dart';
-import 'package:echurch_desktop/data/repositories/prayer_request/prayer_request_repository.dart';
-import 'package:echurch_desktop/domain/models/prayer/prayer_request.dart';
+import 'package:echurch_core/core/auth/auth_session_notifier.dart';
+import 'package:echurch_core/core/church/church_context_notifier.dart';
+import 'package:echurch_core/core/command.dart';
+import 'package:echurch_core/core/logging/app_logger.dart';
+import 'package:echurch_core/core/result.dart';
+import 'package:echurch_core/core/view_model_initializable.dart';
+import 'package:echurch_core/data/repositories/prayer_request/prayer_request_repository.dart';
+import 'package:echurch_core/domain/models/prayer/prayer_request.dart';
 import 'package:flutter/foundation.dart';
 
 /// Aba da tela: uma situação, todas, ou os excluídos (só o administrador).

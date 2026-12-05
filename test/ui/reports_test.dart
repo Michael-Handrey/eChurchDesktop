@@ -1,14 +1,14 @@
 import 'dart:typed_data';
 
-import 'package:echurch_desktop/core/church/church_context_notifier.dart';
-import 'package:echurch_desktop/core/exceptions/app_exception.dart';
-import 'package:echurch_desktop/core/result.dart';
-import 'package:echurch_desktop/data/repositories/member/member_repository.dart';
-import 'package:echurch_desktop/data/repositories/ministry/ministry_repository.dart';
-import 'package:echurch_desktop/data/repositories/report/report_repository.dart';
+import 'package:echurch_core/core/church/church_context_notifier.dart';
+import 'package:echurch_core/core/exceptions/app_exception.dart';
+import 'package:echurch_core/core/result.dart';
+import 'package:echurch_core/data/repositories/member/member_repository.dart';
+import 'package:echurch_core/data/repositories/ministry/ministry_repository.dart';
+import 'package:echurch_core/data/repositories/report/report_repository.dart';
 import 'package:echurch_desktop/data/services/local/document_files.dart';
-import 'package:echurch_desktop/domain/models/member/member.dart';
-import 'package:echurch_desktop/domain/models/ministry/ministry.dart';
+import 'package:echurch_core/domain/models/member/member.dart';
+import 'package:echurch_core/domain/models/ministry/ministry.dart';
 import 'package:echurch_desktop/ui/core/share/app_date_picker.dart';
 import 'package:echurch_desktop/ui/reports/report_catalog.dart';
 import 'package:echurch_desktop/ui/reports/reports_screen.dart';
@@ -16,7 +16,7 @@ import 'package:echurch_desktop/ui/reports/reports_viewmodel.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../support/user_admin_fakes.dart';
+import 'package:echurch_core/testing/user_admin_fakes.dart';
 
 class _FakeMinistries extends Fake implements MinistryRepository {
   final searches = <int?>[];

@@ -1,4 +1,4 @@
-import 'package:echurch_desktop/core/view_model_initializable.dart';
+import 'package:echurch_core/core/view_model_initializable.dart';
 import 'package:echurch_desktop/ui/users/groups_viewmodel.dart';
 import 'package:echurch_desktop/ui/users/users_viewmodel.dart';
 import 'package:flutter/widgets.dart';

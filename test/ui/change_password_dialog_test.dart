@@ -1,16 +1,16 @@
-import 'package:echurch_desktop/core/exceptions/app_exception.dart';
-import 'package:echurch_desktop/core/result.dart';
-import 'package:echurch_desktop/data/repositories/account/account_repository.dart';
-import 'package:echurch_desktop/data/repositories/auth_session/auth_session_repository_local.dart';
-import 'package:echurch_desktop/domain/use_cases/auth/auth_change_password_use_case.dart';
-import 'package:echurch_desktop/domain/use_cases/auth/auth_refresh_session_use_case.dart';
+import 'package:echurch_core/core/exceptions/app_exception.dart';
+import 'package:echurch_core/core/result.dart';
+import 'package:echurch_core/data/repositories/account/account_repository.dart';
+import 'package:echurch_core/data/repositories/auth_session/auth_session_repository_local.dart';
+import 'package:echurch_core/domain/use_cases/auth/auth_change_password_use_case.dart';
+import 'package:echurch_core/domain/use_cases/auth/auth_refresh_session_use_case.dart';
 import 'package:echurch_desktop/ui/account/change_password/change_password_dialog.dart';
 import 'package:echurch_desktop/ui/account/change_password/change_password_viewmodel.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../support/auth_fakes.dart';
-import '../support/user_admin_fakes.dart';
+import 'package:echurch_core/testing/auth_fakes.dart';
+import 'package:echurch_core/testing/user_admin_fakes.dart';
 
 class _FakeAccountRepository implements AccountRepository {
   Result<void> response = Result.done;

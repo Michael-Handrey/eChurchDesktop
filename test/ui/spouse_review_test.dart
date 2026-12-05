@@ -1,10 +1,10 @@
-import 'package:echurch_desktop/core/result.dart';
-import 'package:echurch_desktop/data/repositories/member/member_repository.dart';
-import 'package:echurch_desktop/data/services/api/mappers/spouse_review_api_model_mapper.dart';
-import 'package:echurch_desktop/data/services/api/model/member/spouse_review_api_model.dart';
-import 'package:echurch_desktop/domain/models/member/member.dart';
-import 'package:echurch_desktop/domain/models/member/member_form.dart';
-import 'package:echurch_desktop/domain/models/member/spouse_review.dart';
+import 'package:echurch_core/core/result.dart';
+import 'package:echurch_core/data/repositories/member/member_repository.dart';
+import 'package:echurch_core/data/services/api/mappers/spouse_review_api_model_mapper.dart';
+import 'package:echurch_core/data/services/api/model/member/spouse_review_api_model.dart';
+import 'package:echurch_core/domain/models/member/member.dart';
+import 'package:echurch_core/domain/models/member/member_form.dart';
+import 'package:echurch_core/domain/models/member/spouse_review.dart';
 import 'package:echurch_desktop/ui/members/spouse_review/spouse_review_screen.dart';
 import 'package:echurch_desktop/ui/members/spouse_review/spouse_review_viewmodel.dart';
 import 'package:flutter_test/flutter_test.dart';

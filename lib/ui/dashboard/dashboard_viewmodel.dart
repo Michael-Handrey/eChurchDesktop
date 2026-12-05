@@ -1,4 +1,4 @@
-import 'package:echurch_desktop/domain/models/member/member_form.dart';
+import 'package:echurch_core/domain/models/member/member_form.dart';
 import 'package:flutter/widgets.dart';
 
 /// O que a tela de Membros abre: a lista, os cadastros duplicados ou a revisão de cônjuges.

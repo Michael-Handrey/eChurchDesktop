@@ -1,13 +1,13 @@
 import 'dart:async';
 
-import 'package:echurch_desktop/core/command.dart';
-import 'package:echurch_desktop/core/logging/app_logger.dart';
-import 'package:echurch_desktop/core/result.dart';
-import 'package:echurch_desktop/data/repositories/member/member_repository.dart';
-import 'package:echurch_desktop/data/repositories/report/report_repository.dart';
+import 'package:echurch_core/core/command.dart';
+import 'package:echurch_core/core/logging/app_logger.dart';
+import 'package:echurch_core/core/result.dart';
+import 'package:echurch_core/data/repositories/member/member_repository.dart';
+import 'package:echurch_core/data/repositories/report/report_repository.dart';
 import 'package:echurch_desktop/data/services/local/document_files.dart';
-import 'package:echurch_desktop/domain/models/member/member.dart';
-import 'package:echurch_desktop/domain/models/report/member_document.dart';
+import 'package:echurch_core/domain/models/member/member.dart';
+import 'package:echurch_core/domain/models/report/member_document.dart';
 import 'package:flutter/foundation.dart';
 
 /// Documentos de membro (Relatórios & Documentos > Documentos; Secretaria e Administrador): escolhe o documento na lista

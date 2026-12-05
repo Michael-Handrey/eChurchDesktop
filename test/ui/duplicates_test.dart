@@ -1,9 +1,9 @@
-import 'package:echurch_desktop/core/result.dart';
-import 'package:echurch_desktop/data/repositories/member/member_repository.dart';
-import 'package:echurch_desktop/data/services/api/mappers/duplicate_api_model_mapper.dart';
-import 'package:echurch_desktop/data/services/api/model/member/member_form_api_model.dart';
-import 'package:echurch_desktop/domain/models/member/duplicate.dart';
-import 'package:echurch_desktop/domain/models/member/member.dart';
+import 'package:echurch_core/core/result.dart';
+import 'package:echurch_core/data/repositories/member/member_repository.dart';
+import 'package:echurch_core/data/services/api/mappers/duplicate_api_model_mapper.dart';
+import 'package:echurch_core/data/services/api/model/member/member_form_api_model.dart';
+import 'package:echurch_core/domain/models/member/duplicate.dart';
+import 'package:echurch_core/domain/models/member/member.dart';
 import 'package:echurch_desktop/ui/members/duplicates/duplicates_screen.dart';
 import 'package:echurch_desktop/ui/members/duplicates/duplicates_viewmodel.dart';
 import 'package:flutter_test/flutter_test.dart';

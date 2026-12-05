@@ -1,11 +1,11 @@
-import 'package:echurch_desktop/core/church/church_context_notifier.dart';
-import 'package:echurch_desktop/core/exceptions/app_exception.dart';
-import 'package:echurch_desktop/core/result.dart';
-import 'package:echurch_desktop/data/repositories/church/church_admin_repository.dart';
-import 'package:echurch_desktop/data/repositories/member/lookup_repository.dart';
-import 'package:echurch_desktop/data/repositories/member/member_repository.dart';
-import 'package:echurch_desktop/domain/models/church/church_details.dart';
-import 'package:echurch_desktop/domain/models/member/member_form.dart';
+import 'package:echurch_core/core/church/church_context_notifier.dart';
+import 'package:echurch_core/core/exceptions/app_exception.dart';
+import 'package:echurch_core/core/result.dart';
+import 'package:echurch_core/data/repositories/church/church_admin_repository.dart';
+import 'package:echurch_core/data/repositories/member/lookup_repository.dart';
+import 'package:echurch_core/data/repositories/member/member_repository.dart';
+import 'package:echurch_core/domain/models/church/church_details.dart';
+import 'package:echurch_core/domain/models/member/member_form.dart';
 import 'package:echurch_desktop/ui/churches/churches_screen.dart';
 import 'package:echurch_desktop/ui/churches/churches_viewmodel.dart';
 import 'package:echurch_desktop/ui/churches/form/church_form_viewmodel.dart';
@@ -13,7 +13,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
-import '../support/user_admin_fakes.dart';
+import 'package:echurch_core/testing/user_admin_fakes.dart';
 
 const _centro = NamedOption(id: 70, name: 'Centro');
 const _maringa = CityOption(id: 7, name: 'Maringá', state: 'PR');

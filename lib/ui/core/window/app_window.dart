@@ -1,4 +1,4 @@
-import 'package:echurch_desktop/core/logging/app_logger.dart';
+import 'package:echurch_core/core/logging/app_logger.dart';
 import 'package:flutter/widgets.dart';
 import 'package:nativeapi/nativeapi.dart' show Display, DisplayManager;
 import 'package:window_manager/window_manager.dart';
