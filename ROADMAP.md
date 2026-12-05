@@ -2,7 +2,7 @@
 
 Funcionalidades planejadas e ainda não iniciadas. Para tarefas técnicas do backend, ver `TASKS.md` no projeto e-Church.
 
-**Última atualização:** 2026-12-04
+**Última atualização:** 2026-12-05
 
 ---
 
@@ -240,7 +240,7 @@ Menu (2026-11-29): Igrejas fica em Secretaria, acima de Pedido de Oração; Even
 O app (`eChurchApp`, ver o ROADMAP dele) é da **comunidade** (história, eventos, oração) e da **secretaria** (apelo e
 foto do membro). O desktop ganha:
 
-- **História da Igreja** (FEAT-36): cadastro do texto que hoje está fixo no site, editado pela Secretaria e pelo
+- ✅ **História da Igreja** (FEAT-36, feito em 2026-12-05: Secretaria > História da Igreja, com prévia ao lado): cadastro do texto que antes era fixo no site, editado pela Secretaria e pelo
   Administrador. Tela com: data de fundação, título, texto de abertura, parágrafos (`{anos}` vira os anos de ministério),
   lema e os cartões (ícone de uma lista, etiqueta, título e texto; dá para incluir, tirar e reordenar). O site e o app leem daqui.
 - **Eventos: público ou interno** (FEAT-37): escolha obrigatória no cadastro de eventos (**Público** — aparece no app e no
