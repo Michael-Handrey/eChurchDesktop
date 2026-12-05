@@ -1,5 +1,5 @@
-import 'package:echurch_desktop/ui/core/share/app_error_banner.dart';
-import 'package:echurch_desktop/ui/core/share/app_password_field.dart';
+import 'package:echurch_core/ui/core/share/app_error_banner.dart';
+import 'package:echurch_core/ui/core/share/app_password_field.dart';
 import 'package:echurch_core/ui/core/theme/theme.dart';
 import 'package:material_ui/material_ui.dart';
 

@@ -2,7 +2,7 @@ import 'package:echurch_core/core/result.dart';
 import 'package:echurch_core/domain/models/child/child.dart';
 import 'package:echurch_core/domain/models/ministry/ministry.dart';
 import 'package:echurch_desktop/ui/children/children_viewmodel.dart';
-import 'package:echurch_desktop/ui/core/share/app_error_banner.dart';
+import 'package:echurch_core/ui/core/share/app_error_banner.dart';
 import 'package:echurch_core/ui/core/share/error_messages.dart';
 import 'package:echurch_core/ui/core/theme/theme.dart';
 import 'package:echurch_desktop/ui/members/form/widgets/form_fields.dart';

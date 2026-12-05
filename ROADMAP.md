@@ -2,7 +2,7 @@
 
 Funcionalidades planejadas e ainda não iniciadas. Para tarefas técnicas do backend, ver `TASKS.md` no projeto e-Church.
 
-**Última atualização:** 2026-11-24
+**Última atualização:** 2026-12-04
 
 ---
 
@@ -151,7 +151,7 @@ Decidido em 2026-12-01 (FEAT-35 no TASKS): **culto regular, culto especial e eve
 - **Mesmo dia e horário:** ao cadastrar, o app avisa os encontros com os eventos da mesma igreja e diz quem fica em destaque. **Os dois aparecem** na agenda; fica em **destaque** (estrela) o de maior **prioridade** (Normal, Alta, Máxima); empate: especial/evento antes do culto, o que não se repete antes do que se repete.
 - **Tela Eventos** (todos veem; Secretaria e Administrador cadastram): abas **Agenda** (a semana, seg a dom, com setas e "Esta semana"; hoje em destaque) e **Eventos cadastrados** (o quando por extenso, a próxima data, editar, encerrar/reativar; "Mostrar encerrados"). Nada é apagado: encerrar tira da agenda.
 - Os **7 cultos semanais da Sede** (tabela "Horários dos cultos", Rua Europa, 1098) e a **Santa Ceia** (culto especial, **todo 3º domingo do mês**, 19h00, prioridade Alta: fica em destaque junto do Culto da Família) entram pelo script `2026-12-01-eventos.sql`.
-- **Depois:** cancelar uma data só (ex.: feriado), eventos no app mobile e no site, lista de presença por evento.
+- **Depois:** cancelar uma data só (ex.: feriado), lista de presença por evento. Eventos no app e no site: FEAT-37 (seção "Para o app mobile").
 
 ## Relatórios & Documentos
 
@@ -234,6 +234,22 @@ Tela **Configurações > Geral** (FEAT-25 no TASKS), para todos os usuários:
 Menu (2026-11-29): Igrejas fica em Secretaria, acima de Pedido de Oração; Eventos aparece como "Em breve" (como Financeiro e Pastoral). Em 2026-12-01 Eventos saiu do "Em breve" (ver Eventos).
 
 ---
+
+## Para o app mobile (planejado em 2026-12-04)
+
+O app (`eChurchApp`, ver o ROADMAP dele) é da **comunidade** (história, eventos, oração) e da **secretaria** (apelo e
+foto do membro). O desktop ganha:
+
+- **História da Igreja** (FEAT-36): cadastro do texto que hoje está fixo no site, editado pela Secretaria e pelo
+  Administrador. Tela com: data de fundação, título, texto de abertura, parágrafos (`{anos}` vira os anos de ministério),
+  lema e os cartões (ícone de uma lista, etiqueta, título e texto; dá para incluir, tirar e reordenar). O site e o app leem daqui.
+- **Eventos: público ou interno** (FEAT-37): escolha obrigatória no cadastro de eventos (**Público** — aparece no app e no
+  site — ou **Interno**), **sem opção marcada** em evento novo: sem escolher, o campo mostra o erro e não salva
+  (decidido em 2026-12-04). Os eventos que já existem ficam públicos. Na lista, um ícone indica os públicos.
+- **Foto do membro** (FEAT-39): no formulário do membro, a foto (3×4) com o botão da **câmera/QR Code**: abre o QR,
+  o app lê, tira a foto e ela aparece no formulário; salva junto com o cadastro (vale para cadastro novo também).
+  A foto aparece também nos detalhes do membro e, depois, na credencial.
+  Pacotes previstos: `qr_flutter` (QR) e `web_socket_channel` (aviso da foto).
 
 ## Manual do app (ideia, 2026-11-29)
 

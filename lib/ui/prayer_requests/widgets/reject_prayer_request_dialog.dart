@@ -1,6 +1,6 @@
 import 'package:echurch_core/core/result.dart';
 import 'package:echurch_core/domain/models/prayer/prayer_request.dart';
-import 'package:echurch_desktop/ui/core/share/app_error_banner.dart';
+import 'package:echurch_core/ui/core/share/app_error_banner.dart';
 import 'package:echurch_core/ui/core/share/error_messages.dart';
 import 'package:echurch_core/ui/core/theme/theme.dart';
 import 'package:echurch_desktop/ui/prayer_requests/prayer_requests_viewmodel.dart';

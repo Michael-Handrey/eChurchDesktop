@@ -1,8 +1,8 @@
 import 'package:echurch_core/core/result.dart';
 import 'package:echurch_desktop/ui/account/change_password/change_password_bindings.dart';
 import 'package:echurch_desktop/ui/account/change_password/change_password_viewmodel.dart';
-import 'package:echurch_desktop/ui/core/share/app_error_banner.dart';
-import 'package:echurch_desktop/ui/core/share/app_password_field.dart';
+import 'package:echurch_core/ui/core/share/app_error_banner.dart';
+import 'package:echurch_core/ui/core/share/app_password_field.dart';
 import 'package:echurch_core/ui/core/share/error_messages.dart';
 import 'package:echurch_core/ui/core/share/password_rules.dart';
 import 'package:echurch_core/ui/core/theme/theme.dart';
