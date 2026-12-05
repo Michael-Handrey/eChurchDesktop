@@ -148,6 +148,14 @@ class SidebarNavListWidget extends StatelessWidget {
                     isSelected: viewModel.selectedNavItem == DashboardViewModel.churchesNavItem,
                     onTap: () => viewModel.selectNavItem(DashboardViewModel.churchesNavItem),
                   ),
+                // História da Igreja (site e app): só Secretaria e Administrador (a API também recusa).
+                if (user?.canManage ?? false)
+                  SidebarSubmenuItemWidget(
+                    icon: Icons.auto_stories_outlined,
+                    label: 'História da Igreja',
+                    isSelected: viewModel.selectedNavItem == DashboardViewModel.historyNavItem,
+                    onTap: () => viewModel.selectNavItem(DashboardViewModel.historyNavItem),
+                  ),
                 SidebarSubmenuItemWidget(
                   icon: Icons.volunteer_activism_outlined,
                   label: 'Pedido de Oração',

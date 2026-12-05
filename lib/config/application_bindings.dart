@@ -13,6 +13,9 @@ import 'package:echurch_core/core/system/system_rules_notifier.dart';
 import 'package:echurch_core/data/repositories/system/system_repository.dart';
 import 'package:echurch_core/data/repositories/system/system_repository_remote.dart';
 import 'package:echurch_core/data/services/api/system_api.dart';
+import 'package:echurch_core/data/repositories/history/church_history_repository.dart';
+import 'package:echurch_core/data/repositories/history/church_history_repository_remote.dart';
+import 'package:echurch_core/data/services/api/church_history_api.dart';
 import 'package:dio/dio.dart';
 import 'package:echurch_core/data/repositories/child/child_repository.dart';
 import 'package:echurch_core/data/repositories/notification/notification_repository.dart';
@@ -112,6 +115,8 @@ class const ApplicationBindings({super.key, required final Widget child}) extend
         Provider<ChurchAdminRepository>(create: (context) => ChurchAdminRepositoryRemote(churchApi: context.read())),
         Provider(create: (context) => SystemApi(context.read())),
         Provider<SystemRepository>(create: (context) => SystemRepositoryRemote(api: context.read())),
+        Provider(create: (context) => ChurchHistoryApi(context.read())),
+        Provider<ChurchHistoryRepository>(create: (context) => ChurchHistoryRepositoryRemote(api: context.read())),
 
         Provider(create: (context) => MemberApi(context.read())),
         Provider(create: (context) => LookupApi(context.read())),

@@ -1,5 +1,7 @@
 import 'package:echurch_desktop/ui/documents/documents_screen.dart';
 import 'package:echurch_desktop/ui/events/events_screen.dart';
+import 'package:echurch_desktop/ui/history/history_bindings.dart';
+import 'package:echurch_desktop/ui/history/history_screen.dart';
 import 'package:echurch_desktop/ui/reports/reports_screen.dart';
 import 'package:echurch_desktop/ui/members/credentials/credentials_screen.dart';
 import 'package:echurch_desktop/ui/settings/general_screen.dart';
@@ -37,7 +39,7 @@ class MainScreen extends StatelessWidget {
             child: Column(
               children: [
                 const TopHeaderWidget(),
-                Expanded(child: _content(context)),
+                const Expanded(child: _MainContent()),
               ],
             ),
           ),
@@ -45,10 +47,13 @@ class MainScreen extends StatelessWidget {
       ),
     );
   }
+}
 
-  /// Conteúdo conforme o item da sidebar. A tela de usuários só abre para administrador, e a de membros
-  /// para quem pode ver membros (a API também recusa para os demais).
-  Widget _content(BuildContext context) {
+/// Conteúdo conforme o item da sidebar. A tela de usuários só abre para administrador, e a de membros
+/// para quem pode ver membros (a API também recusa para os demais).
+class const _MainContent() extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
     final selected = context.watch<DashboardViewModel>().selectedNavItem;
     final user = context.watch<AuthSessionNotifier>().user;
     final isAdmin = user?.isAdmin ?? false;
@@ -73,6 +78,9 @@ class MainScreen extends StatelessWidget {
     }
     if (selected == DashboardViewModel.generalNavItem) {
       return GeneralBindings(screenBuilder: (context) => GeneralScreen(viewModel: context.read()));
+    }
+    if (selected == DashboardViewModel.historyNavItem && (user?.canManage ?? false)) {
+      return HistoryBindings(screenBuilder: (context) => HistoryScreen(viewModel: context.read()));
     }
     if (selected == DashboardViewModel.churchesNavItem && isAdmin) {
       return ChurchesBindings(screenBuilder: (context) => ChurchesScreen(viewModel: context.read()));

@@ -22,6 +22,7 @@ class DashboardViewModel extends ChangeNotifier {
   static const childrenNavItem = 'criancas';
   static const notificationsNavItem = 'notificacoes';
   static const prayerRequestsNavItem = 'oracao';
+  static const historyNavItem = 'historia';
 
   String _selectedNavItem = 'inicio';
   bool _isSecretariaExpanded = false;
